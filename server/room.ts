@@ -64,7 +64,7 @@ export function reduce(state: RoomState, action: RoomAction): Result {
       const used = new Set(seats.map(p => p.color));
       const color = PLAYER_COLORS.find(c => !used.has(c)) ?? PLAYER_COLORS[0];
       const player: PublicPlayer = {
-        id: action.playerId, name, color, face: seats.length % 4, connected: true, audience,
+        id: action.playerId, name, color, face: seats.length % 8, connected: true, audience,
       };
       const players = [...state.players, player];
       const hostId = state.hostId ?? (audience ? null : player.id);

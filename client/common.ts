@@ -3,22 +3,82 @@
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** Code-drawn doodle avatar: a wobbly blob in the player's color with one of four faces. */
+export const FACE_NAMES = [
+  'ecstatic', 'shocked', 'furious', 'lovestruck', 'dizzy', 'sobbing', 'smug', 'terrified',
+] as const;
+
+const INK = 'stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"';
+const MOUTH = '#4a0d1a';
+const TONGUE = '#ff6b8a';
+const TEAR = '#7fe0ff';
+const heart = (x: number, y: number, s: number, fill = '#ff2e63') =>
+  `<path transform="translate(${x} ${y}) scale(${s})" d="M0 4 C-6 -4 -14 2 -8 9 L0 16 L8 9 C14 2 6 -4 0 4 Z" fill="${fill}" ${INK}/>`;
+const drop = (x: number, y: number, s = 1) =>
+  `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -8 C4 -2 6 2 6 5 A6 6 0 0 1 -6 5 C-6 2 -4 -2 0 -8 Z" fill="${TEAR}" ${INK}/>`;
+const spiral = (x: number, y: number) =>
+  `<g class="spin"><circle cx="${x}" cy="${y}" r="11" fill="#fff" ${INK}/><path d="M${x} ${y} m-1 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a5.5 5.5 0 1 1 11 0 a7.5 7.5 0 1 1 -15 0" fill="none" stroke="#111" stroke-width="2.2"/></g>`;
+
+/** Eight zany expressions. Each seat gets its own; the CSS gives each one its own idle twitch. */
+const FACES: string[] = [
+  // 0 ecstatic: squeezed-shut eyes, giant open grin, blush, sparkle
+  `<path d="M26 44 Q35 31 44 44 M56 44 Q65 31 74 44" fill="none" ${INK} stroke-width="5"/>
+   <ellipse cx="22" cy="56" rx="7" ry="4" fill="${TONGUE}" opacity=".7"/><ellipse cx="78" cy="56" rx="7" ry="4" fill="${TONGUE}" opacity=".7"/>
+   <path d="M24 54 Q50 58 76 54 Q74 90 50 90 Q26 90 24 54 Z" fill="${MOUTH}" ${INK}/>
+   <path d="M28 56 L72 56 L70 63 L30 63 Z" fill="#fff"/><ellipse cx="50" cy="80" rx="13" ry="7" fill="${TONGUE}"/>
+   <path class="twinkle" d="M92 4 L95 12 L103 15 L95 18 L92 26 L89 18 L81 15 L89 12 Z" fill="#fff" ${INK} stroke-width="2.5"/>`,
+  // 1 shocked: mismatched bulging eyes, hair on end, tall O mouth, sweat
+  `<path d="M38 8 L32 -6 M50 6 L50 -9 M62 8 L68 -6" ${INK} stroke-width="4"/>
+   <path d="M20 22 Q32 14 44 22 M58 24 Q68 18 78 26" fill="none" ${INK}/>
+   <circle cx="33" cy="40" r="14" fill="#fff" ${INK}/><circle cx="68" cy="42" r="10" fill="#fff" ${INK}/>
+   <circle cx="34" cy="41" r="2.5"/><circle cx="67" cy="43" r="2"/>
+   <ellipse cx="50" cy="74" rx="9" ry="14" fill="${MOUTH}" ${INK}/>${drop(90, 24, 0.9)}`,
+  // 2 furious: crashing brows, gritted teeth, anger mark
+  `<path d="M18 26 L46 40 M82 26 L54 40" ${INK} stroke-width="7"/>
+   <circle cx="36" cy="46" r="6" fill="#fff" ${INK}/><circle cx="64" cy="46" r="6" fill="#fff" ${INK}/>
+   <circle cx="38" cy="45" r="2.5"/><circle cx="62" cy="45" r="2.5"/>
+   <rect x="28" y="60" width="44" height="18" rx="4" fill="#fff" ${INK}/>
+   <path d="M28 69 L72 69 M39 60 L39 78 M50 60 L50 78 M61 60 L61 78" stroke="#111" stroke-width="2.5"/>
+   <path class="vein" d="M84 4 Q88 12 96 12 M104 12 Q96 16 96 24 M96 34 Q92 26 84 26 M76 26 Q84 22 84 14" fill="none" stroke="#d0103a" stroke-width="4" stroke-linecap="round"/>`,
+  // 3 lovestruck: heart eyes, wobbly grin, floating heart
+  `${heart(34, 36, 1.15)}${heart(66, 36, 1.15)}
+   <path d="M32 64 Q41 76 50 66 Q59 76 68 64" fill="none" ${INK} stroke-width="4.5"/>
+   <path d="M60 70 Q63 80 60 84" fill="none" stroke="${TEAR}" stroke-width="3" stroke-linecap="round"/>
+   <g class="float">${heart(92, 2, 0.7)}</g>`,
+  // 4 dizzy: spinning spiral eyes, tongue flopped out, orbiting stars
+  `${spiral(34, 42)}${spiral(66, 42)}
+   <path d="M30 64 Q50 74 70 62" fill="none" ${INK} stroke-width="4"/>
+   <path d="M56 67 Q58 86 68 84 Q74 78 66 65" fill="${TONGUE}" ${INK}/>
+   <g class="orbit"><path d="M50 -6 L52 0 L58 0 L53 4 L55 10 L50 6 L45 10 L47 4 L42 0 L48 0 Z" fill="#ffe14d" ${INK} stroke-width="2"/></g>`,
+  // 5 sobbing: shut eyes, waterfall tears, wobbly wail
+  `<path d="M20 36 L42 28 M80 36 L58 28" ${INK} stroke-width="4"/>
+   <path d="M24 46 Q34 38 44 46 M56 46 Q66 38 76 46" fill="none" ${INK} stroke-width="4.5"/>
+   <path class="tears" d="M28 48 Q24 70 30 96 L38 96 Q34 70 38 48 Z M62 48 Q66 70 62 96 L70 96 Q76 70 72 48 Z" fill="${TEAR}" ${INK} stroke-width="2.5"/>
+   <path d="M36 76 Q42 64 50 68 Q58 64 64 76 Q50 70 36 76 Z" fill="${MOUTH}" ${INK}/>`,
+  // 6 smug: half-lidded eyes, one eyebrow up, sideways smirk, ting!
+  `<path d="M26 38 L44 40" ${INK} stroke-width="4.5"/><path class="brow" d="M56 30 Q65 20 76 30" fill="none" ${INK} stroke-width="4.5"/>
+   <path d="M26 48 A9 9 0 0 0 44 48 Z M56 48 A9 9 0 0 0 74 48 Z" fill="#fff" ${INK}/>
+   <path d="M25 48 L45 48 M55 48 L75 48" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="39" cy="52" r="2.5"/><circle cx="69" cy="52" r="2.5"/>
+   <path d="M36 70 Q54 76 68 60" fill="none" ${INK} stroke-width="4.5"/><path d="M68 60 L72 62" ${INK}/>
+   <path class="twinkle" d="M90 50 L94 46 M92 58 L98 58 M90 66 L94 70" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  // 7 terrified: one huge eye one tiny, chattering zigzag teeth, cold sweat
+  `<path d="M30 10 L26 -2 M44 6 L46 -8 M58 6 L56 -8 M72 10 L78 0" ${INK} stroke-width="3.5"/>
+   <circle cx="34" cy="40" r="15" fill="#fff" ${INK}/><circle cx="36" cy="44" r="3"/>
+   <circle cx="68" cy="44" r="5" fill="#fff" ${INK}/><circle cx="68" cy="44" r="1.5"/>
+   <g class="chatter"><path d="M24 64 L76 64 L76 80 L24 80 Z" fill="${MOUTH}" ${INK}/>
+   <path d="M24 64 L30 72 L36 64 L42 72 L48 64 L54 72 L60 64 L66 72 L72 64 L76 68 L76 80 L70 72 L64 80 L58 72 L52 80 L46 72 L40 80 L34 72 L28 80 L24 76 Z" fill="#fff" ${INK} stroke-width="2"/></g>
+   ${drop(8, 30, 0.8)}${drop(94, 36, 0.8)}`,
+];
+
+/** Code-drawn doodle avatar: a wobbly blob in the player's color with one of eight zany faces. */
 export function avatarSvg(color: string, face: number): string {
-  const faces = [
-    // round eyes + smile
-    '<circle cx="38" cy="44" r="7" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="62" cy="44" r="7" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="39" cy="45" r="3"/><circle cx="61" cy="45" r="3"/><path d="M38 64 Q50 74 62 64" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>',
-    // sleepy eyes + o mouth
-    '<path d="M30 46 Q38 40 46 46 M54 46 Q62 40 70 46" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="6" ry="8" fill="#111"/>',
-    // big uneven eyes + grin
-    '<circle cx="36" cy="42" r="10" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="64" cy="45" r="7" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="38" cy="44" r="3.5"/><circle cx="63" cy="46" r="2.5"/><path d="M34 62 L66 62 Q60 76 40 72 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/>',
-    // angry brows + flat mouth
-    '<path d="M28 34 L44 40 M72 34 L56 40" stroke="#111" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><path d="M40 66 L60 64" stroke="#111" stroke-width="4" stroke-linecap="round"/>',
-  ];
-  return `<svg viewBox="0 0 100 100" class="avatar" aria-hidden="true">
-    <path d="M50 6 C78 6 94 26 92 52 C90 80 74 95 50 94 C24 93 8 78 8 52 C8 24 24 6 50 6 Z"
-      fill="${color}" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
-    ${faces[face % faces.length]}
+  const n = ((face % FACES.length) + FACES.length) % FACES.length;
+  return `<svg viewBox="-12 -12 124 124" class="avatar face-${n} ${FACE_NAMES[n]}" aria-hidden="true">
+    <g class="face-body">
+      <path d="M50 6 C78 6 94 26 92 52 C90 80 74 95 50 94 C24 93 8 78 8 52 C8 24 24 6 50 6 Z"
+        fill="${color}" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      ${FACES[n]}
+    </g>
   </svg>`;
 }
 

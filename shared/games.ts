@@ -15,6 +15,8 @@ export interface GameInfo {
   audience: string;
   /** Mr. Zam's intro line on the overview screen. */
   zamSays: string;
+  /** What Mr. Zam says when the host highlights this game in the picker. */
+  zamPick: string[];
 }
 
 export type GameId = 'smarty-pants' | 'mind-meld' | 'odd-one-out' | 'fake-facts';
@@ -36,6 +38,10 @@ export const GAMES: GameInfo[] = [
     ],
     audience: 'Bet on who scores the most.',
     zamSays: 'Hello, neighbor. Let us find out who is secretly a nerd.',
+    zamPick: [
+      'Ooh, Smarty Pants. Time to show off your useless trivia.',
+      'A game for know-it-alls. So, all of you.',
+    ],
   },
   {
     id: 'mind-meld',
@@ -53,6 +59,10 @@ export const GAMES: GameInfo[] = [
     ],
     audience: 'Slide along and nudge the group average.',
     zamSays: 'Today we share one brain. Please do not drop it.',
+    zamPick: [
+      'Mind Meld! Let us all become one big weird brain.',
+      'Think like your friends. Scary, I know.',
+    ],
   },
   {
     id: 'odd-one-out',
@@ -70,6 +80,10 @@ export const GAMES: GameInfo[] = [
     ],
     audience: 'Vote for who you think is lying.',
     zamSays: 'Someone in this room is a liar. How exciting.',
+    zamPick: [
+      'Odd One Out. Someone here is a liar, and I love it.',
+      'Trust no one. Especially the quiet one.',
+    ],
   },
   {
     id: 'fake-facts',
@@ -87,6 +101,10 @@ export const GAMES: GameInfo[] = [
     ],
     audience: 'Your votes count as half a fooled player.',
     zamSays: 'Facts are wonderful. Fake ones are even better.',
+    zamPick: [
+      'Fake Facts! Lying, but make it educational.',
+      'Time to find out who lies best. My money is on you.',
+    ],
   },
 ];
 

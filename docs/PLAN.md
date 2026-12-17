@@ -135,5 +135,7 @@ You can add your own prompts in simple files (one per game) any time.
 - Mascot: Mr. Zam (see above).
 - Lobby shows all games with an overview screen before each one.
 - OpenArt art goes in project "Personal Project", folder "WHAMJAM".
-- Mr. Zam concepts A–D generated (36 credits): `docs/art/mr-zam-concepts.png`. Pick pending; A is the placeholder.
+- Mr. Zam concepts A–D generated (36 credits): `docs/art/mr-zam-concepts.png`.
+- Final Mr. Zam = A's body + C's face. 7 poses (wave, talk, point, excited, laugh, think, shocked): `docs/art/mr-zam-poses.png`. Combining + poses cost 104 credits.
+- Players get 8 different zany expressions (`docs/art/player-faces.png`); TV background is analog static mixed with color.
 - Milestone 1 (lobby) built: see README to run it.

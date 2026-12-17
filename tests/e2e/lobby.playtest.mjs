@@ -100,6 +100,8 @@ try {
   await host.page.tap('button[data-delta="1"]');
   await tv.waitForSelector('.card.selected[data-index="2"]');
   check(true, 'Arrow taps move the TV highlight (CH 2 → CH 3)');
+  check(await tv.$eval('.zam-img', i => i.dataset.pose) === 'point', 'Mr. Zam points at the picker when the host changes channel');
+  check(await tv.isVisible('.tvfx canvas.noise'), 'Static TV background is running');
   await host.page.tap('button[data-delta="-1"]');
   await host.page.tap('.game-btn[data-index="3"]').catch(() => {}); // may be blocked while busy
   await tv.waitForTimeout(300);
@@ -185,6 +187,8 @@ try {
   }
   await tv.waitForFunction(() => document.querySelector('.audience-count')?.textContent?.includes('2 in the audience'));
   check((await tv.$$('.seat:not(.empty)')).length === 8, 'TV shows 8 seats max');
+  const faces = await tv.$$eval('.seat:not(.empty) svg.avatar', els => new Set(els.map(e => e.classList[1])).size);
+  check(faces === 8, `All 8 seated players have different expressions (${faces})`);
   check(await extra.at(-1).page.isVisible('.badge.aud'), 'Players past 8 seats join as audience (away players keep their seat)');
   await tv.waitForTimeout(700);
   await shot(tv, '11-lobby-full');

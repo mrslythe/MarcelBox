@@ -3,11 +3,15 @@ import { io } from 'socket.io-client';
 import { GAMES, gameById, type GameInfo } from '../shared/games.ts';
 import { MAX_PLAYERS, type RoomView, type TvRoomInfo } from '../shared/protocol.ts';
 import { Sfx, avatarSvg, esc, installBoil } from './common.ts';
-import { ZAM_IMG, ZAM_LOBBY_LINES } from './mascot.ts';
+import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, type Pose } from './mascot.ts';
+import { installStatic } from './tvfx.ts';
 
 const stage = document.getElementById('stage')!;
 const sfx = new Sfx();
 installBoil();
+const tvfx = installStatic();
+const zam = new Zam(stage);
+preloadZam();
 
 // Design at 1920x1080 and scale to whatever TV/laptop we're on.
 function fit() {
@@ -60,6 +64,7 @@ function connect() {
     view = v;
     playSounds(prev, v);
     render(v);
+    react(prev, v);
   });
   socket.on('disconnect', () => stage.classList.add('offline'));
   socket.on('connect', () => stage.classList.remove('offline'));
@@ -74,6 +79,54 @@ function playSounds(prev: RoomView | undefined, v: RoomView) {
   if (prev.phase === 'overview' && v.phase === 'playing') sfx.fanfare();
 }
 
+/** Mr. Zam, the static and the seats react to what just happened (same screen only). */
+function react(prev: RoomView | undefined, v: RoomView) {
+  if (!prev || prev.phase !== v.phase) return;
+  const joined = v.players.filter(p => !prev.players.some(q => q.id === p.id));
+  const dropped = v.players.filter(p => !p.connected && prev.players.find(q => q.id === p.id)?.connected);
+  const back = v.players.filter(p => p.connected && prev.players.find(q => q.id === p.id)?.connected === false);
+  if (joined.length) {
+    zam.welcome(joined.at(-1)!.name);
+    hopSeats();
+  } else if (dropped.length) {
+    zam.say(`Oh no. ${dropped[0].name} fell asleep.`, 'shocked', 1400);
+  } else if (back.length) {
+    zam.say(`${back[0].name} is back! Hooray.`, 'excited', 1200);
+  }
+  if (v.phase === 'lobby' && v.cursor !== prev.cursor) {
+    const g = GAMES[v.cursor];
+    tvfx.burst(160);
+    flickCard(v.cursor);
+    zam.say(g.zamPick[Math.floor(Math.random() * g.zamPick.length)], 'point', 1800);
+    lookAtCards();
+  }
+}
+
+function hopSeats() {
+  stage.querySelectorAll('.seat:not(.empty)').forEach((el, i) => {
+    el.classList.remove('hop');
+    void (el as HTMLElement).offsetWidth;
+    (el as HTMLElement).style.animationDelay = `${i * 60}ms`;
+    el.classList.add('hop');
+  });
+}
+
+function lookAtCards() {
+  stage.querySelectorAll('.seat:not(.empty)').forEach(el => {
+    el.classList.remove('look');
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add('look');
+  });
+}
+
+function flickCard(index: number) {
+  const card = stage.querySelector<HTMLElement>(`.card[data-index="${index}"]`);
+  if (!card) return;
+  card.classList.remove('flick');
+  void card.offsetWidth;
+  card.classList.add('flick');
+}
+
 // ---------- rendering ----------
 function render(v: RoomView, force = false) {
   if (!info) return;
@@ -85,6 +138,19 @@ function render(v: RoomView, force = false) {
     else if (v.phase === 'overview') stage.innerHTML = overviewHtml(info, gameById(v.selectedGame)!);
     else stage.innerHTML = playingHtml(info, gameById(v.selectedGame)!);
     seenPlayers.clear();
+    tvfx.burst(380); // channel change
+    const g = gameById(v.selectedGame);
+    if (v.phase === 'lobby') {
+      zam.attach('wave');
+      zam.say(ZAM_LOBBY_LINES[Math.min(v.players.length, ZAM_LOBBY_LINES.length - 1)]);
+    } else if (v.phase === 'overview' && g) {
+      zam.attach('wave');
+      zam.react('excited', 700);
+      window.setTimeout(() => zam.say(g.zamSays, 'wave', 2000), 650);
+    } else {
+      zam.attach('think');
+      zam.say('This game is still being built in my basement. Very soon, neighbor.', 'think');
+    }
   }
   update(v);
 }
@@ -92,10 +158,10 @@ function render(v: RoomView, force = false) {
 const host = (v: RoomView) => v.players.find(p => p.id === v.hostId);
 const seated = (v: RoomView) => v.players.filter(p => !p.audience);
 
-function zam(line: string, cls = '') {
+function zamHtml(cls = '', pose: Pose = 'wave') {
   return `<div class="zam ${cls}">
-    <div class="bubble ink-box"><span class="zam-line">${esc(line)}</span></div>
-    <img class="zam-img boil" src="${ZAM_IMG}" alt="Mr. Zam" />
+    <div class="bubble ink-box"><span class="zam-line"></span></div>
+    <div class="zam-body"><img class="zam-img boil" src="${ZAM_POSES[pose]}" alt="Mr. Zam" /></div>
   </div>`;
 }
 
@@ -125,7 +191,7 @@ function lobbyHtml(i: TvRoomInfo): string {
             <div class="code" data-testid="room-code">${i.code}</div>
           </div>
         </div>
-        ${zam(ZAM_LOBBY_LINES[0], 'lobby-zam')}
+        ${zamHtml('lobby-zam')}
       </aside>
       <main class="picker">
         <h2 class="picker-title">Pick a channel</h2>
@@ -142,7 +208,7 @@ function overviewHtml(i: TvRoomInfo, g: GameInfo): string {
       ${codeCorner(i)}
       <header class="ov-title boil"><span class="ov-channel">CH ${GAMES.indexOf(g) + 1}</span>${esc(g.name)}</header>
       <div class="ov-body">
-        ${zam(g.zamSays, 'ov-zam')}
+        ${zamHtml('ov-zam')}
         <div class="ov-right">
           <ol class="rules">${g.rules.map(r => `<li class="ink-box">${esc(r)}</li>`).join('')}</ol>
           <div class="example ink-box">${exampleHtml(g)}</div>
@@ -163,7 +229,7 @@ function playingHtml(i: TvRoomInfo, g: GameInfo): string {
     <section class="playing" style="--c:${g.color};--a:${g.accent}">
       ${codeCorner(i)}
       <header class="ov-title boil">${esc(g.name)}</header>
-      ${zam('This game is still being built in my basement. Very soon, neighbor.', 'play-zam')}
+      ${zamHtml('play-zam', 'think')}
       <p class="host-hint" data-testid="host-hint"></p>
       <footer class="seats"></footer>
     </section>`;
@@ -230,9 +296,6 @@ function update(v: RoomView) {
     }
   }
 
-  // Lobby speech bubble: rotate lines as people join
-  const line = stage.querySelector('.lobby-zam .zam-line');
-  if (line) line.textContent = ZAM_LOBBY_LINES[Math.min(v.players.length, ZAM_LOBBY_LINES.length - 1)];
 
   // Seats along the bottom
   const seats = stage.querySelector<HTMLElement>('.seats');
