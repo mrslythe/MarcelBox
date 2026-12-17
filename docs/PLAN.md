@@ -13,6 +13,39 @@ Private party games for game night. One TV, everyone plays on their phone. Adult
 Running on your own laptop means **no hosting costs**. Optional later: put it online
 (Render/Railway, ~$0–7/month) so it works without the laptop.
 
+## Mr. Zam (WHAMJAM's host mascot)
+
+An original character, built from three influences without copying any of them:
+- **Personality: gentle kids'-TV neighbor.** Soft-spoken, overly polite, cardigan and
+  sneakers, calm "hello, friends" energy that clashes nicely with the adult prompts.
+- **Look: spiky, angular gothic cartoon.** Oversized head, huge glossy eyes, tiny pointed
+  limbs, thick black outlines, a slightly creepy-cute vibe. His own colors (e.g. lavender
+  skin, mustard cardigan) so he isn't mistaken for any existing character.
+- **Animation: wobbly hand-drawn line art.** Outlines that jitter every few frames ("line
+  boil"), big rubbery squash-and-stretch reactions. Line boil is done in code, so every
+  pose looks alive without extra art.
+
+He hosts everything: greets people in the lobby, explains each game, reacts to reveals.
+
+**Art plan:** 4 concept options first (~40 credits) → you pick one → ~8 poses (wave,
+explain, shocked, laugh, judge, thinking, celebrate, sad) on transparent backgrounds
+(~80 credits) → 4 game title cards + backgrounds (~100 credits). **About 220–300 of your
+1,633 credits in total.** OpenArt prompts describe the traits, not other shows by name.
+
+## Lobby & game picker (TV)
+
+1. **Join screen:** big room code + QR, Mr. Zam waving, each player's avatar pops in with
+   their name as they join.
+2. **Game picker:** all four games as big cards on the TV (like TV channels on
+   "WHAMJAM-TV"). The host steers with their phone (left/right + select); the selected card
+   grows and wobbles.
+3. **Overview screen** after selecting a game, before it starts:
+   - title card + Mr. Zam explaining the rules in 3 short lines,
+   - a tiny animated example round (e.g. Smarty Pants: three fake answers revealing points),
+   - player count, rough length (~10–15 min), and the audience role,
+   - **Start** or **Back to games** on the host's phone.
+4. After a game: scoreboard → **Play again** or **Back to games**.
+
 ## The games
 
 ### 1. Smarty Pants (obscure answers win)
@@ -89,15 +122,15 @@ You can add your own prompts in simple files (one per game) any time.
 
 ## Milestones (each one needs your OK before I start it)
 
-1. **Lobby:** room code, QR join, names/avatars, reconnects, game menu. *(vertical slice)*
+1. **Lobby:** room code, QR join, names/avatars, reconnects, game picker + overview screens with placeholder Mr. Zam. *(vertical slice)*
 2. **Smarty Pants** fully playable + playtested with bots + first prompt pack.
 3. **Mind Meld**
 4. **Odd One Out**
 5. **Fake Facts**
 6. Art pass with OpenArt + sound + polish; a real game-night test with you.
 
-## Questions still open
+## Decisions so far
 
-- Which game should be first after the lobby? (I suggest Smarty Pants.)
-- Is the sample prompt tone right, too tame, or too much?
-- Mascot idea: any character/vibe you want for WHAMJAM?
+- Prompt tone: approved.
+- Mascot: Mr. Zam (see above).
+- Lobby shows all games with an overview screen before each one.
