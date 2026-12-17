@@ -2,8 +2,8 @@
 import { io } from 'socket.io-client';
 import { GAMES, gameById, type GameInfo } from '../shared/games.ts';
 import { MAX_PLAYERS, type RoomView, type TvRoomInfo } from '../shared/protocol.ts';
-import { Sfx, avatarSvg, esc, installBoil } from './common.ts';
-import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, type Pose } from './mascot.ts';
+import { Sfx, avatarSvg, esc, installBoil, setBodyGame } from './common.ts';
+import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, setCostume, type Pose } from './mascot.ts';
 import { installStatic } from './tvfx.ts';
 import { meldEnter, meldHtml, meldKey, meldUpdate } from './meld-tv.ts';
 import { smartyEnter, smartyHtml, smartyKey, smartyUpdate } from './smarty-tv.ts';
@@ -137,6 +137,11 @@ function render(v: RoomView, force = false) {
   if (force || key !== shownScreen) {
     shownScreen = key;
     stage.dataset.screen = v.phase;
+    // Each game is its own show: theme the whole page (background, fonts, boxes) and dress Mr. Zam.
+    const themed = v.phase === 'lobby' ? '' : v.selectedGame ?? '';
+    setBodyGame(themed);
+    document.body.dataset.screen = v.phase;
+    setCostume(themed || null);
     if (v.phase === 'lobby') stage.innerHTML = lobbyHtml(info);
     else if (v.phase === 'overview') stage.innerHTML = overviewHtml(info, gameById(v.selectedGame)!);
     else if (v.smarty) stage.innerHTML = smartyHtml(v, zamHtml, codeCorner(info));
@@ -149,9 +154,9 @@ function render(v: RoomView, force = false) {
       zam.attach('wave');
       zam.say(ZAM_LOBBY_LINES[Math.min(v.players.length, ZAM_LOBBY_LINES.length - 1)]);
     } else if (v.phase === 'overview' && g) {
-      zam.attach('wave');
-      zam.react('excited', 700);
-      window.setTimeout(() => zam.say(g.zamSays, 'wave', 2000), 650);
+      zam.attach('costume');
+      window.setTimeout(() => sfx.sting(g.id), 250);
+      window.setTimeout(() => zam.say(g.zamSays, 'costume', 2000), 650);
     } else if (v.smarty) {
       smartyEnter(v, zam, sfx);
     } else if (v.meld) {
@@ -183,9 +188,11 @@ function codeCorner(i: TvRoomInfo) {
 
 function lobbyHtml(i: TvRoomInfo): string {
   const cards = GAMES.map((g, n) => `
-    <article class="card ink-box" data-index="${n}" style="--c:${g.color};--a:${g.accent}">
+    <article class="card ink-box" data-index="${n}" data-game="${g.id}" style="--c:${g.color};--a:${g.accent};--art:url(/art/titles/${g.id}-card.webp)">
       <div class="channel">CH ${n + 1}</div>
-      <h2>${esc(g.name)}</h2>
+      <div class="card-show">${esc(g.show)}</div>
+      <h2 class="wordmark">${esc(g.name)}</h2>
+      <img class="card-zam" src="/art/zam/costume-${g.id}.webp" alt="" />
       <p>${esc(g.tagline)}</p>
       <footer>${g.minPlayers}–${g.maxPlayers} players · ${g.minutes} min</footer>
     </article>`).join('');
@@ -216,11 +223,11 @@ function lobbyHtml(i: TvRoomInfo): string {
 
 function overviewHtml(i: TvRoomInfo, g: GameInfo): string {
   return `
-    <section class="overview" style="--c:${g.color};--a:${g.accent}">
+    <section class="overview" data-game="${g.id}" style="--c:${g.color};--a:${g.accent}">
       ${codeCorner(i)}
-      <header class="ov-title boil"><span class="ov-channel">CH ${GAMES.indexOf(g) + 1}</span>${esc(g.name)}</header>
+      <header class="ov-title"><span class="ov-channel">CH ${GAMES.indexOf(g) + 1} · ${esc(g.show)}</span><span class="wordmark">${esc(g.name)}</span></header>
       <div class="ov-body">
-        ${zamHtml('ov-zam')}
+        ${zamHtml('ov-zam', 'costume')}
         <div class="ov-right">
           <ol class="rules">${g.rules.map(r => `<li class="ink-box">${esc(r)}</li>`).join('')}</ol>
           <div class="example ink-box">${exampleHtml(g)}</div>

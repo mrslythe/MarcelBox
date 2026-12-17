@@ -18,7 +18,7 @@ export function smartyHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => st
       ${s.phase === 'intro' || s.phase === 'final' ? '' : `<div class="sp-prompt ink-box">${esc(s.prompt)}</div>`}
       ${codeCorner}
     </header>`;
-  const pose: Pose = s.phase === 'answer' ? 'think' : s.phase === 'final' ? 'excited' : 'wave';
+  const pose: Pose = s.phase === 'answer' ? 'think' : s.phase === 'final' ? 'excited' : s.phase === 'intro' ? 'costume' : 'wave';
   return `<section class="smarty sp-${s.phase}" data-testid="smarty-${s.phase}">
     ${head}
     <div class="sp-body">
@@ -91,14 +91,14 @@ export function smartyEnter(v: RoomView, zam: Zam, sfx: Sfx) {
   resetParts();
   switch (s.phase) {
     case 'intro':
-      zam.attach('wave');
-      sfx.whoosh();
+      zam.attach('costume');
+      sfx.sting('smarty-pants');
       window.setTimeout(() => zam.say(
         s.double ? 'Last round, neighbor. Every point counts double!' : pick([
           'Think of the answer nobody else will.',
           'Dig deep. Weird is good here.',
           'Everybody knows the easy ones. Do not be everybody.',
-        ]), 'wave'), 400);
+        ]), 'costume'), 400);
       break;
     case 'answer':
       zam.attach('think');

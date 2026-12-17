@@ -1,0 +1,249 @@
+/* Each WHAMJAM game is its own TV show with its own identity.
+   The lobby stays WHAMJAM-TV (static + color). Once a game is picked, body[data-game] switches
+   the whole page (TV and phones) to that show: background art, fonts, boxes, colors.
+     Smarty Pants  = The Nerd Quiz Show      chalkboard green, gold stars, index cards, chalk marker font
+     Mind Meld     = The Psychic Hotline     cosmic purple, neon cyan + pink, glowing glass, crystal ball
+     Odd One Out   = The Interrogation Room  noir black, spotlight yellow, manila folders, typewriter
+     Fake Facts    = The Trashy Tabloid      newsprint, hot red, headline font, camera flashes */
+
+body[data-game="smarty-pants"], .card[data-game="smarty-pants"] {
+  --g-title: 'Permanent Marker', 'Comic Sans MS', cursive;
+  --g-label: 'Permanent Marker', cursive;
+  --g-hl: #ffd23f;
+  --g-chalk: #f4f1e6;
+  --g-art: url(/art/titles/smarty-pants.webp);
+}
+body[data-game="mind-meld"], .card[data-game="mind-meld"] {
+  --g-title: 'Monoton', 'Audiowide', sans-serif;
+  --g-label: 'Audiowide', sans-serif;
+  --g-hl: #5ff2c8;
+  --g-neon: #ff6bd6;
+  --g-art: url(/art/titles/mind-meld.webp);
+}
+body[data-game="odd-one-out"], .card[data-game="odd-one-out"] {
+  --g-title: 'Special Elite', 'Courier New', monospace;
+  --g-label: 'Special Elite', 'Courier New', monospace;
+  --g-hl: #ffd400;
+  --g-red: #d7263d;
+  --g-art: url(/art/titles/odd-one-out.webp);
+}
+body[data-game="fake-facts"], .card[data-game="fake-facts"] {
+  --g-title: 'Abril Fatface', Georgia, serif;
+  --g-label: 'Abril Fatface', Georgia, serif;
+  --g-hl: #e10600;
+  --g-news: #f3efe2;
+  --g-art: url(/art/titles/fake-facts.webp);
+}
+
+/* ================= TV background: the show's set replaces the static ================= */
+.tvfx .theme-art, .tvfx .theme-fx { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+.tvfx .theme-art { background: var(--g-art) center / cover no-repeat; }
+body[data-game] .tvfx .theme-art, body[data-game] .tvfx .theme-fx { opacity: 1; }
+body[data-game] .tvfx .blob { opacity: 0; transition: opacity 0.5s; }
+body[data-game] .tvfx .noise { opacity: 0.08; }
+body[data-game] .tvfx .scanlines { opacity: 0.5; }
+body[data-screen="overview"] .tvfx .theme-art { filter: brightness(0.6) saturate(1.1); }
+body[data-screen="playing"] .tvfx .theme-art { filter: blur(8px) brightness(0.4) saturate(1.2); transform: scale(1.06); }
+body[data-game].tvfx-burst .tvfx .noise { opacity: 0.85; }
+
+/* Signature motion on top of each set */
+body[data-game="smarty-pants"] .tvfx .theme-fx { /* floating chalk dust */
+  background:
+    radial-gradient(2px 2px at 10% 20%, #fff8 50%, transparent 51%),
+    radial-gradient(2px 2px at 30% 70%, #fff6 50%, transparent 51%),
+    radial-gradient(3px 3px at 60% 30%, #ffd23f88 50%, transparent 51%),
+    radial-gradient(2px 2px at 80% 80%, #fff7 50%, transparent 51%),
+    radial-gradient(2px 2px at 90% 10%, #fff6 50%, transparent 51%);
+  background-size: 420px 300px;
+  animation: g-dust 30s linear infinite;
+}
+@keyframes g-dust { to { background-position: 420px -300px, -420px 300px, 420px 600px, -840px -300px, 420px 300px; } }
+
+body[data-game="mind-meld"] .tvfx .theme-fx { /* slow cosmic swirl + glow */
+  background: conic-gradient(from 0deg at 50% 50%, #ff6bd622, #5ff2c822, #8b2cff22, #ff6bd622);
+  mix-blend-mode: screen; filter: blur(40px); animation: g-swirl 24s linear infinite;
+  inset: -30%;
+}
+@keyframes g-swirl { to { transform: rotate(360deg); } }
+
+body[data-game="odd-one-out"] .tvfx .theme-fx { /* a swinging spotlight + blinds */
+  background:
+    radial-gradient(ellipse 30% 45% at 50% 30%, #ffd40033, transparent 70%),
+    repeating-linear-gradient(-8deg, transparent 0 46px, #0006 46px 70px);
+  animation: g-swing 7s ease-in-out infinite alternate;
+}
+@keyframes g-swing { from { background-position: -220px 0, 0 0; } to { background-position: 220px 0, 0 0; } }
+
+body[data-game="fake-facts"] .tvfx .theme-fx { /* halftone dots + camera flashes */
+  background: radial-gradient(#0003 1.5px, transparent 2px) 0 0 / 12px 12px;
+  animation: g-flash 5s steps(1) infinite;
+}
+@keyframes g-flash { 0%, 94%, 100% { filter: none; } 95% { background-color: #fff6; } 97% { background-color: #fff3; } }
+
+/* ================= Lobby: every channel card shows its own show ================= */
+.card[data-game] {
+  background: linear-gradient(180deg, #0000 25%, #000c 100%), var(--art) center / cover no-repeat;
+  color: #fff; overflow: visible; justify-content: flex-end; min-height: 0; padding-right: 31%;
+}
+.cards:has(.card[data-game]) { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.card[data-game] p { font-size: 26px; }
+.card[data-game] footer { margin-top: 8px; }
+.card[data-game] p { color: var(--ink); }
+.card[data-game] footer { opacity: 1; text-shadow: 2px 2px 0 #000; }
+.card-show { font-size: 22px; text-transform: uppercase; letter-spacing: 2px; color: var(--a); text-shadow: 2px 2px 0 #000; }
+.card-zam { position: absolute; right: -14px; bottom: -10px; height: 72%; pointer-events: none; transform-origin: bottom center; transition: transform 0.3s; filter: drop-shadow(4px 4px 0 #0008); }
+.card.selected .card-zam { transform: scale(1.12) rotate(-4deg); animation: zam-bounce 0.9s ease-in-out infinite; }
+.card .wordmark { line-height: 1; margin: 4px 0 10px; white-space: nowrap; }
+
+.card[data-game="smarty-pants"] { border: 10px solid #7a4a22; box-shadow: inset 0 0 0 3px #3b220f, 8px 8px 0 var(--ink); border-radius: 6px; }
+.card[data-game="smarty-pants"] .wordmark { font-family: var(--g-title); color: var(--g-chalk); -webkit-text-stroke: 0; text-shadow: 0 0 3px #fff9, 4px 4px 0 #0008; font-size: 50px; }
+
+.card[data-game="mind-meld"] { border: 5px solid var(--g-hl); border-radius: 28px; box-shadow: 0 0 24px var(--g-hl), inset 0 0 30px #5ff2c855, 8px 8px 0 var(--ink); }
+.card[data-game="mind-meld"] .wordmark { font-family: var(--g-title); font-weight: 400; color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 8px var(--g-neon), 0 0 22px var(--g-neon), 0 0 40px #ff2fb3; font-size: 46px; }
+
+.card[data-game="odd-one-out"] { border: 6px solid #111; border-radius: 4px; box-shadow: 8px 8px 0 #000, 0 0 0 3px var(--g-hl); filter: grayscale(0.2); }
+.card[data-game="odd-one-out"] .wordmark { font-family: var(--g-title); color: var(--g-hl); -webkit-text-stroke: 0; text-shadow: 3px 3px 0 #000, 0 0 18px #ffd40066; font-size: 52px; }
+.card[data-game="odd-one-out"] .wordmark::after { content: ''; display: block; width: 60%; height: 6px; background: var(--g-red); margin-top: 6px; }
+
+.card[data-game="fake-facts"] { border: 6px solid #111; border-radius: 2px; box-shadow: 8px 8px 0 var(--g-hl); }
+.card[data-game="fake-facts"] .wordmark { font-family: var(--g-title); font-weight: 400; color: #fff; background: var(--g-hl); -webkit-text-stroke: 0; text-shadow: 3px 3px 0 #000; padding: 0 14px; display: inline-block; transform: rotate(-2deg); font-size: 50px; }
+
+/* ================= Overview: the show's title card ================= */
+.overview[data-game] .ov-title { animation: pop-in 0.6s cubic-bezier(.34, 1.56, .64, 1) both; -webkit-text-stroke: 0; text-shadow: none; display: flex; align-items: center; gap: 30px; }
+.overview[data-game] .ov-channel { font-family: var(--body); font-weight: 900; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; }
+.overview[data-game] .wordmark { font-family: var(--g-title); font-weight: 400; line-height: 1; }
+.overview[data-game] .chip { background: #000a; }
+.ov-zam .zam-img[data-pose="costume"] { width: auto; height: 520px; }
+
+body[data-game="smarty-pants"] .overview .wordmark { font-size: 140px; color: var(--g-chalk); text-shadow: 0 0 4px #fffa, 6px 6px 0 #0009; transform: rotate(-2deg); }
+body[data-game="smarty-pants"] .ov-channel { background: #7a4a22; color: var(--g-hl); border: 3px solid #3b220f; }
+body[data-game="mind-meld"] .overview .wordmark { font-size: 130px; color: #fff; text-shadow: 0 0 10px var(--g-neon), 0 0 30px var(--g-neon), 0 0 60px #ff2fb3; animation: g-flicker 4s infinite; }
+body[data-game="mind-meld"] .ov-channel { background: #1a0b3a; color: var(--g-hl); border: 3px solid var(--g-hl); box-shadow: 0 0 14px var(--g-hl); }
+body[data-game="odd-one-out"] .overview .wordmark { font-size: 130px; color: var(--g-hl); text-shadow: 4px 4px 0 #000, 0 0 30px #ffd40066; }
+body[data-game="odd-one-out"] .ov-channel { background: #e8d3a3; color: #111; border: 3px solid #111; }
+body[data-game="fake-facts"] .overview .wordmark { font-size: 130px; color: #fff; background: var(--g-hl); padding: 0 24px; border: 6px solid #111; transform: rotate(-2deg); text-shadow: 4px 4px 0 #000; }
+body[data-game="fake-facts"] .ov-channel { background: #111; color: var(--g-news); }
+@keyframes g-flicker { 0%, 18%, 22%, 60%, 64%, 100% { opacity: 1; } 20%, 62% { opacity: 0.55; } }
+
+/* ================= The show's boxes (TV + phone). Mr. Zam's speech bubble stays WHAMJAM. ================= */
+
+/* Smarty Pants: index cards on a chalkboard */
+body[data-game="smarty-pants"] .ink-box:not(.bubble):not(.code-corner) {
+  background: repeating-linear-gradient(180deg, #fffdf3 0 34px, #a9cbe8 34px 36px);
+  background-color: #fffdf3; border: none; border-radius: 3px; box-shadow: 4px 8px 0 #0007, 0 0 0 1px #0002;
+}
+body[data-game="smarty-pants"] .sp-prompt, body[data-game="smarty-pants"] .sp-big-prompt { font-family: var(--g-title); font-weight: 400; }
+/* the red margin line only on the big cards */
+body[data-game="smarty-pants"] .sp-big-prompt.ink-box, body[data-game="smarty-pants"] .example.ink-box {
+  background: linear-gradient(90deg, transparent 54px, #e86a6a 54px 57px, transparent 57px), repeating-linear-gradient(180deg, #fffdf3 0 34px, #a9cbe8 34px 36px);
+  padding-left: 74px;
+}
+body[data-game="smarty-pants"] .sp-round { font-family: var(--g-title); font-weight: 400; }
+body[data-game="smarty-pants"] .sp-stamp, body[data-game="smarty-pants"] .sp-h {
+  font-family: var(--g-title); font-weight: 400; color: var(--g-chalk); -webkit-text-stroke: 0; text-shadow: 0 0 4px #fffa, 5px 5px 0 #0008;
+}
+body[data-game="smarty-pants"] .sp-h small { font-family: var(--body); }
+body[data-game="smarty-pants"] .sp-double { background: var(--g-hl); color: #3b220f; font-family: var(--g-title); }
+body[data-game="smarty-pants"] .sp-timer { background: #fff; border: 14px solid #222; box-shadow: 0 0 0 6px #b8b8b8, 10px 10px 0 #0008; }
+body[data-game="smarty-pants"] .sp-timer::before { content: ''; position: absolute; inset: 10px; border-radius: 50%; background: repeating-conic-gradient(#222 0 1.2deg, transparent 1.2deg 30deg); -webkit-mask: radial-gradient(circle, transparent 76%, #000 77%); mask: radial-gradient(circle, transparent 76%, #000 77%); }
+body[data-game="smarty-pants"] .sp-timer { position: relative; }
+body[data-game="smarty-pants"] .sp-timer.urgent { background: #ffe1e1; color: #d01b1b; }
+body[data-game="smarty-pants"] .sp-stamp-sm.good { /* gold star sticker */
+  background: radial-gradient(circle at 35% 30%, #fff3a6, #ffd23f 45%, #d99a00); color: #5a3a00; border: 4px solid #8a5d00; border-radius: 50%;
+  padding: 10px 14px; transform: rotate(-10deg); box-shadow: 3px 3px 0 #0006;
+}
+body[data-game="smarty-pants"] .sp-stamp-sm.bad { /* red teacher's pen */
+  background: none; color: #d01b1b; border: 4px solid #d01b1b; font-family: var(--g-title); font-weight: 400; border-radius: 50% 40% 55% 45%;
+}
+body[data-game="smarty-pants"] .sp-results li.miss { background-color: #fff0ef; }
+body[data-game="smarty-pants"] .sp-results li.miss .sp-said { text-decoration: line-through 5px #d01b1b; }
+body[data-game="smarty-pants"] .sp-results li.hot { background-color: #fff6c9; box-shadow: 0 0 0 5px var(--g-hl), 4px 8px 0 #0007; }
+body[data-game="smarty-pants"] .sp-said { font-family: var(--g-title); font-weight: 400; }
+body[data-game="smarty-pants"] .sp-list li { background-image: none; background-color: color-mix(in srgb, #fffdf3, #ffd23f calc(var(--heat) * 70%)); }
+body[data-game="smarty-pants"] .sp-ans { font-family: var(--g-title); font-weight: 400; }
+body[data-game="smarty-pants"] .sp-pts { color: #2f6b45; }
+body[data-game="smarty-pants"] .sp-bar i { /* sharpened pencils */
+  border-radius: 6px 0 0 6px; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 50%, calc(100% - 34px) 100%, 0 100%);
+  background: linear-gradient(90deg, #f7a1b0 0 22px, #c9c9c9 22px 32px, var(--pc) 32px calc(100% - 34px), #e9c08f calc(100% - 34px));
+}
+body[data-game="smarty-pants"] .sp-final .sp-stamp { color: var(--g-hl); }
+
+/* Mind Meld: neon glass, crystal ball, glowing scale */
+body[data-game="mind-meld"] .ink-box:not(.bubble) {
+  background: #1c0a3ad9; color: #fff; border: 4px solid var(--g-hl); border-radius: 26px;
+  box-shadow: 0 0 0 4px #2b0f57, 0 0 26px #5ff2c8aa, inset 0 0 24px #5ff2c844;
+}
+body[data-game="mind-meld"] .sp-prompt, body[data-game="mind-meld"] .sp-big-prompt, body[data-game="mind-meld"] .sp-round { font-family: var(--g-label); font-weight: 400; }
+body[data-game="mind-meld"] .sp-round b { color: var(--g-neon); }
+body[data-game="mind-meld"] .sp-stamp, body[data-game="mind-meld"] .mm-meld {
+  font-family: var(--g-title); font-weight: 400; color: #fff; -webkit-text-stroke: 0;
+  text-shadow: 0 0 8px var(--g-neon), 0 0 24px var(--g-neon), 0 0 50px #ff2fb3;
+}
+body[data-game="mind-meld"] .mm-meld { text-shadow: 0 0 8px var(--g-hl), 0 0 24px var(--g-hl), 0 0 50px #19c3a0; }
+body[data-game="mind-meld"] .sp-h { font-family: var(--g-label); font-weight: 400; color: var(--g-hl); -webkit-text-stroke: 0; text-shadow: 0 0 12px var(--g-hl); }
+body[data-game="mind-meld"] .sp-double { background: #1a0b3a; color: var(--g-neon); border-color: var(--g-neon); box-shadow: 0 0 20px var(--g-neon); font-family: var(--g-label); }
+body[data-game="mind-meld"] .sp-timer { /* crystal ball */
+  background: radial-gradient(circle at 34% 28%, #ffffff 0, #c9fff2 10%, #5ff2c8 34%, #3a7fd1 68%, #241050 100%);
+  border: 6px solid #c9b6ff; box-shadow: 0 0 40px #5ff2c8, 0 0 90px #8b2cff; color: #1a0b3a; animation: g-orb 3s ease-in-out infinite;
+}
+body[data-game="mind-meld"] .sp-timer.urgent { background: radial-gradient(circle at 34% 28%, #fff 0, #ffc3ef 12%, #ff6bd6 40%, #8b2cff 80%); color: #fff; }
+@keyframes g-orb { 50% { box-shadow: 0 0 60px #5ff2c8, 0 0 120px #ff6bd6; } }
+body[data-game="mind-meld"] .sp-secs { font-family: var(--g-label); }
+body[data-game="mind-meld"] .mm-track { border: 4px solid #fff; box-shadow: 0 0 18px var(--g-hl), 0 0 44px var(--g-neon); }
+body[data-game="mind-meld"] .mm-track i { background: linear-gradient(90deg, var(--g-hl), #8b2cff 50%, var(--g-neon)); }
+body[data-game="mind-meld"] .mm-ends { font-family: var(--g-label); -webkit-text-stroke: 0; }
+body[data-game="mind-meld"] .mm-ends span:first-child { color: var(--g-hl); text-shadow: 0 0 12px var(--g-hl); }
+body[data-game="mind-meld"] .mm-ends span:last-child { color: var(--g-neon); text-shadow: 0 0 12px var(--g-neon); }
+body[data-game="mind-meld"] .mm-target { background: #fff; box-shadow: 0 0 16px #fff, 0 0 30px var(--g-hl); }
+body[data-game="mind-meld"] .mm-target span { font-family: var(--g-label); font-weight: 400; background: #1a0b3a; color: #fff; border-color: var(--g-hl); box-shadow: 0 0 18px var(--g-hl); }
+body[data-game="mind-meld"] .mm-band.b3 { background: #5ff2c855; box-shadow: 0 0 30px #5ff2c8; }
+body[data-game="mind-meld"] .mm-band span { color: #fff; }
+body[data-game="mind-meld"] .mm-dot .sp-face { filter: drop-shadow(0 0 10px #fff8); }
+body[data-game="mind-meld"] .sp-bar i { border-color: #fff; box-shadow: 0 0 16px var(--pc); }
+body[data-game="mind-meld"] .sp-final .sp-stamp { font-size: 80px; }
+
+/* Odd One Out + Fake Facts boxes (their game screens arrive in later milestones) */
+body[data-game="odd-one-out"] .ink-box:not(.bubble) { background: #e8d3a3; color: #1a1a1a; border: 3px solid #6b5a33; border-radius: 3px 14px 3px 3px; box-shadow: 6px 6px 0 #000; font-family: var(--g-label); }
+body[data-game="fake-facts"] .ink-box:not(.bubble) { background: var(--g-news) radial-gradient(#0001 1px, transparent 1.5px) 0 0 / 6px 6px; color: #111; border: 4px solid #111; border-radius: 0; box-shadow: 6px 6px 0 var(--g-hl); }
+body[data-game="fake-facts"] .rules li, body[data-game="fake-facts"] .example { font-family: Georgia, serif; }
+
+/* Overview rule numbers + example per show */
+body[data-game="smarty-pants"] .rules li::before { background: var(--g-hl); color: #3b220f; border-color: #3b220f; border-radius: 50%; }
+body[data-game="mind-meld"] .rules li::before { background: #1a0b3a; color: var(--g-hl); border-color: var(--g-hl); box-shadow: 0 0 12px var(--g-hl); }
+body[data-game="odd-one-out"] .rules li::before { background: #111; color: var(--g-hl); border-color: var(--g-hl); }
+body[data-game="fake-facts"] .rules li::before { background: var(--g-hl); color: #fff; border-color: #111; border-radius: 0; }
+
+/* ================= Phones: same show, pocket size ================= */
+body[data-game]:has(#app) { background-attachment: fixed; background-size: cover; background-position: center; }
+body[data-game="smarty-pants"]:has(#app) { background-image: linear-gradient(#183a26e6, #0f2a1bf2), var(--g-art); }
+body[data-game="mind-meld"]:has(#app) { background-image: linear-gradient(#1a063ae0, #0d0322f2), var(--g-art); }
+body[data-game="odd-one-out"]:has(#app) { background-image: linear-gradient(#000d, #000f), var(--g-art); }
+body[data-game="fake-facts"]:has(#app) { background-image: linear-gradient(#2a0503e6, #140202f2), var(--g-art); }
+
+body[data-game] .panel h2, body[data-game] .sp-prompt-ph, body[data-game] .got-big, body[data-game] .res { font-family: var(--g-title); font-weight: 400; letter-spacing: 0; }
+body[data-game] .game-title { font-family: var(--g-title) !important; font-weight: 400; color: var(--g-hl) !important; -webkit-text-stroke: 0 !important; }
+
+body[data-game="smarty-pants"] .panel h2, body[data-game="smarty-pants"] .sp-prompt-ph { color: var(--g-chalk); -webkit-text-stroke: 0; text-shadow: 0 0 3px #fff8, 3px 3px 0 #0008; }
+body[data-game="smarty-pants"] .got-big, body[data-game="smarty-pants"] .res.good { color: var(--g-hl); -webkit-text-stroke: 0; text-shadow: 4px 4px 0 #0008; }
+body[data-game="smarty-pants"] .big-btn { background: var(--g-hl); }
+body[data-game="smarty-pants"] .big-btn.go { background: #fffdf3; font-family: var(--g-title); font-weight: 400; }
+body[data-game="smarty-pants"] .answer-form input { font-family: var(--g-title); background: repeating-linear-gradient(180deg, #fffdf3 0 30px, #a9cbe8 30px 32px); }
+body[data-game="smarty-pants"] .sp-chip { background: #7a4a22; color: var(--g-hl); border-color: #3b220f; }
+
+body[data-game="mind-meld"] .panel h2, body[data-game="mind-meld"] .sp-prompt-ph { font-family: var(--g-label); color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 10px var(--g-neon); }
+body[data-game="mind-meld"] .got-big, body[data-game="mind-meld"] .res.good { color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 10px var(--g-hl), 0 0 26px var(--g-hl); }
+body[data-game="mind-meld"] .got-big { font-size: 44px; }
+body[data-game="mind-meld"] .big-btn { background: #1a0b3a; color: var(--g-hl); border-color: var(--g-hl); box-shadow: 0 0 16px var(--g-hl); font-family: var(--g-label); }
+body[data-game="mind-meld"] .big-btn.go { background: var(--g-hl); color: #1a0b3a; }
+body[data-game="mind-meld"] .mm-slider input[type="range"] { border-color: #fff; box-shadow: 0 0 16px var(--g-hl), 0 0 30px var(--g-neon); background: linear-gradient(90deg, var(--g-hl), #8b2cff 50%, var(--g-neon)); }
+body[data-game="mind-meld"] .mm-slider input[type="range"]::-webkit-slider-thumb { background: radial-gradient(circle at 35% 30%, #fff, #5ff2c8 45%, #3a7fd1); box-shadow: 0 0 18px #5ff2c8; }
+body[data-game="mind-meld"] .mm-ends-ph { font-family: var(--g-label); }
+body[data-game="mind-meld"] .sp-chip { background: #1a0b3a; color: var(--g-hl); border-color: var(--g-hl); }
+
+body[data-game="odd-one-out"] .panel h2 { color: var(--g-hl); -webkit-text-stroke: 0; }
+body[data-game="odd-one-out"] .big-btn { background: var(--g-hl); font-family: var(--g-title); }
+body[data-game="fake-facts"] .panel h2 { color: #fff; background: var(--g-hl); display: inline-block; padding: 0 10px; -webkit-text-stroke: 0; }
+body[data-game="fake-facts"] .big-btn { background: var(--g-hl); color: #fff; font-family: var(--g-title); }
+
+/* The room code corner stays readable on every set */
+body[data-game] .code-corner { background: #fffdf3; color: var(--ink); border-radius: 10px; }

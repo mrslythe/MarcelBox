@@ -2,7 +2,7 @@
 import { io } from 'socket.io-client';
 import { GAMES, gameById } from '../shared/games.ts';
 import { NAME_MAX, type ActionReply, type JoinReply, type PlayerAction, type RoomView } from '../shared/protocol.ts';
-import { avatarSvg, esc, installBoil } from './common.ts';
+import { avatarSvg, esc, installBoil, setBodyGame } from './common.ts';
 import { meldPhoneHtml, meldPhoneKey, meldPhoneUpdate, meldPhoneWire } from './meld-phone.ts';
 import { smartyPhoneHtml, smartyPhoneKey, smartyPhoneUpdate, smartyPhoneWire, tickPhoneTimer } from './smarty-phone.ts';
 
@@ -83,6 +83,7 @@ function toast(msg: string) {
 // ---------- screens ----------
 function renderJoin() {
   shown = 'join';
+  setBodyGame('');
   const lastName = localStorage.getItem('whamjam:last-name') ?? '';
   app.innerHTML = `
     <section class="join">
@@ -127,6 +128,8 @@ function render() {
 
   if (key !== shown) {
     shown = key;
+    setBodyGame(view.phase === 'lobby' ? '' : view.selectedGame);
+    document.body.dataset.screen = view.phase;
     const head = `<header class="me">
         <div class="me-face">${avatarSvg(self.color, self.face)}</div>
         <div class="me-name" style="--pc:${self.color}">${esc(self.name)}</div>

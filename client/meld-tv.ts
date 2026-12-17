@@ -19,7 +19,7 @@ export function meldHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => stri
       ${['answer', 'reveal'].includes(m.phase) ? `<div class="sp-prompt ink-box">${esc(m.clue)}</div>` : ''}
       ${codeCorner}
     </header>`;
-  const pose: Pose = m.phase === 'answer' ? 'think' : m.phase === 'final' ? 'excited' : 'wave';
+  const pose: Pose = m.phase === 'answer' ? 'think' : m.phase === 'final' ? 'excited' : m.phase === 'intro' ? 'costume' : 'wave';
   return `<section class="smarty meld mm-${m.phase}" data-testid="meld-${m.phase}">
     ${head}
     <div class="sp-body">
@@ -116,13 +116,13 @@ export function meldEnter(v: RoomView, zam: Zam, sfx: Sfx) {
   resetParts();
   switch (m.phase) {
     case 'intro':
-      zam.attach('wave');
-      sfx.whoosh();
+      zam.attach('costume');
+      sfx.sting('mind-meld');
       later(400, () => zam.say(m.double ? 'Last round! Double points. Be one brain.' : pick([
         'Do not say what YOU think. Say what WE think.',
         'Feel the group. Become the group.',
         'Close your eyes and think like your dumbest friend.',
-      ]), 'wave'));
+      ]), 'costume'));
       break;
     case 'answer':
       zam.attach('think');

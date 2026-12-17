@@ -4,6 +4,8 @@ export interface GameInfo {
   id: GameId;
   name: string;
   tagline: string;
+  /** Each game is its own TV show with its own look (see client/themes.css). */
+  show: string;
   /** Card colors: main fill and highlighter accent. */
   color: string;
   accent: string;
@@ -25,9 +27,10 @@ export const GAMES: GameInfo[] = [
   {
     id: 'smarty-pants',
     name: 'Smarty Pants',
+    show: 'The Nerd Quiz Show',
     tagline: 'The more obscure, the more points.',
-    color: '#ff5fa2',
-    accent: '#ffe14d',
+    color: '#2f6b45',
+    accent: '#ffd23f',
     minPlayers: 3,
     maxPlayers: 8,
     minutes: '10–15',
@@ -46,8 +49,9 @@ export const GAMES: GameInfo[] = [
   {
     id: 'mind-meld',
     name: 'Mind Meld',
+    show: 'The Psychic Hotline',
     tagline: 'Think alike. Land together.',
-    color: '#6c5cff',
+    color: '#8b2cff',
     accent: '#5ff2c8',
     minPlayers: 3,
     maxPlayers: 8,
@@ -67,9 +71,10 @@ export const GAMES: GameInfo[] = [
   {
     id: 'odd-one-out',
     name: 'Odd One Out',
+    show: 'The Interrogation Room',
     tagline: 'One of you is faking it.',
-    color: '#ff8a1f',
-    accent: '#7fe0ff',
+    color: '#2a2a2a',
+    accent: '#ffd400',
     minPlayers: 4,
     maxPlayers: 8,
     minutes: '10–15',
@@ -88,9 +93,10 @@ export const GAMES: GameInfo[] = [
   {
     id: 'fake-facts',
     name: 'Fake Facts',
+    show: 'The Trashy Tabloid',
     tagline: 'Lie convincingly. Spot the truth.',
-    color: '#19c37d',
-    accent: '#ff5fa2',
+    color: '#e10600',
+    accent: '#fff1c9',
     minPlayers: 3,
     maxPlayers: 8,
     minutes: '15',

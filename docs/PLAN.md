@@ -146,3 +146,16 @@ You can add your own prompts in simple files (one per game) any time.
   onto the scale, the group average lands with scoring rings (100/60/30/10), MIND MELD! bonus (+50
   each) when everyone is within 20. The audience slides too; their average counts as one extra
   player. 46 starter prompts in `content/mind-meld.json`. Spec: `docs/games/mind-meld.md`.
+- Each game is its own TV show (`client/themes.css`, keyed on `body[data-game]`, on the TV and the phones):
+  - **Smarty Pants = The Nerd Quiz Show:** chalkboard classroom, index cards, chalk marker font,
+    gold-star stickers, red teacher's pen, pencil score bars, school-bell sting.
+  - **Mind Meld = The Psychic Hotline:** cosmic purple stage, neon glass boxes, crystal-ball timer,
+    glowing scale, theremin sting.
+  - **Odd One Out = The Interrogation Room:** noir, spotlight yellow, manila folders, typewriter
+    font, jazz sting. Lobby and overview are themed now; game screens come with the game.
+  - **Fake Facts = The Trashy Tabloid:** newsprint, hot red, headline font, camera-flash sting.
+    Lobby and overview are themed now; game screens come with the game.
+  - Mr. Zam wears a costume per show (mortarboard, swami turban, detective hat, press fedora) on the
+    overview and intro screens: `docs/art/zam-costumes.png`. Painted title art per show (lobby cards
+    and the set behind the game): `docs/art/title-art.png`. Costumes + title art cost 148 credits
+    (balance about 1,337).

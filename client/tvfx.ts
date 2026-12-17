@@ -10,6 +10,7 @@ export function installStatic(): { burst: (ms?: number) => void } {
   layer.className = 'tvfx';
   layer.innerHTML = `
     <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+    <div class="theme-art"></div><div class="theme-fx"></div>
     <canvas class="noise" width="${W}" height="${H}"></canvas>
     <div class="scanlines"></div><div class="rollbar"></div><div class="vignette"></div>`;
   document.body.prepend(layer);

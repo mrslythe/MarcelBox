@@ -153,7 +153,7 @@ try {
   await tvPhase(tv, 'reveal', 5000);
   check(Date.now() - t0 < 6000, 'Everyone locked in → round ends early');
   check(await tv.$('.mm-meld') !== null, 'MIND MELD! banner when everyone is within 20');
-  await tv.waitForTimeout(4500);
+  await tv.waitForTimeout(2500); // the reveal auto-ends at 6 s at this speed: screenshot well before that
   await shot(tv, '05-tv-mind-meld');
 
   // ===== ROUNDS 3–6 =====
@@ -162,7 +162,8 @@ try {
     await tvPhase(tv, 'scores');
     await next(host);
     await tvPhase(tv, 'intro');
-    check((await tv.textContent('.sp-round')).includes(`${round}/6`), `Round ${round} intro`);
+    const onRound = await tv.waitForFunction(r => document.querySelector('.sp-round')?.textContent.includes(`${r}/6`), round, { timeout: 3000 }).then(() => true, () => false);
+    check(onRound, `Round ${round} intro`);
     if (round === 6) {
       check(await tv.isVisible('.sp-double'), 'Round 6 says DOUBLE POINTS');
       await tv.waitForTimeout(700);

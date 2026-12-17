@@ -1,5 +1,6 @@
 /* WHAMJAM shared look: thick ink outlines, highlighter colors, late-night purple. */
-@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&family=Permanent+Marker&family=Monoton&family=Audiowide&family=Special+Elite&family=Abril+Fatface&display=swap');
+@import url('./themes.css');
 
 :root {
   --ink: #111;

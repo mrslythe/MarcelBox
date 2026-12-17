@@ -83,6 +83,12 @@ export function avatarSvg(color: string, face: number): string {
 }
 
 /** The "line boil" filter: outlines jitter a few times a second like hand-drawn animation. */
+/** Which show's identity the page wears (themes.css); no attribute at all in the lobby. */
+export function setBodyGame(gameId: string | null | undefined) {
+  if (gameId) document.body.dataset.game = gameId;
+  else delete document.body.dataset.game;
+}
+
 export function installBoil() {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -138,6 +144,64 @@ export class Sfx {
     for (let i = 0; i < n; i++) this.tone(660 * 2 ** (i / 4), 0.16, 'triangle', undefined, 0.12, i * 0.07);
   }
   buzzer() { this.tone(140, 0.42, 'sawtooth', 90, 0.14); }
+
+  /** Each game's signature sound, played on its overview and round intros. */
+  sting(gameId: string) {
+    switch (gameId) {
+      case 'smarty-pants': // school bell: a fast metallic ring
+        for (let i = 0; i < 16; i++) {
+          this.tone(1760, 0.06, 'triangle', undefined, 0.08, i * 0.045);
+          this.tone(2640, 0.05, 'sine', undefined, 0.04, i * 0.045);
+        }
+        break;
+      case 'mind-meld': // spooky theremin swoop with vibrato
+        this.theremin([330, 660, 495, 880], 1.6);
+        break;
+      case 'odd-one-out': // noir jazz stab: a minor 7th chord and a walking bass note
+        [146.8, 174.6, 220, 261.6].forEach(f => this.tone(f * 2, 0.5, 'sawtooth', undefined, 0.05));
+        this.tone(73.4, 0.6, 'triangle', 65.4, 0.2, 0.05);
+        break;
+      case 'fake-facts': // camera flash: charge-up whine, then a pop of noise
+        this.tone(1800, 0.35, 'sine', 6000, 0.05);
+        this.noise(0.18, 0.25, 0.36);
+        break;
+    }
+  }
+
+  private theremin(notes: number[], dur: number) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const lfo = this.ctx.createOscillator();
+    const depth = this.ctx.createGain();
+    const amp = this.ctx.createGain();
+    osc.type = 'sine';
+    lfo.frequency.value = 6;
+    depth.gain.value = 12;
+    lfo.connect(depth).connect(osc.frequency);
+    notes.forEach((f, i) => osc.frequency.linearRampToValueAtTime(f, t + (dur * i) / notes.length + 0.05));
+    amp.gain.setValueAtTime(0.001, t);
+    amp.gain.exponentialRampToValueAtTime(0.16, t + 0.15);
+    amp.gain.setValueAtTime(0.16, t + dur - 0.3);
+    amp.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(amp).connect(this.ctx.destination);
+    osc.start(t); lfo.start(t);
+    osc.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  }
+
+  private noise(dur: number, gain: number, delay = 0) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + delay;
+    const buf = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = this.ctx.createBufferSource();
+    const amp = this.ctx.createGain();
+    src.buffer = buf;
+    amp.gain.value = gain;
+    src.connect(amp).connect(this.ctx.destination);
+    src.start(t);
+  }
   whoosh() { this.tone(180, 0.3, 'sawtooth', 1400, 0.05); }
 }
 

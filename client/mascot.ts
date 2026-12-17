@@ -2,7 +2,7 @@
 // He "moves" like limited 90s TV animation: snappy pose swaps with a squash, a mouth that
 // flaps while he talks, idle fidgets, and outlines that boil (see installBoil in common.ts).
 
-export type Pose = 'wave' | 'talk' | 'point' | 'excited' | 'laugh' | 'think' | 'shocked';
+export type Pose = 'wave' | 'talk' | 'point' | 'excited' | 'laugh' | 'think' | 'shocked' | 'costume';
 
 export const ZAM_POSES: Record<Pose, string> = {
   wave: '/art/zam/wave.webp',
@@ -12,7 +12,15 @@ export const ZAM_POSES: Record<Pose, string> = {
   laugh: '/art/zam/laugh.webp',
   think: '/art/zam/think.webp',
   shocked: '/art/zam/shocked.webp',
+  costume: '/art/zam/wave.webp', // swapped per game by setCostume()
 };
+
+/** Each game dresses Mr. Zam up for its intro and overview screens. */
+export function setCostume(gameId: string | null) {
+  ZAM_POSES.costume = gameId ? `/art/zam/costume-${gameId}.webp` : ZAM_POSES.wave;
+}
+
+const COSTUMES = ['smarty-pants', 'mind-meld', 'odd-one-out', 'fake-facts'].map(id => `/art/zam/costume-${id}.webp`);
 
 export const ZAM_LOBBY_LINES = [
   'Hello, neighbor. Grab your phone and come on in.',
@@ -39,7 +47,7 @@ export const ZAM_JOIN_LINES = [
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
 export function preloadZam() {
-  for (const src of Object.values(ZAM_POSES)) { const i = new Image(); i.src = src; }
+  for (const src of [...Object.values(ZAM_POSES), ...COSTUMES]) { const i = new Image(); i.src = src; }
 }
 
 /** Drives whichever .zam element is on screen right now. */
@@ -133,6 +141,10 @@ export class Zam {
     if (this.still || Date.now() < this.busyUntil || !this.el) return;
     this.idleCount++;
     const roll = Math.random();
+    if (this.resting === 'costume') { // stay in costume: only hop now and then
+      if (roll < 0.3) { this.el.classList.remove('hop'); void this.el.offsetWidth; this.el.classList.add('hop'); }
+      return;
+    }
     if (this.idleCount % 6 === 0 && this.line) {
       this.say(pick(ZAM_IDLE_LINES), Math.random() < 0.5 ? 'think' : 'laugh', 1800);
     } else if (roll < 0.45) {
