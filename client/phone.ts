@@ -1,0 +1,202 @@
+// Phone controller: join → lobby (host steers the picker) → overview (host starts) → playing.
+import { io } from 'socket.io-client';
+import { GAMES, gameById } from '../shared/games.ts';
+import { NAME_MAX, type ActionReply, type JoinReply, type PlayerAction, type RoomView } from '../shared/protocol.ts';
+import { avatarSvg, esc, installBoil } from './common.ts';
+
+const app = document.getElementById('app')!;
+const conn = document.getElementById('conn')!;
+const toastEl = document.getElementById('toast')!;
+installBoil();
+
+const params = new URLSearchParams(location.search);
+let code = (params.get('code') ?? localStorage.getItem('whamjam:last-code') ?? '').toUpperCase();
+let me: { playerId: string; token: string } | undefined;
+let view: RoomView | undefined;
+let shown = '';
+let busy = false;
+
+const tokenKey = (c: string) => `whamjam:token:${c}`;
+const socket = io();
+
+// ---------- connection + reconnect ----------
+socket.on('connect', () => {
+  conn.classList.add('hidden');
+  const token = code ? localStorage.getItem(tokenKey(code)) : null;
+  if (token) join(code, '', token);
+  else if (!me) renderJoin();
+});
+socket.on('disconnect', () => conn.classList.remove('hidden'));
+socket.on('state', (v: RoomView) => { view = v; render(); });
+
+function join(c: string, name: string, token?: string) {
+  socket.emit('player:join', { code: c, name, token }, (r: JoinReply) => {
+    busy = false;
+    if (!r.ok) {
+      if (token) { localStorage.removeItem(tokenKey(c)); renderJoin(); return; } // room is gone
+      showError(r.error);
+      setBusy(false);
+      return;
+    }
+    code = r.code;
+    me = { playerId: r.playerId, token: r.token };
+    localStorage.setItem(tokenKey(r.code), r.token);
+    localStorage.setItem('whamjam:last-code', r.code);
+    if (name) localStorage.setItem('whamjam:last-name', name);
+    history.replaceState(null, '', `?code=${r.code}`);
+    buzz();
+    render();
+  });
+}
+
+function act(action: PlayerAction) {
+  if (busy) return; // one tap = one action
+  setBusy(true);
+  buzz();
+  socket.timeout(5000).emit('player:action', action, (err: Error | null, r?: ActionReply) => {
+    setBusy(false);
+    if (err) return toast('No answer from the TV. Try again.');
+    if (r && !r.ok) toast(r.error);
+  });
+}
+
+function setBusy(b: boolean) {
+  busy = b;
+  app.querySelectorAll<HTMLButtonElement>('button[data-act], button.join-btn').forEach(btn => { btn.disabled = b; });
+}
+
+function buzz() {
+  // Browsers only allow vibration after the person has tapped the page.
+  if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(12);
+}
+
+let toastTimer: number | undefined;
+function toast(msg: string) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+// ---------- screens ----------
+function renderJoin() {
+  shown = 'join';
+  const lastName = localStorage.getItem('whamjam:last-name') ?? '';
+  app.innerHTML = `
+    <section class="join">
+      <h1 class="logo boil">WHAM<span>JAM</span></h1>
+      <form class="ink-box join-form" autocomplete="off">
+        <label>Room code
+          <input name="code" maxlength="4" value="${esc(code)}" autocapitalize="characters" inputmode="text" required />
+        </label>
+        <label>Your name
+          <input name="name" maxlength="${NAME_MAX}" value="${esc(lastName)}" placeholder="MAX ${NAME_MAX} LETTERS" required />
+        </label>
+        <p class="error" role="alert"></p>
+        <button class="join-btn" type="submit">JOIN</button>
+      </form>
+    </section>`;
+  const form = app.querySelector('form')!;
+  const nameInput = form.elements.namedItem('name') as HTMLInputElement;
+  const codeInput = form.elements.namedItem('code') as HTMLInputElement;
+  (code ? nameInput : codeInput).focus();
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    busy = true;
+    showError('');
+    join(codeInput.value.trim().toUpperCase(), nameInput.value);
+  });
+}
+
+function showError(msg: string) {
+  const el = app.querySelector('.error');
+  if (el) el.textContent = msg;
+}
+
+function render() {
+  if (!me || !view) return;
+  const self = view.players.find(p => p.id === me!.playerId);
+  if (!self) return;
+  const isHost = view.hostId === self.id;
+  const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}`;
+
+  if (key !== shown) {
+    shown = key;
+    const head = `<header class="me">
+        <div class="me-face">${avatarSvg(self.color, self.face)}</div>
+        <div class="me-name" style="--pc:${self.color}">${esc(self.name)}</div>
+        ${isHost ? '<div class="badge">HOST</div>' : ''}
+        ${self.audience ? '<div class="badge aud">AUDIENCE</div>' : ''}
+      </header>`;
+    if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() : waitLobby());
+    else if (view.phase === 'overview') app.innerHTML = head + overview(isHost);
+    else app.innerHTML = head + playing(isHost);
+    wire();
+  }
+  // Live bits that don't need a full redraw
+  app.querySelectorAll<HTMLElement>('.game-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.index) === view!.cursor));
+  const choose = app.querySelector<HTMLElement>('.choose-name');
+  if (choose) choose.textContent = GAMES[view.cursor].name;
+  const hostName = app.querySelector<HTMLElement>('.host-name');
+  if (hostName) hostName.textContent = view.players.find(p => p.id === view!.hostId)?.name ?? 'the host';
+}
+
+function hostLobby() {
+  return `<section class="panel">
+    <h2>You're the host!</h2>
+    <p class="sub">Pick a game for the TV.</p>
+    <div class="arrows">
+      <button data-act="move" data-delta="-1" aria-label="Previous game">◀</button>
+      <button data-act="move" data-delta="1" aria-label="Next game">▶</button>
+    </div>
+    <div class="game-list">
+      ${GAMES.map((g, n) => `<button class="game-btn" data-act="pick" data-index="${n}" style="--c:${g.color}">
+        <b>${esc(g.name)}</b><small>${esc(g.tagline)}</small></button>`).join('')}
+    </div>
+    <button class="big-btn" data-act="select">CHOOSE <span class="choose-name"></span></button>
+  </section>`;
+}
+
+function waitLobby() {
+  return `<section class="panel center">
+    <h2>You're in!</h2>
+    <p class="sub">Look at the TV. <b class="host-name"></b> is picking a game.</p>
+  </section>`;
+}
+
+function overview(isHost: boolean) {
+  const g = gameById(view!.selectedGame)!;
+  return `<section class="panel" style="--c:${g.color}">
+    <h2 class="game-title">${esc(g.name)}</h2>
+    <ol class="mini-rules">${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+    ${isHost
+      ? `<button class="big-btn go" data-act="start">START</button>
+         <button class="small-btn" data-act="back">◀ Back to games</button>`
+      : `<p class="sub center">Get ready! <b class="host-name"></b> will start the game.</p>`}
+  </section>`;
+}
+
+function playing(isHost: boolean) {
+  const g = gameById(view!.selectedGame)!;
+  return `<section class="panel center" style="--c:${g.color}">
+    <h2 class="game-title">${esc(g.name)}</h2>
+    <p class="sub">This game is coming soon!</p>
+    ${isHost ? '<button class="big-btn" data-act="back">◀ Back to games</button>' : ''}
+  </section>`;
+}
+
+function wire() {
+  app.querySelectorAll<HTMLButtonElement>('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.act as PlayerAction['type'];
+      if (type === 'move') act({ type, delta: btn.dataset.delta === '-1' ? -1 : 1 });
+      else if (type === 'pick') {
+        // Tapping the highlighted game again chooses it.
+        const index = Number(btn.dataset.index);
+        act(index === view?.cursor ? { type: 'select' } : { type, index });
+      } else act({ type } as PlayerAction);
+    });
+  });
+}

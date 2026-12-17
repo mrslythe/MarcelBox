@@ -1,0 +1,32 @@
+{
+  "name": "whamjam",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WHAMJAM: private party games for game night. One TV, everyone plays on their phone.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --ignore client server/index.ts",
+    "build": "vite build",
+    "start": "NODE_ENV=production tsx server/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "playtest": "node tests/e2e/lobby.playtest.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "sirv": "^3.0.2",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

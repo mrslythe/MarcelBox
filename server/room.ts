@@ -1,0 +1,137 @@
+// Pure lobby state machine: (state, action) -> { state, error }.
+// No sockets, timers or randomness in here, so it is fully unit-testable.
+
+import { GAMES } from '../shared/games.ts';
+import { MAX_PLAYERS, NAME_MAX, type Phase, type PublicPlayer, type RoomView } from '../shared/protocol.ts';
+
+export const PLAYER_COLORS = [
+  '#ff5fa2', '#ffe14d', '#5ff2c8', '#7fe0ff', '#ff8a1f', '#b48cff', '#19c37d', '#ff5555',
+];
+
+export interface RoomState {
+  code: string;
+  phase: Phase;
+  cursor: number;
+  selectedGame: string | null;
+  hostId: string | null;
+  players: PublicPlayer[];
+}
+
+export type RoomAction =
+  | { type: 'join'; playerId: string; name: string }
+  | { type: 'setConnected'; playerId: string; connected: boolean }
+  | { type: 'reassignHost' }
+  | { type: 'move'; playerId: string; delta: -1 | 1 }
+  | { type: 'pick'; playerId: string; index: number }
+  | { type: 'select'; playerId: string }
+  | { type: 'back'; playerId: string }
+  | { type: 'start'; playerId: string };
+
+export interface Result {
+  state: RoomState;
+  error?: string;
+}
+
+export function createRoom(code: string): RoomState {
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [] };
+}
+
+export function cleanName(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\u0000-\u001f\u007f<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase()
+    .slice(0, NAME_MAX);
+}
+
+const fail = (state: RoomState, error: string): Result => ({ state, error });
+
+function playersOnly(state: RoomState) {
+  return state.players.filter(p => !p.audience);
+}
+
+export function reduce(state: RoomState, action: RoomAction): Result {
+  switch (action.type) {
+    case 'join': {
+      const name = cleanName(action.name);
+      if (!name) return fail(state, 'Type a name first.');
+      if (state.players.some(p => p.id === action.playerId)) return fail(state, 'Already joined.');
+      if (state.players.some(p => p.name === name)) return fail(state, 'That name is taken.');
+      const seats = playersOnly(state);
+      const audience = seats.length >= MAX_PLAYERS;
+      const used = new Set(seats.map(p => p.color));
+      const color = PLAYER_COLORS.find(c => !used.has(c)) ?? PLAYER_COLORS[0];
+      const player: PublicPlayer = {
+        id: action.playerId, name, color, face: seats.length % 4, connected: true, audience,
+      };
+      const players = [...state.players, player];
+      const hostId = state.hostId ?? (audience ? null : player.id);
+      return { state: { ...state, players, hostId } };
+    }
+
+    case 'setConnected': {
+      if (!state.players.some(p => p.id === action.playerId)) return fail(state, 'Unknown player.');
+      const players = state.players.map(p =>
+        p.id === action.playerId ? { ...p, connected: action.connected } : p);
+      return { state: { ...state, players } };
+    }
+
+    case 'reassignHost': {
+      const host = state.players.find(p => p.id === state.hostId);
+      if (host?.connected) return { state };
+      const next = playersOnly(state).find(p => p.connected);
+      return { state: { ...state, hostId: next ? next.id : state.hostId } };
+    }
+
+    default:
+      return hostAction(state, action);
+  }
+}
+
+function hostAction(
+  state: RoomState,
+  action: Extract<RoomAction, { playerId: string }>,
+): Result {
+  if (action.playerId !== state.hostId) return fail(state, 'Only the host can do that.');
+  const n = GAMES.length;
+
+  switch (action.type) {
+    case 'move':
+      if (state.phase !== 'lobby') return fail(state, 'Not picking a game right now.');
+      return { state: { ...state, cursor: (state.cursor + action.delta + n) % n } };
+
+    case 'pick':
+      if (state.phase !== 'lobby') return fail(state, 'Not picking a game right now.');
+      if (!Number.isInteger(action.index) || action.index < 0 || action.index >= n) {
+        return fail(state, 'No such game.');
+      }
+      return { state: { ...state, cursor: action.index } };
+
+    case 'select':
+      if (state.phase !== 'lobby') return fail(state, 'Not picking a game right now.');
+      return { state: { ...state, phase: 'overview', selectedGame: GAMES[state.cursor].id } };
+
+    case 'back':
+      if (state.phase === 'lobby') return fail(state, 'Already in the lobby.');
+      return { state: { ...state, phase: 'lobby', selectedGame: null } };
+
+    case 'start': {
+      if (state.phase !== 'overview') return fail(state, 'Pick a game first.');
+      const game = GAMES.find(g => g.id === state.selectedGame)!;
+      const ready = playersOnly(state).filter(p => p.connected).length;
+      if (ready < game.minPlayers) {
+        return fail(state, `${game.name} needs at least ${game.minPlayers} players.`);
+      }
+      return { state: { ...state, phase: 'playing' } };
+    }
+
+    default:
+      return fail(state, 'Unknown action.');
+  }
+}
+
+export function toView(state: RoomState): RoomView {
+  return { ...state, players: state.players.map(p => ({ ...p })) };
+}

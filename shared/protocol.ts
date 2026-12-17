@@ -1,0 +1,51 @@
+// Messages between the server, the TV and the phones.
+
+export type Phase = 'lobby' | 'overview' | 'playing';
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  color: string;
+  face: number;
+  connected: boolean;
+  audience: boolean;
+}
+
+/** What every screen can see. Never contains reconnect tokens. */
+export interface RoomView {
+  code: string;
+  phase: Phase;
+  cursor: number;
+  selectedGame: string | null;
+  hostId: string | null;
+  players: PublicPlayer[];
+}
+
+/** Actions a phone can send. The server checks who is allowed to do what. */
+export type PlayerAction =
+  | { type: 'move'; delta: -1 | 1 }
+  | { type: 'pick'; index: number }
+  | { type: 'select' }
+  | { type: 'back' }
+  | { type: 'start' };
+
+export interface JoinRequest {
+  code: string;
+  name: string;
+  token?: string;
+}
+
+export type JoinReply =
+  | { ok: true; playerId: string; token: string; code: string }
+  | { ok: false; error: string };
+
+export type ActionReply = { ok: true } | { ok: false; error: string };
+
+export interface TvRoomInfo {
+  code: string;
+  joinUrl: string;
+  qrSvg: string;
+}
+
+export const MAX_PLAYERS = 8;
+export const NAME_MAX = 12;

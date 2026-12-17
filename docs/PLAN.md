@@ -134,3 +134,6 @@ You can add your own prompts in simple files (one per game) any time.
 - Prompt tone: approved.
 - Mascot: Mr. Zam (see above).
 - Lobby shows all games with an overview screen before each one.
+- OpenArt art goes in project "Personal Project", folder "WHAMJAM".
+- Mr. Zam concepts A–D generated (36 credits): `docs/art/mr-zam-concepts.png`. Pick pending; A is the placeholder.
+- Milestone 1 (lobby) built: see README to run it.

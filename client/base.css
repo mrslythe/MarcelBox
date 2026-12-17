@@ -1,0 +1,59 @@
+/* WHAMJAM shared look: thick ink outlines, highlighter colors, late-night purple. */
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap');
+
+:root {
+  --ink: #111;
+  --night: #1b1230;
+  --night-2: #2a1f47;
+  --paper: #fffbe8;
+  --pink: #ff5fa2;
+  --yellow: #ffe14d;
+  --mint: #5ff2c8;
+  --sky: #7fe0ff;
+  --orange: #ff8a1f;
+  --violet: #6c5cff;
+  --title: 'Bungee', 'Arial Black', system-ui, sans-serif;
+  --body: 'Nunito', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--body);
+  font-weight: 800;
+  color: var(--paper);
+  background:
+    radial-gradient(circle at 20% 10%, #3b2a66 0, transparent 40%),
+    radial-gradient(circle at 85% 90%, #3a1f4f 0, transparent 45%),
+    var(--night);
+}
+
+.boil { filter: url(#boil); }
+
+.ink-box {
+  background: var(--paper);
+  color: var(--ink);
+  border: 5px solid var(--ink);
+  border-radius: 18px 22px 16px 24px;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.avatar { width: 100%; height: 100%; display: block; overflow: visible; }
+
+@keyframes pop-in {
+  0% { transform: scale(0.2) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(-1.5deg) scale(1); }
+  50% { transform: rotate(1.5deg) scale(1.03); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.03) scaleX(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

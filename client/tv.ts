@@ -1,0 +1,257 @@
+// TV screen: splash → lobby (join + game picker) → overview → playing (placeholder).
+import { io } from 'socket.io-client';
+import { GAMES, gameById, type GameInfo } from '../shared/games.ts';
+import { MAX_PLAYERS, type RoomView, type TvRoomInfo } from '../shared/protocol.ts';
+import { Sfx, avatarSvg, esc, installBoil } from './common.ts';
+import { ZAM_IMG, ZAM_LOBBY_LINES } from './mascot.ts';
+
+const stage = document.getElementById('stage')!;
+const sfx = new Sfx();
+installBoil();
+
+// Design at 1920x1080 and scale to whatever TV/laptop we're on.
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+addEventListener('resize', fit);
+fit();
+
+let info: TvRoomInfo | undefined;
+let view: RoomView | undefined;
+let shownScreen = '';
+const seenPlayers = new Set<string>();
+
+// ---------- splash (needed so the browser lets us play sound) ----------
+stage.innerHTML = `
+  <div class="splash">
+    <h1 class="logo boil">WHAM<span>JAM</span></h1>
+    <p class="splash-hint">Click or press any key to turn on <b>WHAMJAM-TV</b></p>
+  </div>`;
+
+let turnedOn = false;
+function turnOn() {
+  if (turnedOn) return;
+  turnedOn = true;
+  sfx.unlock();
+  stage.classList.add('crt-on');
+  connect();
+}
+addEventListener('pointerdown', turnOn);
+addEventListener('keydown', e => {
+  if (e.key === 'm') { sfx.muted = !sfx.muted; return; }
+  if (e.key === 'f') { void document.documentElement.requestFullscreen?.(); }
+  turnOn();
+});
+
+// ---------- connection ----------
+function connect() {
+  const socket = io();
+  socket.on('connect', () => {
+    const previous = sessionStorage.getItem('whamjam:tv-code');
+    socket.emit('tv:open', previous, (r: TvRoomInfo) => {
+      info = r;
+      sessionStorage.setItem('whamjam:tv-code', r.code);
+      if (view) render(view, true);
+    });
+  });
+  socket.on('state', (v: RoomView) => {
+    const prev = view;
+    view = v;
+    playSounds(prev, v);
+    render(v);
+  });
+  socket.on('disconnect', () => stage.classList.add('offline'));
+  socket.on('connect', () => stage.classList.remove('offline'));
+}
+
+function playSounds(prev: RoomView | undefined, v: RoomView) {
+  if (!prev) return;
+  if (v.players.length > prev.players.length) sfx.pop();
+  if (v.cursor !== prev.cursor) sfx.tick();
+  if (prev.phase === 'lobby' && v.phase === 'overview') sfx.select();
+  if (prev.phase !== 'lobby' && v.phase === 'lobby') sfx.back();
+  if (prev.phase === 'overview' && v.phase === 'playing') sfx.fanfare();
+}
+
+// ---------- rendering ----------
+function render(v: RoomView, force = false) {
+  if (!info) return;
+  const key = v.phase + ':' + (v.selectedGame ?? '');
+  if (force || key !== shownScreen) {
+    shownScreen = key;
+    stage.dataset.screen = v.phase;
+    if (v.phase === 'lobby') stage.innerHTML = lobbyHtml(info);
+    else if (v.phase === 'overview') stage.innerHTML = overviewHtml(info, gameById(v.selectedGame)!);
+    else stage.innerHTML = playingHtml(info, gameById(v.selectedGame)!);
+    seenPlayers.clear();
+  }
+  update(v);
+}
+
+const host = (v: RoomView) => v.players.find(p => p.id === v.hostId);
+const seated = (v: RoomView) => v.players.filter(p => !p.audience);
+
+function zam(line: string, cls = '') {
+  return `<div class="zam ${cls}">
+    <div class="bubble ink-box"><span class="zam-line">${esc(line)}</span></div>
+    <img class="zam-img boil" src="${ZAM_IMG}" alt="Mr. Zam" />
+  </div>`;
+}
+
+function codeCorner(i: TvRoomInfo) {
+  return `<div class="code-corner ink-box">Room <b>${i.code}</b></div>`;
+}
+
+function lobbyHtml(i: TvRoomInfo): string {
+  const cards = GAMES.map((g, n) => `
+    <article class="card ink-box" data-index="${n}" style="--c:${g.color};--a:${g.accent}">
+      <div class="channel">CH ${n + 1}</div>
+      <h2>${esc(g.name)}</h2>
+      <p>${esc(g.tagline)}</p>
+      <footer>${g.minPlayers}–${g.maxPlayers} players · ${g.minutes} min</footer>
+    </article>`).join('');
+  const host = new URL(i.joinUrl);
+  return `
+    <section class="lobby">
+      <aside class="join-panel">
+        <h1 class="logo small boil">WHAM<span>JAM</span></h1>
+        <div class="join-box ink-box">
+          <div class="qr">${i.qrSvg}</div>
+          <div class="join-text">
+            <div class="label">Scan or go to</div>
+            <div class="url">${esc(host.host)}/play</div>
+            <div class="label">Room code</div>
+            <div class="code" data-testid="room-code">${i.code}</div>
+          </div>
+        </div>
+        ${zam(ZAM_LOBBY_LINES[0], 'lobby-zam')}
+      </aside>
+      <main class="picker">
+        <h2 class="picker-title">Pick a channel</h2>
+        <div class="cards">${cards}</div>
+        <p class="host-hint" data-testid="host-hint"></p>
+      </main>
+      <footer class="seats"></footer>
+    </section>`;
+}
+
+function overviewHtml(i: TvRoomInfo, g: GameInfo): string {
+  return `
+    <section class="overview" style="--c:${g.color};--a:${g.accent}">
+      ${codeCorner(i)}
+      <header class="ov-title boil"><span class="ov-channel">CH ${GAMES.indexOf(g) + 1}</span>${esc(g.name)}</header>
+      <div class="ov-body">
+        ${zam(g.zamSays, 'ov-zam')}
+        <div class="ov-right">
+          <ol class="rules">${g.rules.map(r => `<li class="ink-box">${esc(r)}</li>`).join('')}</ol>
+          <div class="example ink-box">${exampleHtml(g)}</div>
+          <div class="chips">
+            <span class="chip">👥 ${g.minPlayers}–${g.maxPlayers} players</span>
+            <span class="chip">⏱ ${g.minutes} min</span>
+            <span class="chip">🍿 Audience: ${esc(g.audience)}</span>
+          </div>
+        </div>
+      </div>
+      <p class="host-hint" data-testid="host-hint"></p>
+      <footer class="seats"></footer>
+    </section>`;
+}
+
+function playingHtml(i: TvRoomInfo, g: GameInfo): string {
+  return `
+    <section class="playing" style="--c:${g.color};--a:${g.accent}">
+      ${codeCorner(i)}
+      <header class="ov-title boil">${esc(g.name)}</header>
+      ${zam('This game is still being built in my basement. Very soon, neighbor.', 'play-zam')}
+      <p class="host-hint" data-testid="host-hint"></p>
+      <footer class="seats"></footer>
+    </section>`;
+}
+
+/** A tiny looping demo round for each game on the overview screen. */
+function exampleHtml(g: GameInfo): string {
+  switch (g.id) {
+    case 'smarty-pants':
+      return `<div class="ex-title">Example: <b>Name a Pixar movie</b></div>
+        <div class="ex-row ex-smarty">
+          <span class="ex-chip" style="--d:0s">Toy Story <b>+10</b></span>
+          <span class="ex-chip" style="--d:.8s">Luca <b>+60</b></span>
+          <span class="ex-chip" style="--d:1.6s">Elio <b>+100</b></span>
+          <span class="ex-chip bad" style="--d:2.4s">Shrek <b>✗</b></span>
+        </div>`;
+    case 'mind-meld':
+      return `<div class="ex-title">Example: <b>Pineapple on pizza</b></div>
+        <div class="ex-scale"><span>Mild</span><div class="ex-track">
+          <i style="--from:10%;--to:58%"></i><i style="--from:90%;--to:63%"></i>
+          <i style="--from:30%;--to:61%"></i><i style="--from:70%;--to:66%"></i>
+          <b class="ex-meld">MIND MELD!</b></div><span>A Crime</span></div>`;
+    case 'odd-one-out':
+      return `<div class="ex-title">Secret word: <b>Pedialyte</b> (category: Hangover cures)</div>
+        <div class="ex-row ex-odd">
+          <span class="ex-chip" style="--d:0s">Electrolytes</span>
+          <span class="ex-chip" style="--d:.6s">Grape</span>
+          <span class="ex-chip faker" style="--d:1.2s">Bacon <em>FAKER!</em></span>
+          <span class="ex-chip" style="--d:1.8s">Baby</span>
+        </div>`;
+    case 'fake-facts':
+      return `<div class="ex-title">The first vending machine sold <b>_____</b>.</div>
+        <div class="ex-row ex-fake">
+          <span class="ex-chip" style="--d:0s">Gum <small>fooled 2</small></span>
+          <span class="ex-chip truth" style="--d:.8s">Holy water <em>TRUE!</em></span>
+          <span class="ex-chip" style="--d:1.6s">Snuff <small>fooled 1</small></span>
+        </div>`;
+  }
+}
+
+function update(v: RoomView) {
+  // Picker highlight
+  stage.querySelectorAll<HTMLElement>('.card').forEach(card => {
+    card.classList.toggle('selected', Number(card.dataset.index) === v.cursor);
+  });
+
+  // Host hint
+  const h = host(v);
+  const hint = stage.querySelector<HTMLElement>('.host-hint');
+  if (hint) {
+    const name = h ? `<b>${esc(h.name)}</b>` : 'The first player';
+    if (v.phase === 'lobby') {
+      hint.innerHTML = v.players.length
+        ? `${name} picks the game on their phone`
+        : 'Waiting for players to join…';
+    } else if (v.phase === 'overview') {
+      const g = gameById(v.selectedGame)!;
+      const ready = seated(v).filter(p => p.connected).length;
+      hint.innerHTML = ready < g.minPlayers
+        ? `Need <b>${g.minPlayers - ready}</b> more player${g.minPlayers - ready > 1 ? 's' : ''} to start`
+        : `${name}: press <b>START</b> on your phone`;
+    } else {
+      hint.innerHTML = `${name} can go back to the games`;
+    }
+  }
+
+  // Lobby speech bubble: rotate lines as people join
+  const line = stage.querySelector('.lobby-zam .zam-line');
+  if (line) line.textContent = ZAM_LOBBY_LINES[Math.min(v.players.length, ZAM_LOBBY_LINES.length - 1)];
+
+  // Seats along the bottom
+  const seats = stage.querySelector<HTMLElement>('.seats');
+  if (!seats) return;
+  const players = seated(v);
+  const audience = v.players.filter(p => p.audience).length;
+  let html = '';
+  for (let n = 0; n < MAX_PLAYERS; n++) {
+    const p = players[n];
+    if (!p) { html += `<div class="seat empty"><div class="seat-face"></div><span>open</span></div>`; continue; }
+    const isNew = !seenPlayers.has(p.id);
+    html += `<div class="seat ${isNew ? 'new' : ''} ${p.connected ? '' : 'away'}" data-player="${esc(p.name)}">
+      <div class="seat-face">${avatarSvg(p.color, p.face)}</div>
+      ${p.id === v.hostId ? '<div class="crown">HOST</div>' : ''}
+      <span style="--pc:${p.color}">${esc(p.name)}</span>
+      ${p.connected ? '' : '<div class="zzz">z z z</div>'}
+    </div>`;
+  }
+  html += `<div class="audience-count ${audience ? '' : 'hidden'}">🍿 ${audience} in the audience</div>`;
+  seats.innerHTML = html;
+  players.forEach(p => seenPlayers.add(p.id));
+}

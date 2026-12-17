@@ -1,0 +1,95 @@
+// The WHAMJAM game catalog shown in the lobby picker and on the overview screen.
+
+export interface GameInfo {
+  id: GameId;
+  name: string;
+  tagline: string;
+  /** Card colors: main fill and highlighter accent. */
+  color: string;
+  accent: string;
+  minPlayers: number;
+  maxPlayers: number;
+  minutes: string;
+  /** Mr. Zam explains the rules in three short lines. */
+  rules: [string, string, string];
+  audience: string;
+  /** Mr. Zam's intro line on the overview screen. */
+  zamSays: string;
+}
+
+export type GameId = 'smarty-pants' | 'mind-meld' | 'odd-one-out' | 'fake-facts';
+
+export const GAMES: GameInfo[] = [
+  {
+    id: 'smarty-pants',
+    name: 'Smarty Pants',
+    tagline: 'The more obscure, the more points.',
+    color: '#ff5fa2',
+    accent: '#ffe14d',
+    minPlayers: 3,
+    maxPlayers: 8,
+    minutes: '10–15',
+    rules: [
+      'I show a category with a secret list of answers.',
+      'Type one answer. Obscure but correct = big points.',
+      'Wrong answers get nothing. Same answer? You split it.',
+    ],
+    audience: 'Bet on who scores the most.',
+    zamSays: 'Hello, neighbor. Let us find out who is secretly a nerd.',
+  },
+  {
+    id: 'mind-meld',
+    name: 'Mind Meld',
+    tagline: 'Think alike. Land together.',
+    color: '#6c5cff',
+    accent: '#5ff2c8',
+    minPlayers: 3,
+    maxPlayers: 8,
+    minutes: '10',
+    rules: [
+      'I show a scale, like Mild ↔ A Crime, and a clue.',
+      'Slide to where you think the group will land.',
+      'Closest to the crowd scores. Everyone close? MIND MELD!',
+    ],
+    audience: 'Slide along and nudge the group average.',
+    zamSays: 'Today we share one brain. Please do not drop it.',
+  },
+  {
+    id: 'odd-one-out',
+    name: 'Odd One Out',
+    tagline: 'One of you is faking it.',
+    color: '#ff8a1f',
+    accent: '#7fe0ff',
+    minPlayers: 4,
+    maxPlayers: 8,
+    minutes: '10–15',
+    rules: [
+      'Everyone gets the same secret word. Except one faker.',
+      'Give a one-word clue. Not too obvious!',
+      'Vote out the faker. A caught faker can still steal by guessing the word.',
+    ],
+    audience: 'Vote for who you think is lying.',
+    zamSays: 'Someone in this room is a liar. How exciting.',
+  },
+  {
+    id: 'fake-facts',
+    name: 'Fake Facts',
+    tagline: 'Lie convincingly. Spot the truth.',
+    color: '#19c37d',
+    accent: '#ff5fa2',
+    minPlayers: 3,
+    maxPlayers: 8,
+    minutes: '15',
+    rules: [
+      'I show a weird true fact with a blank in it.',
+      'Write a fake answer good enough to fool everyone.',
+      'Score for finding the truth and for every friend you fool.',
+    ],
+    audience: 'Your votes count as half a fooled player.',
+    zamSays: 'Facts are wonderful. Fake ones are even better.',
+  },
+];
+
+export function gameById(id: string | null | undefined): GameInfo | undefined {
+  return GAMES.find(g => g.id === id);
+}

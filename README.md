@@ -1,4 +1,34 @@
 # WHAMJAM
-Private party games for game night: one TV, everyone plays on their phone.
 
-See [docs/PLAN.md](docs/PLAN.md) for the plan.
+Private party games for game night: one TV, everyone plays on their phone.
+Hosted by Mr. Zam. See [docs/PLAN.md](docs/PLAN.md) for the plan.
+
+## Game night setup
+
+1. Install [Node.js](https://nodejs.org) 22 or newer (one time).
+2. In this folder, one time: `npm install` then `npm run build`.
+3. Start it: `npm start`. The terminal prints the phone address.
+4. Plug the laptop into the TV, open `http://localhost:3000` in Chrome, click once
+   (turns on sound), press **F** for fullscreen. **M** mutes.
+5. Friends on the same Wi-Fi scan the QR code on the TV. The first to join is the host
+   and picks the game from their phone.
+
+If phones can't connect: make sure they're on the same Wi-Fi as the laptop (not a guest
+network), and allow Node through the laptop's firewall when asked.
+
+## For development
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Server with live-reloading pages on port 3000 |
+| `npm test` | Unit tests for the game logic |
+| `npm run typecheck` | TypeScript check |
+| `npm run build && npm run playtest` | Bot playtest: 1 TV + up to 9 phones, screenshots in `playtest-output/` (needs Playwright: `npm i -D playwright && npx playwright install chromium`) |
+
+## Layout
+
+- `server/room.ts`: lobby rules as a pure state machine (tested in `tests/unit`)
+- `server/index.ts`: rooms, room codes, reconnects, QR codes over Socket.IO
+- `client/`: TV page (`index.html`, `tv.ts`) and phone page (`play/`, `phone.ts`)
+- `shared/`: game catalog and message types used by both
+- `.claude/skills/`: the game dev and QA skills used to build this
