@@ -130,4 +130,24 @@ export class Sfx {
   back() { this.tone(700, 0.2, 'triangle', 250, 0.12); }
   boop() { this.tone(200, 0.18, 'square', 140, 0.1); }
   fanfare() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'square', undefined, 0.09, i * 0.11)); }
+  /** Countdown tick for the last seconds. */
+  tock(last = false) { this.tone(last ? 1320 : 660, 0.07, 'square', undefined, 0.08); }
+  /** Higher and longer the more points. */
+  ding(points: number) {
+    const n = points >= 150 ? 4 : points >= 70 ? 3 : 2;
+    for (let i = 0; i < n; i++) this.tone(660 * 2 ** (i / 4), 0.16, 'triangle', undefined, 0.12, i * 0.07);
+  }
+  buzzer() { this.tone(140, 0.42, 'sawtooth', 90, 0.14); }
+  whoosh() { this.tone(180, 0.3, 'sawtooth', 1400, 0.05); }
+}
+
+/** Server clock as seen from this screen: views carry serverNow, deadlines are server times. */
+export class Clock {
+  private offset = 0;
+  sync(serverNow: number) { this.offset = serverNow - Date.now(); }
+  now() { return Date.now() + this.offset; }
+  /** Whole seconds left (rounded up), or null when there is no deadline. */
+  secondsLeft(deadline: number | null) {
+    return deadline === null ? null : Math.max(0, Math.ceil((deadline - this.now()) / 1000));
+  }
 }

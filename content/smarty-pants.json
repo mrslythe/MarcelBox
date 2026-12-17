@@ -1,0 +1,227 @@
+{
+  "_howto": "Each category: a prompt and 4-12 items ordered MOST known first (10 pts) to LEAST known last (100 pts). Aliases are other ways people might type it. Add your own anywhere in the list.",
+  "categories": [
+    { "prompt": "Name one of the seven deadly sins", "items": [
+      { "answer": "Lust" }, { "answer": "Greed", "aliases": ["Avarice"] }, { "answer": "Gluttony" }, { "answer": "Pride", "aliases": ["Vanity"] },
+      { "answer": "Envy", "aliases": ["Jealousy"] }, { "answer": "Wrath", "aliases": ["Anger"] }, { "answer": "Sloth", "aliases": ["Laziness"] } ] },
+
+    { "prompt": "Name a Kardashian or Jenner sibling", "items": [
+      { "answer": "Kim" }, { "answer": "Kylie" }, { "answer": "Khloé", "aliases": ["Khloe", "Chloe"] }, { "answer": "Kourtney", "aliases": ["Kourtney Kardashian", "Courtney"] },
+      { "answer": "Kendall" }, { "answer": "Rob", "aliases": ["Robert", "Rob Kardashian"] } ] },
+
+    { "prompt": "Name an original Jersey Shore roommate", "items": [
+      { "answer": "Snooki", "aliases": ["Nicole"] }, { "answer": "The Situation", "aliases": ["Situation", "Mike", "Mike Sorrentino"] },
+      { "answer": "Pauly D", "aliases": ["Pauly", "Paul", "DJ Pauly D"] }, { "answer": "JWoww", "aliases": ["J Wow", "Jenni", "Jenny"] },
+      { "answer": "Ronnie", "aliases": ["Ron"] }, { "answer": "Sammi", "aliases": ["Sammi Sweetheart", "Sam", "Sammy"] },
+      { "answer": "Vinny", "aliases": ["Vinnie"] }, { "answer": "Angelina" } ] },
+
+    { "prompt": "Name a Real Housewives city (US)", "items": [
+      { "answer": "Beverly Hills" }, { "answer": "Atlanta" }, { "answer": "New York City", "aliases": ["New York", "NYC"] },
+      { "answer": "Orange County", "aliases": ["OC"] }, { "answer": "New Jersey", "aliases": ["Jersey"] }, { "answer": "Miami" },
+      { "answer": "Salt Lake City", "aliases": ["Salt Lake", "SLC"] }, { "answer": "Potomac" }, { "answer": "Dallas" },
+      { "answer": "Washington D.C.", "aliases": ["DC", "Washington"] } ] },
+
+    { "prompt": "Name a main Sex and the City girl", "items": [
+      { "answer": "Carrie" }, { "answer": "Samantha" }, { "answer": "Charlotte" }, { "answer": "Miranda" } ] },
+
+    { "prompt": "Name a liquor in a Long Island Iced Tea (or its other ingredients)", "items": [
+      { "answer": "Vodka" }, { "answer": "Rum" }, { "answer": "Tequila" }, { "answer": "Gin" },
+      { "answer": "Cola", "aliases": ["Coke", "Coca Cola", "Pepsi"] }, { "answer": "Triple sec", "aliases": ["Cointreau", "Orange liqueur"] },
+      { "answer": "Sour mix", "aliases": ["Lemon juice", "Lemon", "Sweet and sour"] } ] },
+
+    { "prompt": "Name a planet in our solar system", "items": [
+      { "answer": "Earth" }, { "answer": "Mars" }, { "answer": "Jupiter" }, { "answer": "Saturn" },
+      { "answer": "Venus" }, { "answer": "Mercury" }, { "answer": "Uranus" }, { "answer": "Neptune" } ] },
+
+    { "prompt": "Name a Spice Girl", "items": [
+      { "answer": "Posh Spice", "aliases": ["Posh", "Victoria", "Victoria Beckham"] },
+      { "answer": "Scary Spice", "aliases": ["Scary", "Mel B", "Melanie Brown"] },
+      { "answer": "Baby Spice", "aliases": ["Baby", "Emma", "Emma Bunton"] },
+      { "answer": "Ginger Spice", "aliases": ["Ginger", "Geri", "Geri Halliwell"] },
+      { "answer": "Sporty Spice", "aliases": ["Sporty", "Mel C", "Melanie Chisholm"] } ] },
+
+    { "prompt": "Name one of Santa's reindeer", "items": [
+      { "answer": "Rudolph" }, { "answer": "Dasher" }, { "answer": "Prancer" }, { "answer": "Dancer" }, { "answer": "Comet" },
+      { "answer": "Cupid" }, { "answer": "Vixen" }, { "answer": "Donner", "aliases": ["Donder"] }, { "answer": "Blitzen", "aliases": ["Blixem"] } ] },
+
+    { "prompt": "Name one of the Seven Dwarfs", "items": [
+      { "answer": "Dopey" }, { "answer": "Grumpy" }, { "answer": "Sleepy" }, { "answer": "Happy" },
+      { "answer": "Sneezy" }, { "answer": "Doc" }, { "answer": "Bashful" } ] },
+
+    { "prompt": "Name a Great Lake", "items": [
+      { "answer": "Lake Michigan", "aliases": ["Michigan"] }, { "answer": "Lake Superior", "aliases": ["Superior"] },
+      { "answer": "Lake Erie", "aliases": ["Erie"] }, { "answer": "Lake Huron", "aliases": ["Huron"] }, { "answer": "Lake Ontario", "aliases": ["Ontario"] } ] },
+
+    { "prompt": "Name a suspect in the classic board game Clue", "items": [
+      { "answer": "Colonel Mustard", "aliases": ["Mustard"] }, { "answer": "Miss Scarlet", "aliases": ["Scarlet", "Scarlett", "Miss Scarlett"] },
+      { "answer": "Professor Plum", "aliases": ["Plum"] }, { "answer": "Mrs. Peacock", "aliases": ["Peacock"] },
+      { "answer": "Mr. Green", "aliases": ["Green", "Reverend Green"] }, { "answer": "Mrs. White", "aliases": ["White"] } ] },
+
+    { "prompt": "Name something on a Big Mac", "items": [
+      { "answer": "Special sauce", "aliases": ["Sauce", "Big Mac sauce", "Mac sauce"] },
+      { "answer": "Beef patties", "aliases": ["Beef", "Patty", "Patties", "Beef patty", "Burger"] },
+      { "answer": "Cheese", "aliases": ["American cheese"] }, { "answer": "Lettuce" }, { "answer": "Pickles", "aliases": ["Pickle"] },
+      { "answer": "Sesame seed bun", "aliases": ["Bun", "Sesame bun", "Sesame seeds", "Bread"] }, { "answer": "Onions", "aliases": ["Onion"] } ] },
+
+    { "prompt": "Name a Golden Girl", "items": [
+      { "answer": "Rose", "aliases": ["Betty White"] }, { "answer": "Dorothy", "aliases": ["Bea Arthur"] },
+      { "answer": "Blanche", "aliases": ["Rue McClanahan"] }, { "answer": "Sophia", "aliases": ["Estelle Getty", "Sofia"] } ] },
+
+    { "prompt": "Name a Teenage Mutant Ninja Turtle", "items": [
+      { "answer": "Leonardo", "aliases": ["Leo"] }, { "answer": "Michelangelo", "aliases": ["Mikey", "Mike"] },
+      { "answer": "Raphael", "aliases": ["Raph"] }, { "answer": "Donatello", "aliases": ["Donnie", "Don"] } ] },
+
+    { "prompt": "Name a main character on Friends", "items": [
+      { "answer": "Rachel" }, { "answer": "Ross" }, { "answer": "Joey" }, { "answer": "Chandler" }, { "answer": "Monica" }, { "answer": "Phoebe" } ] },
+
+    { "prompt": "Name a Beatle", "items": [
+      { "answer": "John Lennon", "aliases": ["John", "Lennon"] }, { "answer": "Paul McCartney", "aliases": ["Paul", "McCartney"] },
+      { "answer": "Ringo Starr", "aliases": ["Ringo"] }, { "answer": "George Harrison", "aliases": ["George", "Harrison"] } ] },
+
+    { "prompt": "Name a Monopoly property color", "items": [
+      { "answer": "Red" }, { "answer": "Green" }, { "answer": "Yellow" }, { "answer": "Orange" },
+      { "answer": "Dark blue", "aliases": ["Blue", "Navy"] }, { "answer": "Light blue", "aliases": ["Sky blue"] },
+      { "answer": "Pink", "aliases": ["Magenta"] }, { "answer": "Brown", "aliases": ["Purple"] } ] },
+
+    { "prompt": "Name a zodiac sign", "items": [
+      { "answer": "Leo" }, { "answer": "Scorpio" }, { "answer": "Gemini" }, { "answer": "Aries" }, { "answer": "Virgo" },
+      { "answer": "Cancer" }, { "answer": "Taurus" }, { "answer": "Pisces" }, { "answer": "Libra" },
+      { "answer": "Sagittarius" }, { "answer": "Capricorn" }, { "answer": "Aquarius" } ] },
+
+    { "prompt": "Name a member of the Scooby-Doo gang", "items": [
+      { "answer": "Scooby-Doo", "aliases": ["Scooby"] }, { "answer": "Shaggy" }, { "answer": "Velma" },
+      { "answer": "Fred", "aliases": ["Freddie", "Freddy"] }, { "answer": "Daphne" }, { "answer": "Scrappy-Doo", "aliases": ["Scrappy"] } ] },
+
+    { "prompt": "Name a Simpsons family member (pets count)", "items": [
+      { "answer": "Homer" }, { "answer": "Bart" }, { "answer": "Marge" }, { "answer": "Lisa" }, { "answer": "Maggie" },
+      { "answer": "Grampa", "aliases": ["Grandpa", "Abe", "Abraham", "Grampa Simpson"] },
+      { "answer": "Santa's Little Helper", "aliases": ["Santas Little Helper", "The dog"] },
+      { "answer": "Snowball", "aliases": ["Snowball II", "Snowball 2", "The cat"] } ] },
+
+    { "prompt": "Name a Harry Potter book (a keyword is fine)", "items": [
+      { "answer": "Sorcerer's Stone", "aliases": ["Philosopher's Stone", "Sorcerers Stone", "Philosophers Stone"] },
+      { "answer": "Chamber of Secrets", "aliases": ["Chamber"] }, { "answer": "Deathly Hallows", "aliases": ["Hallows"] },
+      { "answer": "Goblet of Fire", "aliases": ["Goblet"] }, { "answer": "Prisoner of Azkaban", "aliases": ["Azkaban"] },
+      { "answer": "Half-Blood Prince", "aliases": ["Half Blood Prince", "Halfblood Prince"] },
+      { "answer": "Order of the Phoenix", "aliases": ["Phoenix"] } ] },
+
+    { "prompt": "Name a Wonder of the Ancient World", "items": [
+      { "answer": "Great Pyramid of Giza", "aliases": ["Pyramids", "Great Pyramid", "Pyramid of Giza", "Pyramids of Giza"] },
+      { "answer": "Hanging Gardens of Babylon", "aliases": ["Hanging Gardens"] },
+      { "answer": "Colossus of Rhodes", "aliases": ["Colossus"] },
+      { "answer": "Lighthouse of Alexandria", "aliases": ["Lighthouse", "Pharos"] },
+      { "answer": "Temple of Artemis", "aliases": ["Temple of Diana"] },
+      { "answer": "Statue of Zeus at Olympia", "aliases": ["Statue of Zeus", "Zeus"] },
+      { "answer": "Mausoleum at Halicarnassus", "aliases": ["Mausoleum"] } ] },
+
+    { "prompt": "Name a Hunger Games book", "items": [
+      { "answer": "The Hunger Games" }, { "answer": "Catching Fire" }, { "answer": "Mockingjay" },
+      { "answer": "The Ballad of Songbirds and Snakes", "aliases": ["Ballad of Songbirds and Snakes", "Songbirds and Snakes", "Ballad"] },
+      { "answer": "Sunrise on the Reaping", "aliases": ["Sunrise"] } ] },
+
+    { "prompt": "Name a member of NSYNC", "items": [
+      { "answer": "Justin Timberlake", "aliases": ["Justin", "Timberlake", "JT"] }, { "answer": "Lance Bass", "aliases": ["Lance"] },
+      { "answer": "JC Chasez", "aliases": ["JC"] }, { "answer": "Joey Fatone", "aliases": ["Joey"] },
+      { "answer": "Chris Kirkpatrick", "aliases": ["Chris"] } ] },
+
+    { "prompt": "Name a Backstreet Boy", "items": [
+      { "answer": "Nick Carter", "aliases": ["Nick"] }, { "answer": "AJ McLean", "aliases": ["AJ"] },
+      { "answer": "Brian Littrell", "aliases": ["Brian"] }, { "answer": "Howie Dorough", "aliases": ["Howie", "Howie D"] },
+      { "answer": "Kevin Richardson", "aliases": ["Kevin"] } ] },
+
+    { "prompt": "Name a Wu-Tang Clan member", "items": [
+      { "answer": "Method Man", "aliases": ["Meth"] }, { "answer": "Ol' Dirty Bastard", "aliases": ["ODB", "Ol Dirty Bastard", "Old Dirty Bastard"] },
+      { "answer": "RZA" }, { "answer": "Ghostface Killah", "aliases": ["Ghostface"] }, { "answer": "Raekwon", "aliases": ["Raekwon the Chef"] },
+      { "answer": "GZA", "aliases": ["Genius"] }, { "answer": "Inspectah Deck", "aliases": ["Inspector Deck"] },
+      { "answer": "U-God", "aliases": ["U God"] }, { "answer": "Masta Killa", "aliases": ["Master Killer"] }, { "answer": "Cappadonna" } ] },
+
+    { "prompt": "Name a Village People costume", "items": [
+      { "answer": "Cowboy" }, { "answer": "Cop", "aliases": ["Police", "Policeman", "Police officer"] },
+      { "answer": "Construction worker", "aliases": ["Builder", "Hard hat"] },
+      { "answer": "Native American chief", "aliases": ["Chief", "Native American"] },
+      { "answer": "Biker", "aliases": ["Leatherman", "Leather man", "Leather"] },
+      { "answer": "Soldier", "aliases": ["GI", "Army", "Military"] } ] },
+
+    { "prompt": "Name a Pac-Man ghost (name or color)", "items": [
+      { "answer": "Blinky", "aliases": ["Red"] }, { "answer": "Pinky", "aliases": ["Pink"] },
+      { "answer": "Inky", "aliases": ["Blue", "Cyan"] }, { "answer": "Clyde", "aliases": ["Orange"] } ] },
+
+    { "prompt": "Name a Hogwarts house", "items": [
+      { "answer": "Gryffindor" }, { "answer": "Slytherin" }, { "answer": "Hufflepuff" }, { "answer": "Ravenclaw" } ] },
+
+    { "prompt": "Name a member of Destiny's Child (any lineup)", "items": [
+      { "answer": "Beyoncé", "aliases": ["Beyonce"] }, { "answer": "Kelly Rowland", "aliases": ["Kelly"] },
+      { "answer": "Michelle Williams", "aliases": ["Michelle"] }, { "answer": "LeToya Luckett", "aliases": ["LeToya", "Letoya"] },
+      { "answer": "LaTavia Roberson", "aliases": ["LaTavia", "Latavia"] }, { "answer": "Farrah Franklin", "aliases": ["Farrah"] } ] },
+
+    { "prompt": "Name one of the original 1984 Ghostbusters (character or actor)", "items": [
+      { "answer": "Peter Venkman", "aliases": ["Venkman", "Bill Murray", "Peter"] },
+      { "answer": "Ray Stantz", "aliases": ["Stantz", "Ray", "Dan Aykroyd"] },
+      { "answer": "Egon Spengler", "aliases": ["Egon", "Spengler", "Harold Ramis"] },
+      { "answer": "Winston Zeddemore", "aliases": ["Winston", "Ernie Hudson"] } ] },
+
+    { "prompt": "Name a character from The Wizard of Oz movie", "items": [
+      { "answer": "Dorothy" }, { "answer": "Toto" }, { "answer": "Tin Man", "aliases": ["Tinman", "Tin Woodman"] },
+      { "answer": "Scarecrow" }, { "answer": "Cowardly Lion", "aliases": ["Lion"] },
+      { "answer": "Wicked Witch of the West", "aliases": ["Wicked Witch", "Witch"] },
+      { "answer": "The Wizard", "aliases": ["Wizard", "Oz", "Wizard of Oz"] }, { "answer": "Glinda", "aliases": ["Good Witch", "Glinda the Good Witch"] } ] },
+
+    { "prompt": "Name a US state that borders Mexico", "items": [
+      { "answer": "Texas" }, { "answer": "California" }, { "answer": "Arizona" }, { "answer": "New Mexico" } ] },
+
+    { "prompt": "Name a US state that starts with M", "items": [
+      { "answer": "Michigan" }, { "answer": "Massachusetts" }, { "answer": "Mississippi" }, { "answer": "Maine" },
+      { "answer": "Minnesota" }, { "answer": "Missouri" }, { "answer": "Montana" }, { "answer": "Maryland" } ] },
+
+    { "prompt": "Name a noble gas", "items": [
+      { "answer": "Helium" }, { "answer": "Neon" }, { "answer": "Argon" }, { "answer": "Krypton" },
+      { "answer": "Xenon" }, { "answer": "Radon" }, { "answer": "Oganesson" } ] },
+
+    { "prompt": "Name a chess piece", "items": [
+      { "answer": "King" }, { "answer": "Queen" }, { "answer": "Pawn" }, { "answer": "Knight", "aliases": ["Horse"] },
+      { "answer": "Bishop" }, { "answer": "Rook", "aliases": ["Castle"] } ] },
+
+    { "prompt": "Name one of the Plastics from Mean Girls", "items": [
+      { "answer": "Regina George", "aliases": ["Regina"] }, { "answer": "Gretchen Wieners", "aliases": ["Gretchen"] },
+      { "answer": "Karen Smith", "aliases": ["Karen"] }, { "answer": "Cady Heron", "aliases": ["Cady", "Katie"] } ] },
+
+    { "prompt": "Name a Cullen from Twilight", "items": [
+      { "answer": "Edward" }, { "answer": "Bella" }, { "answer": "Alice" }, { "answer": "Jasper" }, { "answer": "Emmett", "aliases": ["Emmet"] },
+      { "answer": "Rosalie" }, { "answer": "Carlisle" }, { "answer": "Esme" }, { "answer": "Renesmee", "aliases": ["Nessie"] } ] },
+
+    { "prompt": "Name a Seinfeld main character", "items": [
+      { "answer": "Jerry" }, { "answer": "Kramer", "aliases": ["Cosmo"] }, { "answer": "George", "aliases": ["Costanza"] },
+      { "answer": "Elaine" }, { "answer": "Newman" } ] },
+
+    { "prompt": "Name a Desperate Housewife on Wisteria Lane", "items": [
+      { "answer": "Gabrielle", "aliases": ["Gaby", "Gabby", "Eva Longoria"] }, { "answer": "Bree", "aliases": ["Marcia Cross"] },
+      { "answer": "Susan", "aliases": ["Teri Hatcher"] }, { "answer": "Lynette", "aliases": ["Felicity Huffman"] },
+      { "answer": "Edie", "aliases": ["Nicollette Sheridan"] } ] },
+
+    { "prompt": "Name a gift from The Twelve Days of Christmas", "items": [
+      { "answer": "Partridge in a pear tree", "aliases": ["Partridge", "Pear tree"] }, { "answer": "Five golden rings", "aliases": ["Golden rings", "Rings"] },
+      { "answer": "Two turtle doves", "aliases": ["Turtle doves", "Doves"] }, { "answer": "Three French hens", "aliases": ["French hens", "Hens"] },
+      { "answer": "Four calling birds", "aliases": ["Calling birds"] }, { "answer": "Twelve drummers drumming", "aliases": ["Drummers"] },
+      { "answer": "Seven swans a-swimming", "aliases": ["Swans"] }, { "answer": "Six geese a-laying", "aliases": ["Geese"] },
+      { "answer": "Eight maids a-milking", "aliases": ["Maids", "Milkmaids"] }, { "answer": "Eleven pipers piping", "aliases": ["Pipers"] },
+      { "answer": "Ten lords a-leaping", "aliases": ["Lords"] }, { "answer": "Nine ladies dancing", "aliases": ["Ladies", "Ladies dancing"] } ] },
+
+    { "prompt": "Name a color of the rainbow", "items": [
+      { "answer": "Red" }, { "answer": "Blue" }, { "answer": "Green" }, { "answer": "Yellow" }, { "answer": "Orange" },
+      { "answer": "Violet", "aliases": ["Purple"] }, { "answer": "Indigo" } ] },
+
+    { "prompt": "Name a Star Wars Skywalker saga movie (subtitle)", "items": [
+      { "answer": "A New Hope", "aliases": ["New Hope", "Episode IV", "Episode 4"] },
+      { "answer": "The Empire Strikes Back", "aliases": ["Empire Strikes Back", "Empire", "Episode V", "Episode 5"] },
+      { "answer": "Return of the Jedi", "aliases": ["Episode VI", "Episode 6"] },
+      { "answer": "The Phantom Menace", "aliases": ["Phantom Menace", "Episode I", "Episode 1"] },
+      { "answer": "The Force Awakens", "aliases": ["Force Awakens", "Episode VII", "Episode 7"] },
+      { "answer": "Revenge of the Sith", "aliases": ["Episode III", "Episode 3"] },
+      { "answer": "Attack of the Clones", "aliases": ["Episode II", "Episode 2"] },
+      { "answer": "The Last Jedi", "aliases": ["Last Jedi", "Episode VIII", "Episode 8"] },
+      { "answer": "The Rise of Skywalker", "aliases": ["Rise of Skywalker", "Episode IX", "Episode 9"] } ] },
+
+    { "prompt": "Name a color of the Olympic rings", "items": [
+      { "answer": "Red" }, { "answer": "Blue" }, { "answer": "Green" }, { "answer": "Yellow" }, { "answer": "Black" } ] }
+  ]
+}

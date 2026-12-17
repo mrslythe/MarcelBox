@@ -3,6 +3,8 @@
 
 import { GAMES } from '../shared/games.ts';
 import { MAX_PLAYERS, NAME_MAX, type Phase, type PublicPlayer, type RoomView } from '../shared/protocol.ts';
+import type { SmartyMove } from '../shared/smarty.ts';
+import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState } from './games/smarty.ts';
 
 export const PLAYER_COLORS = [
   '#ff5fa2', '#ffe14d', '#5ff2c8', '#7fe0ff', '#ff8a1f', '#b48cff', '#19c37d', '#ff5555',
@@ -15,6 +17,7 @@ export interface RoomState {
   selectedGame: string | null;
   hostId: string | null;
   players: PublicPlayer[];
+  smarty: SmartyState | null;
 }
 
 export type RoomAction =
@@ -25,7 +28,9 @@ export type RoomAction =
   | { type: 'pick'; playerId: string; index: number }
   | { type: 'select'; playerId: string }
   | { type: 'back'; playerId: string }
-  | { type: 'start'; playerId: string };
+  | { type: 'start'; playerId: string; now?: number; seed?: number }
+  | { type: 'game'; playerId: string; move: SmartyMove; now: number; seed?: number }
+  | { type: 'tick'; now: number };
 
 export interface Result {
   state: RoomState;
@@ -33,7 +38,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [] };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], smarty: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -85,9 +90,52 @@ export function reduce(state: RoomState, action: RoomAction): Result {
       return { state: { ...state, hostId: next ? next.id : state.hostId } };
     }
 
+    case 'tick': {
+      if (!state.smarty || state.phase !== 'playing') return { state };
+      const r = smartyReduce(state.smarty, { type: 'tick' }, ctxOf(state, action.now));
+      return r.state === state.smarty ? { state } : { state: { ...state, smarty: r.state } };
+    }
+
+    case 'game':
+      return gameAction(state, action);
+
     default:
       return hostAction(state, action);
   }
+}
+
+function ctxOf(state: RoomState, now: number): SmartyCtx {
+  const seated = playersOnly(state);
+  return {
+    now,
+    seated: seated.map(p => p.id),
+    connected: seated.filter(p => p.connected).map(p => p.id),
+    audience: state.players.filter(p => p.audience).map(p => p.id),
+  };
+}
+
+function gameAction(state: RoomState, action: Extract<RoomAction, { type: 'game' }>): Result {
+  if (state.phase !== 'playing' || !state.smarty) return fail(state, 'No game is running.');
+  const { move, playerId, now } = action;
+  const isHost = playerId === state.hostId;
+  if (!state.players.some(p => p.id === playerId)) return fail(state, 'Join first.');
+
+  if (move?.type === 'again') {
+    if (!isHost) return fail(state, 'Only the host can do that.');
+    if (state.smarty.phase !== 'final') return fail(state, 'The game is not over yet.');
+    return { state: { ...state, smarty: startSmarty(action.seed ?? now, now, state.smarty) } };
+  }
+  if (move?.type === 'next' && !isHost) return fail(state, 'Only the host can skip ahead.');
+
+  const input =
+    move?.type === 'submit' ? { type: 'submit' as const, playerId, text: String(move.text ?? '') }
+    : move?.type === 'bet' ? { type: 'bet' as const, playerId, target: String(move.target ?? '') }
+    : move?.type === 'next' ? { type: 'next' as const }
+    : null;
+  if (!input) return fail(state, 'Unknown move.');
+  const r = smartyReduce(state.smarty, input, ctxOf(state, now));
+  if (r.error) return fail(state, r.error);
+  return { state: { ...state, smarty: r.state } };
 }
 
 function hostAction(
@@ -115,7 +163,7 @@ function hostAction(
 
     case 'back':
       if (state.phase === 'lobby') return fail(state, 'Already in the lobby.');
-      return { state: { ...state, phase: 'lobby', selectedGame: null } };
+      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null } };
 
     case 'start': {
       if (state.phase !== 'overview') return fail(state, 'Pick a game first.');
@@ -124,7 +172,9 @@ function hostAction(
       if (ready < game.minPlayers) {
         return fail(state, `${game.name} needs at least ${game.minPlayers} players.`);
       }
-      return { state: { ...state, phase: 'playing' } };
+      const now = action.now ?? 0;
+      const smarty = game.id === 'smarty-pants' ? startSmarty(action.seed ?? now, now) : null;
+      return { state: { ...state, phase: 'playing', smarty } };
     }
 
     default:
@@ -132,6 +182,11 @@ function hostAction(
   }
 }
 
-export function toView(state: RoomState): RoomView {
-  return { ...state, players: state.players.map(p => ({ ...p })) };
+export function toView(state: RoomState, now = Date.now()): RoomView {
+  const { smarty, ...rest } = state;
+  return {
+    ...rest,
+    players: state.players.map(p => ({ ...p })),
+    smarty: smarty ? smartyView(smarty, now) : null,
+  };
 }

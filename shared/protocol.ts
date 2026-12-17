@@ -1,4 +1,5 @@
 // Messages between the server, the TV and the phones.
+import type { SmartyMove, SmartyView } from './smarty.ts';
 
 export type Phase = 'lobby' | 'overview' | 'playing';
 
@@ -19,6 +20,7 @@ export interface RoomView {
   selectedGame: string | null;
   hostId: string | null;
   players: PublicPlayer[];
+  smarty: SmartyView | null;
 }
 
 /** Actions a phone can send. The server checks who is allowed to do what. */
@@ -27,7 +29,8 @@ export type PlayerAction =
   | { type: 'pick'; index: number }
   | { type: 'select' }
   | { type: 'back' }
-  | { type: 'start' };
+  | { type: 'start' }
+  | { type: 'game'; move: SmartyMove };
 
 export interface JoinRequest {
   code: string;

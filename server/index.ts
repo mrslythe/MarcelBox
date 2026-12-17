@@ -9,6 +9,8 @@ import QRCode from 'qrcode';
 import { Server, type Socket } from 'socket.io';
 import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } from '../shared/protocol.ts';
 import { createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
+import { DURATIONS, setSmartyPack } from './games/smarty.ts';
+import { loadSmartyPack } from './content.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PROD = process.env.NODE_ENV === 'production';
@@ -22,10 +24,18 @@ interface Room {
   tokens: Map<string, string>; // reconnect token -> playerId
   sockets: Map<string, string>; // socket.id -> playerId
   hostTimer?: NodeJS.Timeout;
+  gameTimer?: NodeJS.Timeout;
   lastActive: number;
 }
 
 const rooms = new Map<string, Room>();
+
+// Game content and timing.
+const smartyPack = loadSmartyPack(process.env.SMARTY_PACK ?? 'content/smarty-pants.json');
+setSmartyPack(smartyPack);
+const SPEED = Number(process.env.SMARTY_SPEED ?? 1); // 0.1 = 10x faster, for bot playtests
+if (SPEED !== 1) for (const k of Object.keys(DURATIONS) as (keyof typeof DURATIONS)[]) DURATIONS[k] *= SPEED;
+console.log(`  Smarty Pants: ${smartyPack.length} categories loaded`);
 
 function newCode(): string {
   for (;;) {
@@ -72,7 +82,7 @@ if (PROD) {
 }
 
 function broadcast(room: Room) {
-  io.to(room.state.code).emit('state', toView(room.state));
+  io.to(room.state.code).emit('state', toView(room.state, Date.now()));
 }
 
 function dispatch(room: Room, action: RoomAction): string | undefined {
@@ -81,8 +91,19 @@ function dispatch(room: Room, action: RoomAction): string | undefined {
   if (state !== room.state) {
     room.state = state;
     broadcast(room);
+    scheduleGameClock(room);
   }
   return error;
+}
+
+/** The server owns the clock: wake up at the next game deadline and advance. */
+function scheduleGameClock(room: Room) {
+  clearTimeout(room.gameTimer);
+  const deadline = room.state.smarty?.deadline;
+  if (room.state.phase !== 'playing' || deadline == null) return;
+  const grace = room.state.smarty?.phase === 'answer' ? DURATIONS.grace : 0;
+  const wait = Math.max(0, deadline + grace - Date.now()) + 5;
+  room.gameTimer = setTimeout(() => dispatch(room, { type: 'tick', now: Date.now() }), wait);
 }
 
 /** If the host drops, give them a grace period to come back before handing host to someone else. */
@@ -108,7 +129,7 @@ io.on('connection', (socket: Socket) => {
     const joinUrl = `${PUBLIC_URL}/play?code=${room.state.code}`;
     const qrSvg = await QRCode.toString(joinUrl, { type: 'svg', margin: 1, color: { dark: '#1b1230', light: '#ffffff' } });
     reply({ code: room.state.code, joinUrl, qrSvg });
-    socket.emit('state', toView(room.state));
+    socket.emit('state', toView(room.state, Date.now()));
   });
 
   socket.on('player:join', (req: JoinRequest, reply: (r: JoinReply) => void) => {
@@ -126,7 +147,7 @@ io.on('connection', (socket: Socket) => {
       socket.join(code);
       dispatch(room, { type: 'setConnected', playerId: known, connected: true });
       reply({ ok: true, playerId: known, token: req.token!, code });
-      socket.emit('state', toView(room.state));
+      socket.emit('state', toView(room.state, Date.now()));
       return;
     }
 
@@ -140,7 +161,7 @@ io.on('connection', (socket: Socket) => {
     room.sockets.set(socket.id, id);
     socket.join(code);
     reply({ ok: true, playerId: id, token, code });
-    socket.emit('state', toView(room.state));
+    socket.emit('state', toView(room.state, Date.now()));
   });
 
   socket.on('player:action', (action: PlayerAction, reply: (r: ActionReply) => void) => {
@@ -155,8 +176,16 @@ io.on('connection', (socket: Socket) => {
       case 'pick':
         error = dispatch(room, { type: 'pick', playerId, index: Number(action.index) });
         break;
-      case 'select': case 'back': case 'start':
+      case 'select': case 'back':
         error = dispatch(room, { type: action.type, playerId });
+        break;
+      case 'start':
+        error = dispatch(room, { type: 'start', playerId, now: Date.now(), seed: randomBytes(4).readUInt32LE() });
+        break;
+      case 'game':
+        error = dispatch(room, {
+          type: 'game', playerId, move: action.move, now: Date.now(), seed: randomBytes(4).readUInt32LE(),
+        });
         break;
       default:
         error = 'Unknown action.';
@@ -181,6 +210,7 @@ setInterval(() => {
     const connected = io.sockets.adapter.rooms.get(code)?.size ?? 0;
     if (now - room.lastActive > ROOM_IDLE_MS && connected === 0) {
       clearTimeout(room.hostTimer);
+      clearTimeout(room.gameTimer);
       rooms.delete(code);
     }
   }

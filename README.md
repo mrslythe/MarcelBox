@@ -24,6 +24,14 @@ network), and allow Node through the laptop's firewall when asked.
 | `npm test` | Unit tests for the game logic |
 | `npm run typecheck` | TypeScript check |
 | `npm run build && npm run playtest` | Bot playtest: 1 TV + up to 9 phones, screenshots in `playtest-output/` (needs Playwright: `npm i -D playwright && npx playwright install chromium`) |
+| `npm run build && npm run playtest:smarty` | Bot plays a full Smarty Pants game (8 players + 1 audience) with a test pack and faster timers |
+
+### Adding Smarty Pants prompts
+
+Edit `content/smarty-pants.json`. Each category has a `prompt` and 4–12 `items`, ordered from the
+**most known** answer (10 points) to the **least known** (100 points). Add `aliases` for other
+spellings or nicknames. Small typos are forgiven automatically. Run `npm test` afterwards: it
+checks every category loads and that no alias clashes with another answer.
 
 ## Layout
 

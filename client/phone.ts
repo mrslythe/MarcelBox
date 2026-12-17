@@ -1,8 +1,9 @@
-// Phone controller: join → lobby (host steers the picker) → overview (host starts) → playing.
+// Phone controller: join → lobby (host steers the picker) → overview (host starts) → playing (Smarty Pants).
 import { io } from 'socket.io-client';
 import { GAMES, gameById } from '../shared/games.ts';
 import { NAME_MAX, type ActionReply, type JoinReply, type PlayerAction, type RoomView } from '../shared/protocol.ts';
 import { avatarSvg, esc, installBoil } from './common.ts';
+import { smartyPhoneHtml, smartyPhoneKey, smartyPhoneUpdate, smartyPhoneWire, tickPhoneTimer } from './smarty-phone.ts';
 
 const app = document.getElementById('app')!;
 const conn = document.getElementById('conn')!;
@@ -62,7 +63,7 @@ function act(action: PlayerAction) {
 
 function setBusy(b: boolean) {
   busy = b;
-  app.querySelectorAll<HTMLButtonElement>('button[data-act], button.join-btn').forEach(btn => { btn.disabled = b; });
+  app.querySelectorAll<HTMLButtonElement>('button[data-act], button[data-move], button.join-btn').forEach(btn => { btn.disabled = b; });
 }
 
 function buzz() {
@@ -120,7 +121,8 @@ function render() {
   const self = view.players.find(p => p.id === me!.playerId);
   if (!self) return;
   const isHost = view.hostId === self.id;
-  const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}`;
+  const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}` +
+    (view.smarty ? ':' + smartyPhoneKey(view, self) : '');
 
   if (key !== shown) {
     shown = key;
@@ -132,9 +134,12 @@ function render() {
       </header>`;
     if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() : waitLobby());
     else if (view.phase === 'overview') app.innerHTML = head + overview(isHost);
+    else if (view.smarty) app.innerHTML = head + smartyPhoneHtml(view, self, isHost);
     else app.innerHTML = head + playing(isHost);
     wire();
+    if (view.smarty) smartyPhoneWire(app, act);
   }
+  if (view.smarty) smartyPhoneUpdate(app, view, self);
   // Live bits that don't need a full redraw
   app.querySelectorAll<HTMLElement>('.game-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.index) === view!.cursor));
   const choose = app.querySelector<HTMLElement>('.choose-name');
@@ -142,6 +147,9 @@ function render() {
   const hostName = app.querySelector<HTMLElement>('.host-name');
   if (hostName) hostName.textContent = view.players.find(p => p.id === view!.hostId)?.name ?? 'the host';
 }
+
+// Countdown moves between server updates.
+window.setInterval(() => tickPhoneTimer(app, view), 250);
 
 function hostLobby() {
   return `<section class="panel">

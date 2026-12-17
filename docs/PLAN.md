@@ -139,3 +139,6 @@ You can add your own prompts in simple files (one per game) any time.
 - Final Mr. Zam = A's body + C's face. 7 poses (wave, talk, point, excited, laugh, think, shocked): `docs/art/mr-zam-poses.png`. Combining + poses cost 104 credits.
 - Players get 8 different zany expressions (`docs/art/player-faces.png`); TV background is analog static mixed with color.
 - Milestone 1 (lobby) built: see README to run it.
+- Milestone 2 (Smarty Pants) built: 3 rounds (last one double points), 35 s to answer, answers
+  revealed one by one, the full secret list, scores, winner, play again. Audience bets on who
+  scores most. 45 starter categories in `content/smarty-pants.json`. Spec: `docs/games/smarty-pants.md`.

@@ -10,7 +10,8 @@
     "start": "NODE_ENV=production tsx server/index.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "playtest": "node tests/e2e/lobby.playtest.mjs"
+    "playtest": "node tests/e2e/lobby.playtest.mjs",
+    "playtest:smarty": "node tests/e2e/smarty.playtest.mjs"
   },
   "engines": {
     "node": ">=22"
