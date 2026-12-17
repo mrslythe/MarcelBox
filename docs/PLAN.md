@@ -1,0 +1,103 @@
+# WHAMJAM — Plan (draft for approval)
+
+Private party games for game night. One TV, everyone plays on their phone. Adult content.
+
+## How it works on game night
+
+1. Your laptop plugs into the TV (HDMI) and runs WHAMJAM.
+2. The TV shows a 4-letter room code and a QR code.
+3. Friends on the same Wi-Fi scan the QR (or type the address) and enter the code + a name.
+4. Up to **8 players**, plus an **audience** (anyone past 8) who vote and can sway scores.
+5. Host picks a game from the WHAMJAM menu. "Play again" or back to the menu after each game.
+
+Running on your own laptop means **no hosting costs**. Optional later: put it online
+(Render/Railway, ~$0–7/month) so it works without the laptop.
+
+## The games
+
+### 1. Smarty Pants (obscure answers win)
+- TV shows a category with a hidden list, e.g. *"Name a Pixar movie"* (list of ~10).
+- Each player secretly types one answer on their phone.
+- Reveal: answers are matched to the list (typo-tolerant). Each list item has a
+  popularity rank: **the less-known the answer, the more points** (top answer = 10,
+  most obscure = 100). Wrong or off-list = 0. Two players with the same answer split it.
+- Audience: bets on which player gets the most points.
+- Rankings come from our prompt files; you can rank them by gut, or from a Google Sheet
+  survey like your Fast Money boards.
+
+### 2. Mind Meld (land on the same spot)
+- TV shows a scale, e.g. **Mild ↔ A Crime**, and a clue: *"Pineapple on pizza"*.
+- Everyone drags a slider on their phone to where they think the group will land.
+- Points for being close to the group average; bonus if everyone is within a tight band
+  ("MIND MELD!" moment). Later variant: one player gives the clue, others guess.
+
+### 3. Odd One Out (find the faker)
+- Everyone gets the same secret word, except one impostor who only gets the category.
+- Each player types a one-word clue; clues reveal on TV one by one.
+- Everyone votes for the impostor. Caught = players score; escaped = impostor scores big.
+  A caught impostor gets one guess at the secret word to steal points back.
+
+### 4. Fake Facts (bluff the room)
+- TV shows a strange-but-true fact with a blank: *"In 2019, a man in Florida was arrested for ____."*
+- Everyone writes a believable fake answer. The real answer is mixed in.
+- Points for picking the truth, and for every person your lie fooled.
+- Audience votes count as half a fooled player.
+
+## Sample prompts (tone check — I'll draft ~40 per game after you approve)
+
+**Smarty Pants:** Name a sex position that sounds made up · Name a drug-store item people
+buy embarrassed · Name a "Real Housewives" city · Name a hangover cure people swear by ·
+Name an ex-boyfriend red flag · Name a Pixar movie.
+
+**Mind Meld:** Scale *Wholesome ↔ Unhinged*: "Texting your ex happy birthday" ·
+*Totally fine ↔ Divorce* : "Your partner finishes the show without you" ·
+*Cheap date ↔ Bankruptcy*: "Olive Garden".
+
+**Odd One Out:** Category *Things in a bedroom drawer* / secret word "handcuffs" ·
+Category *Bad first-date spots* / secret "Chuck E. Cheese" · Category *Hangover foods* /
+secret "Pedialyte".
+
+**Fake Facts:** "The world's first vending machine sold ____." (holy water) ·
+"In ancient Rome, people used ____ as mouthwash." (urine) ·
+"A group of flamingos is called a ____." (flamboyance)
+
+You can add your own prompts in simple files (one per game) any time.
+
+## Look & sound
+
+- Original style: thick outlines, hand-drawn cartoon, bright highlighter colors on a dark
+  "late-night" background. A WHAMJAM mascot + one character/host per game.
+- **Art:** OpenArt for the mascot, game title cards and backgrounds (you have **1,633
+  credits**; I'll quote the exact cost before generating anything). I'll draw UI, buttons,
+  avatars and effects in code (SVG/CSS) so they stay sharp on the TV.
+- **Free sources worth using:** Kenney.nl (CC0 UI sounds, icons), Google Fonts (free
+  fonts), game-icons.net (CC BY: credit needed), Pixabay sound effects/music (free
+  license). I'll keep a credits file for anything that needs attribution.
+
+## Tech (all free)
+
+- **Node.js + TypeScript** server with **Socket.IO** for real-time phone ↔ TV messages.
+- **Vite** web pages: `/` = TV screen, `/play` = phone controller.
+- Game logic as a tested state machine on the server (per the `game-feel-qa` skill).
+- Automated playtests: a bot TV + bot phones in Playwright, with screenshots.
+
+## What you need
+
+- A laptop with an HDMI cable to the TV, Node.js installed (free, nodejs.org), Chrome.
+- Home Wi-Fi where phones can reach the laptop (guest networks sometimes block this).
+- 2–3 real phones for test nights.
+
+## Milestones (each one needs your OK before I start it)
+
+1. **Lobby:** room code, QR join, names/avatars, reconnects, game menu. *(vertical slice)*
+2. **Smarty Pants** fully playable + playtested with bots + first prompt pack.
+3. **Mind Meld**
+4. **Odd One Out**
+5. **Fake Facts**
+6. Art pass with OpenArt + sound + polish; a real game-night test with you.
+
+## Questions still open
+
+- Which game should be first after the lobby? (I suggest Smarty Pants.)
+- Is the sample prompt tone right, too tame, or too much?
+- Mascot idea: any character/vibe you want for WHAMJAM?

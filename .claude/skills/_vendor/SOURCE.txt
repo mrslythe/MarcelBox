@@ -1,0 +1,2 @@
+commit: 70affc740b0922045f13f673e582c9605b3e7069
+repo: https://github.com/gamedev-skills/awesome-gamedev-agent-skills
