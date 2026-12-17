@@ -25,6 +25,7 @@ network), and allow Node through the laptop's firewall when asked.
 | `npm run typecheck` | TypeScript check |
 | `npm run build && npm run playtest` | Bot playtest: 1 TV + up to 9 phones, screenshots in `playtest-output/` (needs Playwright: `npm i -D playwright && npx playwright install chromium`) |
 | `npm run build && npm run playtest:smarty` | Bot plays a full Smarty Pants game (8 players + 1 audience) with a test pack and faster timers |
+| `npm run build && npm run playtest:meld` | Bot plays a full Mind Meld game (8 players + 1 audience) with a test pack and faster timers |
 
 ### Adding Smarty Pants prompts
 
@@ -40,3 +41,9 @@ checks every category loads and that no alias clashes with another answer.
 - `client/`: TV page (`index.html`, `tv.ts`) and phone page (`play/`, `phone.ts`)
 - `shared/`: game catalog and message types used by both
 - `.claude/skills/`: the game dev and QA skills used to build this
+
+### Adding Mind Meld prompts
+
+Edit `content/mind-meld.json`. Each prompt is a scale and a clue:
+`{ "left": "Wholesome", "right": "Unhinged", "clue": "Texting your ex happy birthday" }`.
+Each game picks 6 at random. Run `npm test` afterwards to check the file loads.

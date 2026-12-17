@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "playtest": "node tests/e2e/lobby.playtest.mjs",
-    "playtest:smarty": "node tests/e2e/smarty.playtest.mjs"
+    "playtest:smarty": "node tests/e2e/smarty.playtest.mjs",
+    "playtest:meld": "node tests/e2e/meld.playtest.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -1,34 +1,14 @@
 // Smarty Pants on the TV: intro → answer (timer) → reveal one by one → secret list → scores → final.
 import type { RoomView } from '../shared/protocol.ts';
 import type { SmartyResult, SmartyView } from '../shared/smarty.ts';
-import { Clock, Sfx, avatarSvg, esc } from './common.ts';
+import { Sfx, esc } from './common.ts';
+import { face, finalHtml, pick, playerOf, rankRows, resetParts, scoresHtml, seatedPlayers, syncClock, tag, tickTimer } from './tv-parts.ts';
 import type { Pose, Zam } from './mascot.ts';
-
-type Player = RoomView['players'][number];
-const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-
-export const clock = new Clock();
 
 /** The TV redraws the whole screen when this changes. */
 export const smartyKey = (s: SmartyView) => `${s.phase}:${s.round}`;
 
-const seatedPlayers = (v: RoomView) => v.players.filter(p => !p.audience);
-const playerOf = (v: RoomView, id: string) => v.players.find(p => p.id === id);
-
-function face(p: Player | undefined, cls = '') {
-  return p ? `<span class="sp-face ${cls}">${avatarSvg(p.color, p.face)}</span>` : '<span class="sp-face"></span>';
-}
-function tag(p: Player | undefined) {
-  return p ? `<span class="sp-name" style="--pc:${p.color}">${esc(p.name)}</span>` : '<span class="sp-name">???</span>';
-}
-
-/** Ranking for scores/final: highest total first, ties share a place. */
-export function ranking(v: RoomView) {
-  const s = v.smarty!;
-  const rows = seatedPlayers(v).map(p => ({ p, total: s.scores[p.id] ?? 0, gain: s.roundGain[p.id] ?? 0 }));
-  rows.sort((a, b) => b.total - a.total);
-  return rows.map(r => ({ ...r, place: rows.findIndex(x => x.total === r.total) + 1 }));
-}
+const ranking = (v: RoomView) => rankRows(v, v.smarty!.scores, v.smarty!.roundGain);
 
 // ---------- screen HTML ----------
 export function smartyHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => string, codeCorner: string): string {
@@ -81,33 +61,10 @@ function mainHtml(v: RoomView): string {
         </ol>
         ${s.audienceCalledIt === null ? '' : `<p class="sp-called">${s.audienceCalledIt ? '🍿 The audience called it!' : '🍿 The audience got it wrong. Shame!'}</p>`}
       </div>`;
-    case 'scores': {
-      const rows = ranking(v);
-      const top = Math.max(1, ...rows.map(r => r.total));
-      return `<div class="sp-scores">
-        <h2 class="sp-h">Scores</h2>
-        <ol class="sp-bars" data-testid="smarty-scores">
-          ${rows.map((r, i) => `<li style="--i:${i};--w:${Math.max(3, (r.total / top) * 82)}%;--pc:${r.p.color}">
-            <span class="sp-place">${r.place}</span>${face(r.p)}${tag(r.p)}
-            <span class="sp-bar"><i></i><b>${r.total}</b></span>
-            ${r.gain ? `<span class="sp-gain">+${r.gain}</span>` : ''}
-          </li>`).join('')}
-        </ol>
-      </div>`;
-    }
-    case 'final': {
-      const rows = ranking(v);
-      const winners = rows.filter(r => r.place === 1);
-      return `<div class="sp-final">
-        <div class="sp-stamp boil">SMARTIEST PANTS</div>
-        <div class="sp-winners" data-testid="smarty-winner">
-          ${winners.map(r => `<div class="sp-winner">${face(r.p, 'huge')}${tag(r.p)}<b>${r.total}</b></div>`).join('')}
-        </div>
-        <ol class="sp-rest">
-          ${rows.filter(r => r.place > 1).map(r => `<li>${r.place}. ${esc(r.p.name)} <b>${r.total}</b></li>`).join('')}
-        </ol>
-      </div>`;
-    }
+    case 'scores':
+      return scoresHtml(ranking(v), 'smarty-scores');
+    case 'final':
+      return finalHtml(ranking(v), 'SMARTIEST PANTS', 'smarty-winner');
   }
 }
 
@@ -126,16 +83,12 @@ function resultHtml(v: RoomView, r: SmartyResult, s: SmartyView, i: number) {
 
 // ---------- live updates (same screen) ----------
 let shownReveals = 0;
-let lastSecond: number | null = null;
-let deadline: number | null = null;
-const gotSeen = new Set<string>();
 
 /** Called right after the screen is drawn. */
 export function smartyEnter(v: RoomView, zam: Zam, sfx: Sfx) {
   const s = v.smarty!;
   shownReveals = 0;
-  lastSecond = null;
-  gotSeen.clear();
+  resetParts();
   switch (s.phase) {
     case 'intro':
       zam.attach('wave');
@@ -178,8 +131,7 @@ export function smartyEnter(v: RoomView, zam: Zam, sfx: Sfx) {
 
 export function smartyUpdate(v: RoomView, stage: HTMLElement, zam: Zam, sfx: Sfx) {
   const s = v.smarty!;
-  clock.sync(s.serverNow);
-  deadline = s.phase === 'answer' ? s.deadline : null;
+  syncClock(s.serverNow, s.phase === 'answer' ? s.deadline : null);
 
   if (s.phase === 'answer') {
     const seated = seatedPlayers(v).filter(p => p.connected || s.submitted.includes(p.id));
@@ -211,32 +163,4 @@ function reactTo(v: RoomView, r: SmartyResult, zam: Zam, sfx: Sfx) {
   if (r.split > 1) zam.say(pick(['Great minds share points.', 'Twins! Split it.']), 'think', 1000);
   else if (r.points >= (s.double ? 160 : 80)) zam.say(pick(['Ooh! A deep cut!', `${name}, you beautiful weirdo.`, 'Nobody saw that coming!']), 'excited', 1000);
   else zam.say(pick(['Everybody knows that one.', 'Safe. Very safe.', 'Points are points.']), 'laugh', 900);
-}
-
-/** Runs on a timer too, so the countdown moves between server updates. */
-export function tickTimer(stage: HTMLElement, sfx?: Sfx) {
-  const el = stage.querySelector<HTMLElement>('.sp-secs');
-  const timer = el?.closest<HTMLElement>('.sp-timer');
-  if (!el || !timer) return;
-  const secs = clock.secondsLeft(deadline);
-  if (secs === null) return;
-  if (secs !== lastSecond) {
-    el.textContent = String(secs);
-    timer.classList.toggle('urgent', secs <= 5);
-    if (sfx && lastSecond !== null && secs <= 5 && secs > 0) sfx.tock(secs === 1);
-    lastSecond = secs;
-  }
-}
-
-/** Extra bits for each seat: score, and a check mark once they answered. */
-export function seatExtras(v: RoomView, playerId: string) {
-  const s = v.smarty;
-  if (!s) return { cls: '', html: '' };
-  const got = s.phase === 'answer' && s.submitted.includes(playerId);
-  const fresh = got && !gotSeen.has(playerId);
-  if (got) gotSeen.add(playerId);
-  return {
-    cls: got ? `got ${fresh ? 'fresh' : ''}` : '',
-    html: `<div class="seat-score">${s.scores[playerId] ?? 0}</div>${got ? '<div class="got-it">✓</div>' : ''}`,
-  };
 }

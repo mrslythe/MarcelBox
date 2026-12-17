@@ -3,7 +3,9 @@
 
 import { GAMES } from '../shared/games.ts';
 import { MAX_PLAYERS, NAME_MAX, type Phase, type PublicPlayer, type RoomView } from '../shared/protocol.ts';
+import type { MeldMove } from '../shared/meld.ts';
 import type { SmartyMove } from '../shared/smarty.ts';
+import { meldReduce, meldView, startMeld, type MeldState } from './games/meld.ts';
 import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState } from './games/smarty.ts';
 
 export const PLAYER_COLORS = [
@@ -18,6 +20,7 @@ export interface RoomState {
   hostId: string | null;
   players: PublicPlayer[];
   smarty: SmartyState | null;
+  meld: MeldState | null;
 }
 
 export type RoomAction =
@@ -29,7 +32,7 @@ export type RoomAction =
   | { type: 'select'; playerId: string }
   | { type: 'back'; playerId: string }
   | { type: 'start'; playerId: string; now?: number; seed?: number }
-  | { type: 'game'; playerId: string; move: SmartyMove; now: number; seed?: number }
+  | { type: 'game'; playerId: string; move: SmartyMove | MeldMove; now: number; seed?: number }
   | { type: 'tick'; now: number };
 
 export interface Result {
@@ -38,7 +41,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], smarty: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], smarty: null, meld: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -91,9 +94,16 @@ export function reduce(state: RoomState, action: RoomAction): Result {
     }
 
     case 'tick': {
-      if (!state.smarty || state.phase !== 'playing') return { state };
-      const r = smartyReduce(state.smarty, { type: 'tick' }, ctxOf(state, action.now));
-      return r.state === state.smarty ? { state } : { state: { ...state, smarty: r.state } };
+      if (state.phase !== 'playing') return { state };
+      if (state.smarty) {
+        const r = smartyReduce(state.smarty, { type: 'tick' }, ctxOf(state, action.now));
+        return r.state === state.smarty ? { state } : { state: { ...state, smarty: r.state } };
+      }
+      if (state.meld) {
+        const r = meldReduce(state.meld, { type: 'tick' }, ctxOf(state, action.now));
+        return r.state === state.meld ? { state } : { state: { ...state, meld: r.state } };
+      }
+      return { state };
     }
 
     case 'game':
@@ -115,10 +125,12 @@ function ctxOf(state: RoomState, now: number): SmartyCtx {
 }
 
 function gameAction(state: RoomState, action: Extract<RoomAction, { type: 'game' }>): Result {
-  if (state.phase !== 'playing' || !state.smarty) return fail(state, 'No game is running.');
+  if (state.phase !== 'playing' || !(state.smarty || state.meld)) return fail(state, 'No game is running.');
   const { move, playerId, now } = action;
   const isHost = playerId === state.hostId;
   if (!state.players.some(p => p.id === playerId)) return fail(state, 'Join first.');
+  if (state.meld) return meldAction(state, state.meld, action, isHost);
+  if (!state.smarty) return fail(state, 'No game is running.');
 
   if (move?.type === 'again') {
     if (!isHost) return fail(state, 'Only the host can do that.');
@@ -136,6 +148,26 @@ function gameAction(state: RoomState, action: Extract<RoomAction, { type: 'game'
   const r = smartyReduce(state.smarty, input, ctxOf(state, now));
   if (r.error) return fail(state, r.error);
   return { state: { ...state, smarty: r.state } };
+}
+
+function meldAction(
+  state: RoomState, meld: MeldState, action: Extract<RoomAction, { type: 'game' }>, isHost: boolean,
+): Result {
+  const { move, playerId, now } = action;
+  if (move?.type === 'again') {
+    if (!isHost) return fail(state, 'Only the host can do that.');
+    if (meld.phase !== 'final') return fail(state, 'The game is not over yet.');
+    return { state: { ...state, meld: startMeld(action.seed ?? now, now, meld) } };
+  }
+  if (move?.type === 'next' && !isHost) return fail(state, 'Only the host can skip ahead.');
+  const input =
+    move?.type === 'lock' ? { type: 'lock' as const, playerId, pos: Number(move.pos) }
+    : move?.type === 'next' ? { type: 'next' as const }
+    : null;
+  if (!input) return fail(state, 'Unknown move.');
+  const r = meldReduce(meld, input, ctxOf(state, now));
+  if (r.error) return fail(state, r.error);
+  return { state: { ...state, meld: r.state } };
 }
 
 function hostAction(
@@ -163,7 +195,7 @@ function hostAction(
 
     case 'back':
       if (state.phase === 'lobby') return fail(state, 'Already in the lobby.');
-      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null } };
+      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null, meld: null } };
 
     case 'start': {
       if (state.phase !== 'overview') return fail(state, 'Pick a game first.');
@@ -173,8 +205,10 @@ function hostAction(
         return fail(state, `${game.name} needs at least ${game.minPlayers} players.`);
       }
       const now = action.now ?? 0;
-      const smarty = game.id === 'smarty-pants' ? startSmarty(action.seed ?? now, now) : null;
-      return { state: { ...state, phase: 'playing', smarty } };
+      const seed = action.seed ?? now;
+      const smarty = game.id === 'smarty-pants' ? startSmarty(seed, now) : null;
+      const meld = game.id === 'mind-meld' ? startMeld(seed, now) : null;
+      return { state: { ...state, phase: 'playing', smarty, meld } };
     }
 
     default:
@@ -183,10 +217,11 @@ function hostAction(
 }
 
 export function toView(state: RoomState, now = Date.now()): RoomView {
-  const { smarty, ...rest } = state;
+  const { smarty, meld, ...rest } = state;
   return {
     ...rest,
     players: state.players.map(p => ({ ...p })),
     smarty: smarty ? smartyView(smarty, now) : null,
+    meld: meld ? meldView(meld, now) : null,
   };
 }

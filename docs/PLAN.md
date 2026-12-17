@@ -142,3 +142,7 @@ You can add your own prompts in simple files (one per game) any time.
 - Milestone 2 (Smarty Pants) built: 3 rounds (last one double points), 35 s to answer, answers
   revealed one by one, the full secret list, scores, winner, play again. Audience bets on who
   scores most. 45 starter categories in `content/smarty-pants.json`. Spec: `docs/games/smarty-pants.md`.
+- Milestone 3 (Mind Meld) built: 6 rounds (last one double), 25 s to slide and lock in, faces drop
+  onto the scale, the group average lands with scoring rings (100/60/30/10), MIND MELD! bonus (+50
+  each) when everyone is within 20. The audience slides too; their average counts as one extra
+  player. 46 starter prompts in `content/mind-meld.json`. Spec: `docs/games/mind-meld.md`.

@@ -1,5 +1,6 @@
 // Loads prompt packs from JSON files in content/, with friendly errors for hand-edited files.
 import { readFileSync } from 'node:fs';
+import type { MeldPrompt } from '../shared/meld.ts';
 import type { SmartyCategory } from '../shared/smarty.ts';
 
 export function loadSmartyPack(path: string): SmartyCategory[] {
@@ -24,5 +25,23 @@ export function loadSmartyPack(path: string): SmartyCategory[] {
     if (seen.has(id)) throw new Error(`${where}: duplicate id "${id}"`);
     seen.add(id);
     return { id, prompt: c.prompt.trim(), items: c.items };
+  });
+}
+
+export function loadMeldPack(path: string): MeldPrompt[] {
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  const list: unknown[] = Array.isArray(data) ? data : data.prompts;
+  if (!Array.isArray(list)) throw new Error(`${path}: expected a "prompts" list`);
+  const seen = new Set<string>();
+  return list.map((raw, n) => {
+    const p = raw as MeldPrompt;
+    const where = `${path}: prompt #${n + 1}`;
+    for (const k of ['left', 'right', 'clue'] as const) {
+      if (!p || typeof p[k] !== 'string' || !p[k].trim()) throw new Error(`${where} needs "${k}"`);
+    }
+    const id = p.id || `${p.left}-${p.right}-${p.clue}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (seen.has(id)) throw new Error(`${where}: duplicate prompt "${p.clue}"`);
+    seen.add(id);
+    return { id, left: p.left.trim(), right: p.right.trim(), clue: p.clue.trim() };
   });
 }

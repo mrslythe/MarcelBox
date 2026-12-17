@@ -10,7 +10,8 @@ import { Server, type Socket } from 'socket.io';
 import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } from '../shared/protocol.ts';
 import { createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
 import { DURATIONS, setSmartyPack } from './games/smarty.ts';
-import { loadSmartyPack } from './content.ts';
+import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
+import { loadMeldPack, loadSmartyPack } from './content.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PROD = process.env.NODE_ENV === 'production';
@@ -34,8 +35,14 @@ const rooms = new Map<string, Room>();
 const smartyPack = loadSmartyPack(process.env.SMARTY_PACK ?? 'content/smarty-pants.json');
 setSmartyPack(smartyPack);
 const SPEED = Number(process.env.SMARTY_SPEED ?? 1); // 0.1 = 10x faster, for bot playtests
-if (SPEED !== 1) for (const k of Object.keys(DURATIONS) as (keyof typeof DURATIONS)[]) DURATIONS[k] *= SPEED;
+if (SPEED !== 1) {
+  for (const k of Object.keys(DURATIONS) as (keyof typeof DURATIONS)[]) DURATIONS[k] *= SPEED;
+  for (const k of Object.keys(MELD_DURATIONS) as (keyof typeof MELD_DURATIONS)[]) MELD_DURATIONS[k] *= SPEED;
+}
+const meldPack = loadMeldPack(process.env.MELD_PACK ?? 'content/mind-meld.json');
+setMeldPack(meldPack);
 console.log(`  Smarty Pants: ${smartyPack.length} categories loaded`);
+console.log(`  Mind Meld: ${meldPack.length} prompts loaded`);
 
 function newCode(): string {
   for (;;) {
@@ -99,9 +106,10 @@ function dispatch(room: Room, action: RoomAction): string | undefined {
 /** The server owns the clock: wake up at the next game deadline and advance. */
 function scheduleGameClock(room: Room) {
   clearTimeout(room.gameTimer);
-  const deadline = room.state.smarty?.deadline;
+  const game = room.state.smarty ?? room.state.meld;
+  const deadline = game?.deadline;
   if (room.state.phase !== 'playing' || deadline == null) return;
-  const grace = room.state.smarty?.phase === 'answer' ? DURATIONS.grace : 0;
+  const grace = game?.phase !== 'answer' ? 0 : room.state.smarty ? DURATIONS.grace : MELD_DURATIONS.grace;
   const wait = Math.max(0, deadline + grace - Date.now()) + 5;
   room.gameTimer = setTimeout(() => dispatch(room, { type: 'tick', now: Date.now() }), wait);
 }

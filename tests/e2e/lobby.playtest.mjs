@@ -171,11 +171,12 @@ try {
   await host.page.tap('button[data-act="select"]');
   await host.page.waitForSelector('button[data-act="start"]');
   await host.page.tap('button[data-act="start"]');
-  await tv.waitForSelector('.playing');
-  check(true, 'START with enough players moves to the game (coming-soon placeholder)');
+  await tv.waitForSelector('[data-testid="meld-intro"]');
+  check(true, 'START with enough players starts the game (Mind Meld intro)');
   await tv.waitForTimeout(500);
-  await shot(tv, '10-playing-placeholder');
-  await host.page.tap('button[data-act="back"]');
+  await shot(tv, '10-playing-mind-meld');
+  await host.page.tap('button[data-move="quit"]');
+  await host.page.tap('button[data-move="quit"]');
   await tv.waitForSelector('.lobby');
 
   // --- audience: 6 more join. BRI is away but keeps her seat, so 8 seats + 2 audience

@@ -1,8 +1,9 @@
-// Phone controller: join → lobby (host steers the picker) → overview (host starts) → playing (Smarty Pants).
+// Phone controller: join → lobby (host steers the picker) → overview (host starts) → playing (Smarty Pants, Mind Meld).
 import { io } from 'socket.io-client';
 import { GAMES, gameById } from '../shared/games.ts';
 import { NAME_MAX, type ActionReply, type JoinReply, type PlayerAction, type RoomView } from '../shared/protocol.ts';
 import { avatarSvg, esc, installBoil } from './common.ts';
+import { meldPhoneHtml, meldPhoneKey, meldPhoneUpdate, meldPhoneWire } from './meld-phone.ts';
 import { smartyPhoneHtml, smartyPhoneKey, smartyPhoneUpdate, smartyPhoneWire, tickPhoneTimer } from './smarty-phone.ts';
 
 const app = document.getElementById('app')!;
@@ -122,7 +123,7 @@ function render() {
   if (!self) return;
   const isHost = view.hostId === self.id;
   const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}` +
-    (view.smarty ? ':' + smartyPhoneKey(view, self) : '');
+    (view.smarty ? ':' + smartyPhoneKey(view, self) : '') + (view.meld ? ':' + meldPhoneKey(view, self) : '');
 
   if (key !== shown) {
     shown = key;
@@ -135,11 +136,14 @@ function render() {
     if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() : waitLobby());
     else if (view.phase === 'overview') app.innerHTML = head + overview(isHost);
     else if (view.smarty) app.innerHTML = head + smartyPhoneHtml(view, self, isHost);
+    else if (view.meld) app.innerHTML = head + meldPhoneHtml(view, self, isHost);
     else app.innerHTML = head + playing(isHost);
     wire();
     if (view.smarty) smartyPhoneWire(app, act);
+    if (view.meld) meldPhoneWire(app, view, self, act);
   }
   if (view.smarty) smartyPhoneUpdate(app, view, self);
+  if (view.meld) meldPhoneUpdate(app, view, self);
   // Live bits that don't need a full redraw
   app.querySelectorAll<HTMLElement>('.game-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.index) === view!.cursor));
   const choose = app.querySelector<HTMLElement>('.choose-name');

@@ -5,7 +5,9 @@ import { MAX_PLAYERS, type RoomView, type TvRoomInfo } from '../shared/protocol.
 import { Sfx, avatarSvg, esc, installBoil } from './common.ts';
 import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, type Pose } from './mascot.ts';
 import { installStatic } from './tvfx.ts';
-import { seatExtras, smartyEnter, smartyHtml, smartyKey, smartyUpdate, tickTimer } from './smarty-tv.ts';
+import { meldEnter, meldHtml, meldKey, meldUpdate } from './meld-tv.ts';
+import { smartyEnter, smartyHtml, smartyKey, smartyUpdate } from './smarty-tv.ts';
+import { activeGame, seatExtras, tickTimer } from './tv-parts.ts';
 
 const stage = document.getElementById('stage')!;
 const sfx = new Sfx();
@@ -131,13 +133,14 @@ function flickCard(index: number) {
 // ---------- rendering ----------
 function render(v: RoomView, force = false) {
   if (!info) return;
-  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '');
+  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '') + (v.meld ? ':' + meldKey(v.meld) : '');
   if (force || key !== shownScreen) {
     shownScreen = key;
     stage.dataset.screen = v.phase;
     if (v.phase === 'lobby') stage.innerHTML = lobbyHtml(info);
     else if (v.phase === 'overview') stage.innerHTML = overviewHtml(info, gameById(v.selectedGame)!);
     else if (v.smarty) stage.innerHTML = smartyHtml(v, zamHtml, codeCorner(info));
+    else if (v.meld) stage.innerHTML = meldHtml(v, zamHtml, codeCorner(info));
     else stage.innerHTML = playingHtml(info, gameById(v.selectedGame)!);
     seenPlayers.clear();
     tvfx.burst(380); // channel change
@@ -151,6 +154,8 @@ function render(v: RoomView, force = false) {
       window.setTimeout(() => zam.say(g.zamSays, 'wave', 2000), 650);
     } else if (v.smarty) {
       smartyEnter(v, zam, sfx);
+    } else if (v.meld) {
+      meldEnter(v, zam, sfx);
     } else {
       zam.attach('think');
       zam.say('This game is still being built in my basement. Very soon, neighbor.', 'think');
@@ -163,7 +168,7 @@ const host = (v: RoomView) => v.players.find(p => p.id === v.hostId);
 const seated = (v: RoomView) => v.players.filter(p => !p.audience);
 
 // The countdown keeps moving between server updates.
-window.setInterval(() => { if (view?.smarty?.phase === 'answer') tickTimer(stage, sfx); }, 200);
+window.setInterval(() => { if (view && activeGame(view)?.phase === 'answer') tickTimer(stage, sfx); }, 200);
 
 function zamHtml(cls = '', pose: Pose = 'wave') {
   return `<div class="zam ${cls}">
@@ -279,6 +284,7 @@ function exampleHtml(g: GameInfo): string {
 
 function update(v: RoomView) {
   if (v.smarty) smartyUpdate(v, stage, zam, sfx);
+  if (v.meld) meldUpdate(v, stage, sfx);
   // Picker highlight
   stage.querySelectorAll<HTMLElement>('.card').forEach(card => {
     card.classList.toggle('selected', Number(card.dataset.index) === v.cursor);
@@ -299,10 +305,10 @@ function update(v: RoomView) {
       hint.innerHTML = ready < g.minPlayers
         ? `Need <b>${g.minPlayers - ready}</b> more player${g.minPlayers - ready > 1 ? 's' : ''} to start`
         : `${name}: press <b>START</b> on your phone`;
-    } else if (v.smarty) {
-      const sp = v.smarty.phase;
+    } else if (v.smarty || v.meld) {
+      const sp = (v.smarty ?? v.meld)!.phase;
       hint.innerHTML = sp === 'final' ? `${name}: <b>PLAY AGAIN</b> or go back to the games`
-        : ['intro', 'board', 'scores'].includes(sp) ? `${name} can skip ahead ▶` : '';
+        : (v.smarty ? ['intro', 'board', 'scores'] : ['intro', 'reveal', 'scores']).includes(sp) ? `${name} can skip ahead ▶` : '';
     } else {
       hint.innerHTML = `${name} can go back to the games`;
     }

@@ -81,3 +81,23 @@ button:disabled { opacity: 0.55; }
 .bet-face { width: 40px; height: 40px; flex: none; }
 .bet-face svg { width: 100%; height: 100%; }
 .small-btn.quit { opacity: 0.8; }
+
+/* ---------- Mind Meld ---------- */
+.mm-ends-ph { display: flex; justify-content: space-between; gap: 10px; font-family: var(--title); font-size: 17px; color: var(--sky); margin: 8px 0; }
+.mm-ends-ph span:last-child { color: var(--pink); text-align: right; }
+.mm-slider { margin: 10px 0 4px; }
+.mm-slider input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; padding: 0; margin: 0;
+  border: 4px solid var(--ink); border-radius: 26px; box-shadow: 4px 4px 0 var(--ink);
+  background: linear-gradient(90deg, var(--sky), var(--violet) 50%, var(--pink)); touch-action: pan-y;
+}
+.mm-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 58px; height: 58px; border-radius: 50%; background: var(--yellow);
+  border: 5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: grab;
+}
+.mm-slider input[type="range"]::-moz-range-thumb {
+  width: 50px; height: 50px; border-radius: 50%; background: var(--yellow); border: 5px solid var(--ink);
+}
+.mm-ticks { display: flex; justify-content: space-between; padding: 4px 20px 0; }
+.mm-ticks i { width: 3px; height: 10px; background: #ffffff60; }
+.my-result.delayed { animation: pop-in 0.4s 4s both; }

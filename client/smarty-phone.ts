@@ -119,8 +119,9 @@ export function smartyPhoneUpdate(app: HTMLElement, v: RoomView, me: Player) {
 
 export function tickPhoneTimer(app: HTMLElement, v: RoomView | undefined) {
   const el = app.querySelector('.sp-secs');
-  if (!el || v?.smarty?.phase !== 'answer') return;
-  const secs = phoneClock.secondsLeft(v.smarty.deadline);
+  const g = v?.smarty ?? v?.meld;
+  if (!el || g?.phase !== 'answer') return;
+  const secs = phoneClock.secondsLeft(g.deadline);
   el.textContent = String(secs ?? '');
   el.parentElement?.classList.toggle('urgent', (secs ?? 99) <= 5);
 }
