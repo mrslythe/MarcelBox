@@ -6,8 +6,9 @@ import { Sfx, avatarSvg, esc, installBoil, setBodyGame } from './common.ts';
 import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, setCostume, type Pose } from './mascot.ts';
 import { installStatic } from './tvfx.ts';
 import { meldEnter, meldHtml, meldKey, meldUpdate } from './meld-tv.ts';
+import { oddEnter, oddHtml, oddKey, oddUpdate } from './odd-tv.ts';
 import { smartyEnter, smartyHtml, smartyKey, smartyUpdate } from './smarty-tv.ts';
-import { activeGame, seatExtras, tickTimer } from './tv-parts.ts';
+import { activeGame, answering, seatExtras, tickTimer } from './tv-parts.ts';
 
 const stage = document.getElementById('stage')!;
 const sfx = new Sfx();
@@ -133,7 +134,7 @@ function flickCard(index: number) {
 // ---------- rendering ----------
 function render(v: RoomView, force = false) {
   if (!info) return;
-  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '') + (v.meld ? ':' + meldKey(v.meld) : '');
+  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '') + (v.meld ? ':' + meldKey(v.meld) : '') + (v.odd ? ':' + oddKey(v.odd) : '');
   if (force || key !== shownScreen) {
     shownScreen = key;
     stage.dataset.screen = v.phase;
@@ -146,6 +147,7 @@ function render(v: RoomView, force = false) {
     else if (v.phase === 'overview') stage.innerHTML = overviewHtml(info, gameById(v.selectedGame)!);
     else if (v.smarty) stage.innerHTML = smartyHtml(v, zamHtml, codeCorner(info));
     else if (v.meld) stage.innerHTML = meldHtml(v, zamHtml, codeCorner(info));
+    else if (v.odd) stage.innerHTML = oddHtml(v, zamHtml, codeCorner(info));
     else stage.innerHTML = playingHtml(info, gameById(v.selectedGame)!);
     seenPlayers.clear();
     tvfx.burst(380); // channel change
@@ -161,6 +163,8 @@ function render(v: RoomView, force = false) {
       smartyEnter(v, zam, sfx);
     } else if (v.meld) {
       meldEnter(v, zam, sfx);
+    } else if (v.odd) {
+      oddEnter(v, zam, sfx);
     } else {
       zam.attach('think');
       zam.say('This game is still being built in my basement. Very soon, neighbor.', 'think');
@@ -173,7 +177,7 @@ const host = (v: RoomView) => v.players.find(p => p.id === v.hostId);
 const seated = (v: RoomView) => v.players.filter(p => !p.audience);
 
 // The countdown keeps moving between server updates.
-window.setInterval(() => { if (view && activeGame(view)?.phase === 'answer') tickTimer(stage, sfx); }, 200);
+window.setInterval(() => { const g = view && activeGame(view); if (g && (answering(g) || g.phase === 'guess')) tickTimer(stage, sfx); }, 200);
 
 function zamHtml(cls = '', pose: Pose = 'wave') {
   return `<div class="zam ${cls}">
@@ -292,6 +296,7 @@ function exampleHtml(g: GameInfo): string {
 function update(v: RoomView) {
   if (v.smarty) smartyUpdate(v, stage, zam, sfx);
   if (v.meld) meldUpdate(v, stage, sfx);
+  if (v.odd) oddUpdate(v, stage, sfx);
   // Picker highlight
   stage.querySelectorAll<HTMLElement>('.card').forEach(card => {
     card.classList.toggle('selected', Number(card.dataset.index) === v.cursor);
@@ -312,10 +317,12 @@ function update(v: RoomView) {
       hint.innerHTML = ready < g.minPlayers
         ? `Need <b>${g.minPlayers - ready}</b> more player${g.minPlayers - ready > 1 ? 's' : ''} to start`
         : `${name}: press <b>START</b> on your phone`;
-    } else if (v.smarty || v.meld) {
-      const sp = (v.smarty ?? v.meld)!.phase;
+    } else if (v.smarty || v.meld || v.odd) {
+      const sp = (v.smarty ?? v.meld ?? v.odd)!.phase;
+      const skippable = v.smarty ? ['intro', 'board', 'scores']
+        : v.meld ? ['intro', 'reveal', 'scores'] : ['intro', 'evidence', 'verdict', 'guess', 'reveal', 'scores'];
       hint.innerHTML = sp === 'final' ? `${name}: <b>PLAY AGAIN</b> or go back to the games`
-        : (v.smarty ? ['intro', 'board', 'scores'] : ['intro', 'reveal', 'scores']).includes(sp) ? `${name} can skip ahead ▶` : '';
+        : skippable.includes(sp) ? `${name} can skip ahead ▶` : '';
     } else {
       hint.innerHTML = `${name} can go back to the games`;
     }

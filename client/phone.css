@@ -101,3 +101,27 @@ button:disabled { opacity: 0.55; }
 .mm-ticks { display: flex; justify-content: space-between; padding: 4px 20px 0; }
 .mm-ticks i { width: 3px; height: 10px; background: #ffffff60; }
 .my-result.delayed { animation: pop-in 0.4s 4s both; }
+
+/* ---------- Odd One Out ---------- */
+.oo-file {
+  position: relative; display: block; width: 100%; height: 210px; margin: 10px 0 14px; padding: 0; border: 4px solid var(--ink);
+  border-radius: 6px 22px 6px 6px; background: #e8d3a3; color: #1a1a1a; overflow: hidden; perspective: 800px; box-shadow: 6px 6px 0 #000;
+}
+.oo-cover, .oo-secret {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
+  transition: transform 0.35s, opacity 0.25s; backface-visibility: hidden;
+}
+.oo-cover > b { font-family: 'Special Elite', 'Courier New', monospace; font-size: 40px; letter-spacing: 4px; border: 4px solid #a0281d; color: #a0281d; padding: 2px 16px; transform: rotate(-6deg); }
+.oo-cover small { margin-top: 18px; font-weight: 800; font-size: 15px; letter-spacing: 1px; opacity: 0.75; }
+.oo-secret { opacity: 0; transform: rotateY(-90deg); }
+.oo-file.open .oo-cover { opacity: 0; transform: rotateY(90deg); }
+.oo-file.open .oo-secret { opacity: 1; transform: none; }
+.oo-secret > small { font-weight: 900; letter-spacing: 3px; font-size: 14px; opacity: 0.7; }
+.oo-secret > b { font-family: var(--title); font-size: 38px; line-height: 1.05; text-align: center; margin: 4px 0 8px; }
+.oo-secret p { margin: 0; font-size: 16px; text-align: center; line-height: 1.35; }
+.oo-secret.faker { background: #1a1a1a; color: #ffd400; }
+.oo-secret.faker > b { color: #ff3b4e; font-size: 52px; letter-spacing: 2px; }
+.oo-secret.faker p { color: #fff; }
+.oo-suspects .bet-btn { flex-wrap: wrap; }
+.oo-suspects .bet-btn small { flex-basis: 100%; font-family: 'Special Elite', 'Courier New', monospace; font-size: 15px; font-weight: 400; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oo-secret p b { color: inherit; font-weight: 900; }

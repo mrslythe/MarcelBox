@@ -1,6 +1,7 @@
 // Loads prompt packs from JSON files in content/, with friendly errors for hand-edited files.
 import { readFileSync } from 'node:fs';
 import type { MeldPrompt } from '../shared/meld.ts';
+import type { OddCase } from '../shared/odd.ts';
 import type { SmartyCategory } from '../shared/smarty.ts';
 
 export function loadSmartyPack(path: string): SmartyCategory[] {
@@ -43,5 +44,26 @@ export function loadMeldPack(path: string): MeldPrompt[] {
     if (seen.has(id)) throw new Error(`${where}: duplicate prompt "${p.clue}"`);
     seen.add(id);
     return { id, left: p.left.trim(), right: p.right.trim(), clue: p.clue.trim() };
+  });
+}
+
+export function loadOddPack(path: string): OddCase[] {
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  const list: unknown[] = Array.isArray(data) ? data : data.cases;
+  if (!Array.isArray(list)) throw new Error(`${path}: expected a "cases" list`);
+  const seen = new Set<string>();
+  return list.map((raw, n) => {
+    const c = raw as OddCase;
+    const where = `${path}: case #${n + 1}`;
+    for (const k of ['category', 'word'] as const) {
+      if (!c || typeof c[k] !== 'string' || !c[k].trim()) throw new Error(`${where} needs "${k}"`);
+    }
+    if (c.aliases !== undefined && !(Array.isArray(c.aliases) && c.aliases.every(a => typeof a === 'string'))) {
+      throw new Error(`${where}: "aliases" must be a list of words`);
+    }
+    const id = c.id || `${c.category}-${c.word}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (seen.has(id)) throw new Error(`${where}: duplicate case "${c.word}"`);
+    seen.add(id);
+    return { id, category: c.category.trim(), word: c.word.trim(), ...(c.aliases ? { aliases: c.aliases } : {}) };
   });
 }

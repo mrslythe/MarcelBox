@@ -159,3 +159,11 @@ You can add your own prompts in simple files (one per game) any time.
     overview and intro screens: `docs/art/zam-costumes.png`. Painted title art per show (lobby cards
     and the set behind the game): `docs/art/title-art.png`. Costumes + title art cost 148 credits
     (balance about 1,337).
+- Milestone 4 (Odd One Out) built: 4 cases, a different faker each (last case double). Phones get a
+  private case file (tap to peek): the secret word, or YOU ARE THE FAKER + the category. Clues get
+  pinned to a cork board with red string, everyone votes, then a mugshot lineup: ARRESTED, GUILTY or
+  INNOCENT, or a HUNG JURY on a tie. Points: +100 per detective who voted the faker, +250 if the
+  faker escapes, +150 if a caught faker guesses the word. The audience knows the word and its
+  favourite suspect counts as one vote. The TV never receives the word or the faker before the
+  reveal (each phone gets its own copy of the state). 44 starter cases in `content/odd-one-out.json`.
+  Spec: `docs/games/odd-one-out.md`.

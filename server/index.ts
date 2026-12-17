@@ -11,7 +11,8 @@ import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } fr
 import { createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
 import { DURATIONS, setSmartyPack } from './games/smarty.ts';
 import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
-import { loadMeldPack, loadSmartyPack } from './content.ts';
+import { ODD_DURATIONS, ODD_TIMED, setOddPack } from './games/odd.ts';
+import { loadMeldPack, loadOddPack, loadSmartyPack } from './content.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PROD = process.env.NODE_ENV === 'production';
@@ -38,11 +39,15 @@ const SPEED = Number(process.env.SMARTY_SPEED ?? 1); // 0.1 = 10x faster, for bo
 if (SPEED !== 1) {
   for (const k of Object.keys(DURATIONS) as (keyof typeof DURATIONS)[]) DURATIONS[k] *= SPEED;
   for (const k of Object.keys(MELD_DURATIONS) as (keyof typeof MELD_DURATIONS)[]) MELD_DURATIONS[k] *= SPEED;
+  for (const k of Object.keys(ODD_DURATIONS) as (keyof typeof ODD_DURATIONS)[]) ODD_DURATIONS[k] *= SPEED;
 }
 const meldPack = loadMeldPack(process.env.MELD_PACK ?? 'content/mind-meld.json');
 setMeldPack(meldPack);
 console.log(`  Smarty Pants: ${smartyPack.length} categories loaded`);
+const oddPack = loadOddPack(process.env.ODD_PACK ?? 'content/odd-one-out.json');
+setOddPack(oddPack);
 console.log(`  Mind Meld: ${meldPack.length} prompts loaded`);
+console.log(`  Odd One Out: ${oddPack.length} cases loaded`);
 
 function newCode(): string {
   for (;;) {
@@ -88,8 +93,14 @@ if (PROD) {
   pages = (req, res) => vite.middlewares(req, res);
 }
 
+/** Every screen gets its own copy: phones may hold a secret (Odd One Out), the TV never does. */
 function broadcast(room: Room) {
-  io.to(room.state.code).emit('state', toView(room.state, Date.now()));
+  const now = Date.now();
+  const tvView = toView(room.state, now);
+  for (const sid of io.sockets.adapter.rooms.get(room.state.code) ?? []) {
+    const viewer = room.sockets.get(sid);
+    io.sockets.sockets.get(sid)?.emit('state', viewer ? toView(room.state, now, viewer) : tvView);
+  }
 }
 
 function dispatch(room: Room, action: RoomAction): string | undefined {
@@ -106,10 +117,12 @@ function dispatch(room: Room, action: RoomAction): string | undefined {
 /** The server owns the clock: wake up at the next game deadline and advance. */
 function scheduleGameClock(room: Room) {
   clearTimeout(room.gameTimer);
-  const game = room.state.smarty ?? room.state.meld;
-  const deadline = game?.deadline;
+  const { smarty, meld, odd } = room.state;
+  const deadline = (smarty ?? meld ?? odd)?.deadline;
   if (room.state.phase !== 'playing' || deadline == null) return;
-  const grace = game?.phase !== 'answer' ? 0 : room.state.smarty ? DURATIONS.grace : MELD_DURATIONS.grace;
+  const grace = smarty?.phase === 'answer' ? DURATIONS.grace
+    : meld?.phase === 'answer' ? MELD_DURATIONS.grace
+    : odd && ODD_TIMED.includes(odd.phase) ? ODD_DURATIONS.grace : 0;
   const wait = Math.max(0, deadline + grace - Date.now()) + 5;
   room.gameTimer = setTimeout(() => dispatch(room, { type: 'tick', now: Date.now() }), wait);
 }
@@ -155,7 +168,7 @@ io.on('connection', (socket: Socket) => {
       socket.join(code);
       dispatch(room, { type: 'setConnected', playerId: known, connected: true });
       reply({ ok: true, playerId: known, token: req.token!, code });
-      socket.emit('state', toView(room.state, Date.now()));
+      socket.emit('state', toView(room.state, Date.now(), known));
       return;
     }
 
@@ -169,7 +182,7 @@ io.on('connection', (socket: Socket) => {
     room.sockets.set(socket.id, id);
     socket.join(code);
     reply({ ok: true, playerId: id, token, code });
-    socket.emit('state', toView(room.state, Date.now()));
+    socket.emit('state', toView(room.state, Date.now(), id));
   });
 
   socket.on('player:action', (action: PlayerAction, reply: (r: ActionReply) => void) => {

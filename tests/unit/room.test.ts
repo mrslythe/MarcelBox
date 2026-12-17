@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRoom, reduce, type RoomAction, type RoomState } from '../../server/room.ts';
+import { setOddPack } from '../../server/games/odd.ts';
+
+setOddPack([{ id: 'x', category: 'Breakfast foods', word: 'Waffles' }]);
 
 function run(state: RoomState, ...actions: RoomAction[]) {
   let error: string | undefined;

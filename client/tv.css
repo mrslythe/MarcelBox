@@ -376,3 +376,102 @@ body { background: #120b22; }
   animation: mm-meld 0.6s var(--d) cubic-bezier(.34, 1.56, .64, 1) both;
 }
 @keyframes mm-meld { 0% { transform: scale(3) rotate(-10deg); opacity: 0; } 100% { transform: scale(1) rotate(-3deg); opacity: 1; } }
+
+/* ---------- Odd One Out (The Interrogation Room) ---------- */
+.odd { --c: #2a2a2a; --a: #ffd400; --red: #d7263d; }
+.sp-face.big { width: 110px; height: 110px; }
+.oo-cat { max-width: 1100px; }
+.oo-folder {
+  position: relative; margin-top: 26px; padding: 26px 60px 30px; min-width: 760px; text-align: center;
+  animation: pop-in 0.5s 0.3s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.oo-folder::before { /* folder tab */
+  content: ''; position: absolute; top: -26px; left: 40px; width: 200px; height: 30px;
+  background: inherit; border: inherit; border-bottom: none; border-radius: 10px 10px 0 0;
+}
+.oo-folder small { display: block; font-size: 26px; letter-spacing: 4px; opacity: 0.7; }
+.oo-folder b { display: block; font-family: var(--title); font-size: 72px; line-height: 1.1; }
+.oo-folder.word b { font-size: 96px; }
+.oo-intro .sp-sub b { color: var(--a); }
+.oo-row { display: flex; align-items: center; gap: 50px; padding-left: 40px; }
+.oo-row.tight { gap: 30px; margin-bottom: 18px; }
+.oo-row .sp-sub.small { font-size: 28px; opacity: 0.85; margin-top: 10px; }
+
+/* cork board with pinned notes and red string */
+.oo-board {
+  position: relative; height: 460px; margin: 0 20px; border: 14px solid #5a3b1d; border-radius: 6px;
+  background: #b88a55 radial-gradient(#0002 1.2px, transparent 1.6px) 0 0 / 9px 9px;
+  box-shadow: inset 0 0 40px #0008, 10px 10px 0 #000;
+}
+.oo-vote .oo-board { height: 400px; }
+.oo-board.rows-1 { height: 340px; }
+.oo-string { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; }
+.oo-string line { stroke: var(--red); stroke-width: 5px; vector-effect: non-scaling-stroke; stroke-dasharray: 1; filter: drop-shadow(2px 3px 0 #0006); }
+.oo-board.animate .oo-string line { stroke-dashoffset: 1; animation: oo-string 0.6s var(--d) ease-out forwards; }
+@keyframes oo-string { to { stroke-dashoffset: 0; } }
+.oo-note {
+  position: absolute; left: var(--x); top: var(--y); z-index: 2; width: 280px; padding: 16px 14px 14px;
+  transform: translate(-50%, -50%) rotate(var(--r)); background: #fffbe8; color: var(--ink);
+  box-shadow: 5px 7px 0 #0007; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.oo-board.animate .oo-note { animation: oo-pin 0.45s var(--d) cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes oo-pin { from { opacity: 0; transform: translate(-50%, -80%) rotate(calc(var(--r) * 4)) scale(1.4); } to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)); } }
+.oo-pin { position: absolute; top: -10px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a8a, var(--red) 60%, #7a0d1a); box-shadow: 2px 3px 0 #0006; }
+.oo-note-who { display: flex; align-items: center; gap: 8px; }
+.oo-note-who .sp-face { width: 46px; height: 46px; }
+.oo-note-who .sp-name { font-size: 20px; }
+.oo-clue { font-family: 'Special Elite', 'Courier New', monospace; font-size: 36px; line-height: 1.05; text-align: center; word-break: break-word; }
+.oo-note.blank .oo-clue { color: #999; font-size: 26px; }
+
+/* the lineup */
+.oo-verdict { display: flex; flex-direction: column; align-items: center; position: relative; }
+.oo-lineup {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 12px; padding: 16px; width: 100%;
+  background: repeating-linear-gradient(180deg, #2b2b2b 0 58px, #3a3a3a 58px 60px); border: 6px solid #000; box-shadow: 10px 10px 0 #000;
+}
+.oo-mug {
+  position: relative; width: 146px; padding: 10px 6px 8px; background: #e8e1cc; color: var(--ink); border: 4px solid #111;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 5px 5px 0 #000;
+}
+.oo-mug .sp-name { font-size: 18px; }
+.oo-lineup .sp-face.big { width: 84px; height: 84px; }
+.oo-mug-clue { font-family: 'Special Elite', 'Courier New', monospace; font-size: 19px; text-align: center; min-height: 1.2em; word-break: break-word; }
+.oo-votes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 40px; }
+.oo-vote { animation: oo-drop 0.4s var(--d) cubic-bezier(.34, 1.56, .64, 1) both; font-size: 30px; line-height: 38px; }
+.oo-vote .sp-face { width: 38px; height: 38px; }
+@keyframes oo-drop { from { opacity: 0; transform: translateY(-160px) scale(1.4); } to { opacity: 1; transform: none; } }
+.oo-mug.arrested { animation: oo-arrest 0.5s var(--a) both; z-index: 2; }
+@keyframes oo-arrest { from { transform: none; box-shadow: 5px 5px 0 #000; } to { transform: scale(1.12) rotate(-2deg); box-shadow: 0 0 0 6px var(--yellow), 0 0 60px 20px #ffd40099, 8px 8px 0 #000; } }
+.oo-stamp {
+  position: absolute; top: 32%; left: 50%; font-family: var(--title); font-size: 40px; padding: 2px 14px; border: 6px solid currentColor; border-radius: 8px;
+  background: #fffd; transform: translate(-50%, -50%) rotate(-14deg); animation: oo-stamp 0.4s var(--s, 0ms) cubic-bezier(.34, 1.56, .64, 1) both; z-index: 3;
+}
+.oo-lineup .oo-stamp { font-size: 32px; }
+.oo-stamp.guilty { color: var(--red); }
+.oo-stamp.innocent { color: #1f6fd1; }
+@keyframes oo-stamp { from { opacity: 0; transform: translate(-50%, -50%) rotate(-30deg) scale(3); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-14deg) scale(1); } }
+.oo-hung {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 4; padding: 10px 40px; background: #000d; border: 6px solid var(--a);
+  font-family: var(--title); font-size: 80px; color: var(--a); -webkit-text-stroke: 3px #000; text-shadow: 6px 6px 0 #000;
+  text-align: center; animation: stamp 0.5s var(--d) cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.oo-hung small { display: block; font-family: var(--body); font-size: 30px; -webkit-text-stroke: 0; color: #fff; text-shadow: none; }
+
+/* guess + reveal */
+.oo-guess { display: flex; align-items: center; gap: 60px; padding-left: 40px; }
+.oo-guess .sp-sub { font-size: 40px; }
+.oo-guess .sp-timer { margin-top: 24px; }
+.oo-mug.big { width: 300px; }
+.oo-mug.big .sp-name { font-size: 30px; }
+.oo-mug.big .oo-stamp { font-size: 56px; top: 50%; }
+.oo-reveal { display: flex; flex-direction: column; align-items: center; }
+.oo-label { font-size: 32px; letter-spacing: 3px; text-transform: uppercase; margin: 0; }
+.oo-reveal .oo-folder { animation-delay: 0.2s; }
+.oo-faker { display: flex; align-items: center; gap: 30px; margin-top: 30px; animation: pop-in 0.5s 0.9s both; }
+.oo-faker .oo-mug { width: 170px; }
+.oo-faker .sp-sub { font-size: 38px; max-width: 900px; }
+.oo-reveal .good { color: var(--mint) !important; }
+.oo-reveal .bad { color: #ff6b6b !important; }
+.oo-reveal > .sp-sub { animation: pop-in 0.5s 1.6s both; }
+.oo-reveal > .sp-sub { max-width: 1300px; line-height: 1.6; }
+.oo-reveal > .sp-sub .sp-face { width: 46px; height: 46px; vertical-align: middle; margin-left: 10px; }
