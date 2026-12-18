@@ -127,7 +127,37 @@ You can add your own prompts in simple files (one per game) any time.
 3. **Mind Meld**
 4. **Odd One Out**
 5. **Fake Facts**
-6. Art pass with OpenArt + sound + polish; a real game-night test with you.
+6. Art pass with OpenArt + sound + polish; a real game-night test with you. Plan below.
+
+### Milestone 6 plan (your picks: music + real SFX, all three art items, phone hardening,
+### bigger packs, a game-night guide, test night on the laptop over home Wi-Fi)
+
+Each step is pushed with screenshots, and I stop to ask before the next one.
+
+1. **Sound (free).** Replace the code beeps with real CC0/free sound effects (Kenney.nl, Pixabay)
+   and add a short music loop per show (quiz-show bounce, cosmic hotline hum, noir jazz, tabloid
+   newsroom) plus a lobby loop. Music ducks under reveals and stings. TV gets a mute and volume
+   button; the host's phone can mute too. Everything credited in `CREDITS.md`.
+2. **Phone hardening (free).** Keep phone screens awake during a game, vibrate on taps and when
+   it's your turn, fix iPhone quirks (keyboard covering the input, sound unlock, zoom on focus),
+   smooth reconnect after a phone locks or switches apps, and a bot test that locks and unlocks
+   phones mid-round.
+3. **Bigger prompt packs (free).** Double every pack to about 90 entries, then you review the new
+   ones before they go in. A check that no fact or prompt repeats inside a game night.
+4. **Art (OpenArt, needs your OK on the budget first).** Seedream 5.5, the model used for all
+   existing art, at 1K (enough for the TV size these show at):
+   - Mr. Zam reactions in costume: cheering, laughing, shocked × 4 shows = 12 images, made from his
+     existing costume art as a reference (13 credits each + about 2 per reference) ≈ **180**.
+   - WHAMJAM logo: 4 options to choose from (9 credits each) ≈ **36**.
+   - Winner trophy per show: 4 images from a reference (≈15 each) ≈ **60**.
+   - Total ≈ **276 credits**, cap **330** including retries. Balance today: 1,337 → about 1,000
+     left afterwards. Prices are for 1K; 2K would cost about twice as much.
+5. **Game-night guide (free).** One page: laptop to TV (HDMI or casting), start command, joining
+   with the QR code, home Wi-Fi checks, what to do if a phone drops, and a 2-minute pre-party
+   self-test.
+6. **Test night with you.** You run it on your laptop over home Wi-Fi with real friends. I give
+   you a short feedback list (too long? too slow? which game flopped?), then fix what comes back.
+
 
 ## Decisions so far
 
