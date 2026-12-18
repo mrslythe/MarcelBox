@@ -39,6 +39,10 @@ export interface FakeView {
   round: number; // 1-based
   totalRounds: number;
   double: boolean;
+  /** This round came from a player's own answer ("ABOUT YOU" badge). */
+  personal: boolean;
+  /** The player this round is about; they sit it out. */
+  subject: string | null;
   phase: FakePhase;
   fact: string;
   deadline: number | null;

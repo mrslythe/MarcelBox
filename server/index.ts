@@ -13,7 +13,8 @@ import { DURATIONS, setSmartyPack } from './games/smarty.ts';
 import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
 import { ODD_DURATIONS, ODD_TIMED, setOddPack } from './games/odd.ts';
 import { FAKE_DURATIONS, FAKE_TIMED, setFakePack } from './games/fake.ts';
-import { loadFakePack, loadMeldPack, loadOddPack, loadSmartyPack } from './content.ts';
+import { loadAboutPack, loadFakePack, loadMeldPack, loadOddPack, loadSmartyPack } from './content.ts';
+import { setAboutPack } from './personal.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PROD = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
@@ -53,6 +54,9 @@ const fakePack = loadFakePack(process.env.FAKE_PACK ?? 'content/fake-facts.json'
 setFakePack(fakePack);
 console.log(`  Odd One Out: ${oddPack.length} cases loaded`);
 console.log(`  Fake Facts: ${fakePack.length} facts loaded`);
+const aboutPack = loadAboutPack(process.env.ABOUT_PACK ?? 'content/about-you.json');
+setAboutPack(aboutPack);
+console.log(`  About you: ${aboutPack.length} questions loaded`);
 
 function newCode(): string {
   for (;;) {
@@ -208,6 +212,12 @@ io.on('connection', (socket: Socket) => {
         break;
       case 'mute':
         error = dispatch(room, { type: 'mute', playerId, muted: action.muted === true });
+        break;
+      case 'about':
+        error = dispatch(room, {
+          type: 'about', playerId, id: String(action.id ?? ''),
+          text: action.text === null ? null : String(action.text ?? ''),
+        });
         break;
       case 'start':
         error = dispatch(room, { type: 'start', playerId, now: Date.now(), seed: randomBytes(4).readUInt32LE() });

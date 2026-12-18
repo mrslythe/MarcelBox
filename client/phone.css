@@ -159,3 +159,15 @@ body.sideways::after {
 /* no pull-to-refresh or rubber-band bounce mid-game; no long-press text selection on buttons */
 html, body { overscroll-behavior: none; }
 button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* "About you" question card (lobby and overview) */
+.about-card { margin: 4px 0 18px; padding: 14px; background: var(--paper); color: var(--ink); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); transform: rotate(-0.6deg); }
+.about-top { display: flex; justify-content: space-between; align-items: center; }
+.about-tag { font-family: var(--title); background: var(--pink); color: #fff; -webkit-text-stroke: 1px var(--ink); border: 3px solid var(--ink); border-radius: 8px; padding: 1px 10px; transform: rotate(-3deg); }
+.about-of { font-size: 16px; opacity: 0.75; }
+.about-ask { font-size: 23px; line-height: 1.2; margin: 12px 0 10px; }
+.about-card input { width: 100%; text-transform: none; }
+.about-btns { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 12px; }
+.about-save { font-family: var(--title); font-size: 22px; padding: 10px; background: var(--mint); }
+.about-skip { font-size: 18px; padding: 10px; background: var(--paper); }
+.about-note { font-size: 14px; opacity: 0.7; margin: 10px 0 0; text-align: center; }

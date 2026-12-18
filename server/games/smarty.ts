@@ -6,7 +6,7 @@ import {
   type SmartyCategory, type SmartyPhase, type SmartyResult, type SmartyView,
 } from '../../shared/smarty.ts';
 import { matchAnswer } from './match.ts';
-import { freshOrder } from './order.ts';
+import { freshOrder, trimCustom } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales them for tests. */
 export const DURATIONS = {
@@ -24,6 +24,8 @@ export function getSmartyPack() { return pack; }
 
 export interface SmartyState {
   order: number[]; // pack indices for each round
+  /** Personal rounds ("Name a player who...") by round index; they replace the pack's category. */
+  custom?: Record<number, SmartyCategory>;
   round: number; // 0-based
   totalRounds: number;
   phase: SmartyPhase;
@@ -65,12 +67,13 @@ export function rng(seed: number) {
 }
 
 /** `played`: the room's Smarty Pants history tonight (pack positions), so categories don't repeat. */
-export function startSmarty(seed: number, now: number, played: readonly number[] = []): SmartyState {
+export function startSmarty(seed: number, now: number, played: readonly number[] = [], custom: Record<number, SmartyCategory> = {}): SmartyState {
   if (pack.length === 0) throw new Error('Smarty Pants has no categories loaded.');
   const order = freshOrder(pack.length, rng(seed), played, SMARTY_ROUNDS);
   const totalRounds = order.length;
   return {
     order,
+    custom: trimCustom(custom, totalRounds),
     round: 0,
     totalRounds,
     phase: 'intro',
@@ -84,7 +87,7 @@ export function startSmarty(seed: number, now: number, played: readonly number[]
   };
 }
 
-export const categoryOf = (s: SmartyState) => pack[s.order[s.round]];
+export const categoryOf = (s: SmartyState): SmartyCategory => s.custom?.[s.round] ?? pack[s.order[s.round]];
 const isDouble = (s: SmartyState) => s.round === s.totalRounds - 1 && s.totalRounds > 1;
 
 export function smartyReduce(s: SmartyState, input: SmartyInput, ctx: SmartyCtx): SmartyResultOf {
@@ -196,6 +199,7 @@ export function smartyView(s: SmartyState, now: number): SmartyView {
     round: s.round + 1,
     totalRounds: s.totalRounds,
     double: isDouble(s),
+    personal: s.custom?.[s.round] !== undefined,
     phase: s.phase,
     prompt: cat.prompt,
     itemCount: cat.items.length,

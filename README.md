@@ -30,6 +30,7 @@ The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
 | `npm run build && npm run playtest:fake` | Bot plays a full Fake Facts game (8 players + 1 audience): refused truth, shared lie, locked own lie, exact points, double round |
 | `npm run build && npm run playtest:sound` | Checks the TV sound: every effect loads, music switches per show, volume keys, the host's mute (it can't judge how things sound: use `/soundcheck`) |
 | `npm run build && npm run playtest:phone` | Real-phone situations: keep-awake over plain http, tap / your-turn / error buzzes, iPhone tick fallback, reload mid-answer, lock and unlock, Wi-Fi drop, sideways phone |
+| `npm run build && npm run playtest:about` | Personal prompts: phones answer "about you" questions (save, skip, empty refused), then a Fake Facts round about one player (ABOUT YOU stamp, they sit out, their answer is the truth) |
 
 ### Adding Smarty Pants prompts
 
@@ -66,6 +67,13 @@ goes, plus the answer: `{ "fact": "Ancient Romans used ____ as mouthwash.", "ans
 Keep answers short (lies are capped at 40 characters). Add `"aliases"` for other spellings, so a
 player can't sneak the truth in as a lie. Each game picks 5 at random. Run `npm test` afterwards to
 check the file loads. Rules: `docs/games/fake-facts.md`.
+
+### Adding "about you" questions
+
+Edit the `questions` list in `content/about-you.json`. Each question has what the phone asks, how the TV names the answer,
+a Fake Facts sentence with `{name}` and `____`, and a Mind Meld scale:
+`{ "id": "crush", "ask": "Your most embarrassing celebrity crush?", "about": "most embarrassing celebrity crush", "fact": "{name}'s most embarrassing celebrity crush is ____.", "left": "Understandable", "right": "Seek help" }`.
+Each player gets 3 at random. Run `npm test` afterwards to check the file loads.
 
 ### Sound and music
 

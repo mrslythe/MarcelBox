@@ -28,7 +28,7 @@ function pinStep(o: OddView) {
 export function oddHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => string, codeCorner: string): string {
   const o = v.odd!;
   const head = `<header class="sp-head">
-      <div class="sp-round ink-box">CASE <b>${o.round}</b>/${o.totalRounds}${o.double ? '<em>×2</em>' : ''}</div>
+      <div class="sp-round ink-box">CASE <b>${o.round}</b>/${o.totalRounds}${o.double ? '<em>×2</em>' : ''}${o.personal ? '<em class="sp-about-chip">ABOUT YOU</em>' : ''}</div>
       ${o.phase !== 'scores' && o.phase !== 'final' ? `<div class="sp-prompt ink-box oo-cat">${esc(o.category)}</div>` : ''}
       ${codeCorner}
     </header>`;
@@ -52,6 +52,7 @@ function mainHtml(v: RoomView): string {
       return `<div class="sp-intro oo-intro">
         <div class="sp-stamp boil">CASE #${o.round}</div>
         ${o.double ? '<div class="sp-double">DOUBLE POINTS!</div>' : ''}
+        ${o.personal ? '<div class="sp-about" data-testid="about-badge">ABOUT YOU</div>' : ''}
         <div class="oo-folder ink-box"><small>CATEGORY</small><b data-testid="odd-category">${esc(o.category)}</b></div>
         <p class="sp-sub">Everyone got the same secret word on their phone.<br><b>Except one faker.</b> Peek at it. Secretly.</p>
       </div>`;
@@ -199,7 +200,10 @@ export function oddEnter(v: RoomView, zam: Zam, sfx: Sfx) {
     case 'intro':
       zam.attach('costume');
       sfx.sting('odd-one-out');
-      later(400, () => zam.say(o.double ? 'Last case. Double points. Somebody is sweating.' : pick([
+      later(400, () => zam.say(o.double ? 'Last case. Double points. Somebody is sweating.' : o.personal ? pick([
+        'This secret word came from one of you. Spooky.',
+        'A friend wrote this one. The faker has no idea.',
+      ]) : pick([
         'One of you is lying to me. I can feel it in my hat.',
         'Look at your phone. Do not let your face do anything.',
         'A new case, neighbor. Trust nobody.',

@@ -4,6 +4,7 @@ import type { MeldPrompt } from '../shared/meld.ts';
 import { BLANK, type FakeFact } from '../shared/fake.ts';
 import type { OddCase } from '../shared/odd.ts';
 import type { SmartyCategory } from '../shared/smarty.ts';
+import type { AboutQuestion } from '../shared/about.ts';
 
 export function loadSmartyPack(path: string): SmartyCategory[] {
   const data = JSON.parse(readFileSync(path, 'utf8'));
@@ -88,5 +89,24 @@ export function loadFakePack(path: string): FakeFact[] {
     if (seen.has(id)) throw new Error(`${where}: duplicate fact`);
     seen.add(id);
     return { id, fact: f.fact.trim(), answer: f.answer.trim(), ...(f.aliases ? { aliases: f.aliases } : {}) };
+  });
+}
+
+export function loadAboutPack(path: string): AboutQuestion[] {
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  const list: unknown[] = Array.isArray(data) ? data : data.questions;
+  if (!Array.isArray(list)) throw new Error(`${path}: expected a "questions" list`);
+  const seen = new Set<string>();
+  return list.map((raw, n) => {
+    const q = raw as AboutQuestion;
+    const where = `${path}: question #${n + 1}`;
+    for (const k of ['id', 'ask', 'about', 'fact', 'left', 'right'] as const) {
+      if (!q || typeof q[k] !== 'string' || !q[k].trim()) throw new Error(`${where} needs "${k}"`);
+    }
+    if (q.fact.split(BLANK).length !== 2) throw new Error(`${where}: "fact" needs exactly one ${BLANK}`);
+    if (!q.fact.includes('{name}')) throw new Error(`${where}: "fact" needs {name}`);
+    if (seen.has(q.id)) throw new Error(`${where}: duplicate id "${q.id}"`);
+    seen.add(q.id);
+    return { id: q.id, ask: q.ask.trim(), about: q.about.trim(), fact: q.fact.trim(), left: q.left.trim(), right: q.right.trim() };
   });
 }

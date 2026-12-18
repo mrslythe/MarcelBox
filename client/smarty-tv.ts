@@ -14,7 +14,7 @@ const ranking = (v: RoomView) => rankRows(v, v.smarty!.scores, v.smarty!.roundGa
 export function smartyHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => string, codeCorner: string): string {
   const s = v.smarty!;
   const head = `<header class="sp-head">
-      <div class="sp-round ink-box">ROUND <b>${s.round}</b>/${s.totalRounds}${s.double ? '<em>×2</em>' : ''}</div>
+      <div class="sp-round ink-box">ROUND <b>${s.round}</b>/${s.totalRounds}${s.double ? '<em>×2</em>' : ''}${s.personal ? '<em class="sp-about-chip">ABOUT YOU</em>' : ''}</div>
       ${s.phase === 'intro' || s.phase === 'final' ? '' : `<div class="sp-prompt ink-box">${esc(s.prompt)}</div>`}
       ${codeCorner}
     </header>`;
@@ -37,6 +37,7 @@ function mainHtml(v: RoomView): string {
       return `<div class="sp-intro">
         <div class="sp-stamp boil">ROUND ${s.round}</div>
         ${s.double ? '<div class="sp-double">DOUBLE POINTS!</div>' : ''}
+        ${s.personal ? '<div class="sp-about" data-testid="about-badge">ABOUT YOU</div>' : ''}
         <div class="sp-big-prompt ink-box" data-testid="smarty-prompt">${esc(s.prompt)}</div>
         <p class="sp-sub">There are <b>${s.itemCount}</b> answers on the secret list.<br />The more obscure, the more points!</p>
       </div>`;
@@ -94,7 +95,10 @@ export function smartyEnter(v: RoomView, zam: Zam, sfx: Sfx) {
       zam.attach('costume');
       sfx.sting('smarty-pants');
       window.setTimeout(() => zam.say(
-        s.double ? 'Last round, neighbor. Every point counts double!' : pick([
+        s.double ? 'Last round, neighbor. Every point counts double!' : s.personal ? pick([
+          'This list is about YOU people. I have been taking notes.',
+          'Tonight\'s game, ranked. Somebody\'s about to feel seen.',
+        ]) : pick([
           'Think of the answer nobody else will.',
           'Dig deep. Weird is good here.',
           'Everybody knows the easy ones. Do not be everybody.',

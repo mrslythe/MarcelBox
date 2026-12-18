@@ -46,6 +46,9 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
 - Up to **8 players** per game. Anyone after that joins the **audience**: they still bet, vote or
   nudge from their phone, depending on the game.
 - Names are max 12 letters. Phones remember the last name used.
+- While the host picks a game, each player's phone asks **3 quick questions about them**. Answer
+  or skip; the answers turn up later as **ABOUT YOU** rounds. Nothing typed there shows on the TV
+  until a round uses it.
 
 ## Home Wi-Fi checks
 

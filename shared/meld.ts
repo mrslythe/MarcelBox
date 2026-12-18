@@ -25,6 +25,8 @@ export interface MeldView {
   round: number; // 1-based
   totalRounds: number;
   double: boolean;
+  /** This round came from the players' own answers or tonight's history ("ABOUT YOU" badge). */
+  personal: boolean;
   phase: MeldPhase;
   left: string;
   right: string;

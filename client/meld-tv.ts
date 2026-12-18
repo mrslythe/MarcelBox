@@ -15,7 +15,7 @@ const targetAt = (n: number) => 600 + n * DOT_STEP + 400;
 export function meldHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => string, codeCorner: string): string {
   const m = v.meld!;
   const head = `<header class="sp-head">
-      <div class="sp-round ink-box">ROUND <b>${m.round}</b>/${m.totalRounds}${m.double ? '<em>×2</em>' : ''}</div>
+      <div class="sp-round ink-box">ROUND <b>${m.round}</b>/${m.totalRounds}${m.double ? '<em>×2</em>' : ''}${m.personal ? '<em class="sp-about-chip">ABOUT YOU</em>' : ''}</div>
       ${['answer', 'reveal'].includes(m.phase) ? `<div class="sp-prompt ink-box">${esc(m.clue)}</div>` : ''}
       ${codeCorner}
     </header>`;
@@ -46,6 +46,7 @@ function mainHtml(v: RoomView): string {
       return `<div class="sp-intro mm-intro">
         <div class="sp-stamp boil">ROUND ${m.round}</div>
         ${m.double ? '<div class="sp-double">DOUBLE POINTS!</div>' : ''}
+        ${m.personal ? '<div class="sp-about" data-testid="about-badge">ABOUT YOU</div>' : ''}
         <div class="sp-big-prompt ink-box" data-testid="meld-clue">${esc(m.clue)}</div>
         ${scaleHtml(m)}
       </div>`;
@@ -118,7 +119,10 @@ export function meldEnter(v: RoomView, zam: Zam, sfx: Sfx) {
     case 'intro':
       zam.attach('costume');
       sfx.sting('mind-meld');
-      later(400, () => zam.say(m.double ? 'Last round! Double points. Be one brain.' : pick([
+      later(400, () => zam.say(m.double ? 'Last round! Double points. Be one brain.' : m.personal ? pick([
+        'One of you told me this. Judge them. Lovingly.',
+        'A real answer from a real friend. Be honest.',
+      ]) : pick([
         'Do not say what YOU think. Say what WE think.',
         'Feel the group. Become the group.',
         'Close your eyes and think like your dumbest friend.',

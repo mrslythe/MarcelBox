@@ -208,6 +208,17 @@ Each step is its own commit, and I ask before starting each one.
    - **Fake Facts:** *"____'s most embarrassing crush is ____."* Everyone lies, the truth is the
      player's own answer (and that player sits that one out).
    About 1 round in 3 is personal when enough people answered; the rest stay from the packs.
+   **Built:** `content/about-you.json` (32 questions, each with how the TV names it, a Fake Facts
+   sentence and a Mind Meld scale) and `server/personal.ts`. Seated players get 3 questions at
+   join, spread so the room gets different ones; the audience gets none. The phone shows one at a
+   time in the lobby and game overview (Save / Skip, "1 of 3"); answers stay on the server and
+   never reach a screen until a round uses them. Personal rounds: Smarty round 2 ("Name a player
+   who..." from tonight's stats, only once there's history), Mind Meld rounds 2 and 5, Odd One Out
+   case 3 (answers of 3 words or fewer; the writer is never the faker), Fake Facts rounds 2 and 4
+   (the player it's about sits out and their phone says *"This one's about you!"*). Never the last
+   (double) round, and each answer is used once a night. The TV stamps **ABOUT YOU** and Mr. Zam
+   has his own lines for them. Tests: `personal.test.ts`, `npm run playtest:about` (18 checks).
+   Screens: `docs/screens/about-*.png`.
 3. **Avatars that change through the night (free, drawn in code).** Your face picks up marks as
    things happen: a crown for each win, a bandage when you're caught lying, a halo after being
    wrongly accused, sweat after a big loss, a dunce cap for zero points, and so on. It shows on

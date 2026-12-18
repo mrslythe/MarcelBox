@@ -1,6 +1,7 @@
 // Phone controller: join → lobby (host steers the picker) → overview (host starts) → playing (Smarty Pants, Mind Meld, Odd One Out, Fake Facts).
 import { io } from 'socket.io-client';
 import { GAMES, gameById } from '../shared/games.ts';
+import { ABOUT_MAX } from '../shared/about.ts';
 import { NAME_MAX, type ActionReply, type JoinReply, type PlayerAction, type RoomView } from '../shared/protocol.ts';
 import { avatarSvg, esc, installBoil, setBodyGame } from './common.ts';
 import { meldPhoneHtml, meldPhoneKey, meldPhoneUpdate, meldPhoneWire } from './meld-phone.ts';
@@ -82,7 +83,7 @@ function act(action: PlayerAction) {
 
 function setBusy(b: boolean) {
   busy = b;
-  app.querySelectorAll<HTMLButtonElement>('button[data-act], button[data-move], button.join-btn').forEach(btn => { btn.disabled = b; });
+  app.querySelectorAll<HTMLButtonElement>('button[data-act], button[data-move], button.join-btn, .about-card button').forEach(btn => { btn.disabled = b; });
 }
 
 function buzz() {
@@ -141,7 +142,7 @@ function render() {
   const self = view.players.find(p => p.id === me!.playerId);
   if (!self) return;
   const isHost = view.hostId === self.id;
-  const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}` +
+  const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}:${view.about?.id ?? ''}` +
     (view.smarty ? ':' + smartyPhoneKey(view, self) : '') + (view.meld ? ':' + meldPhoneKey(view, self) : '') + (view.odd ? ':' + oddPhoneKey(view, self) : '') + (view.fake ? ':' + fakePhoneKey(view, self) : '');
 
   if (key !== shown) {
@@ -154,14 +155,15 @@ function render() {
         ${isHost ? '<div class="badge">HOST</div><button class="mute-btn" data-act="mute" data-testid="host-mute" aria-label="Mute the TV"></button>' : ''}
         ${self.audience ? '<div class="badge aud">AUDIENCE</div>' : ''}
       </header>`;
-    if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() : waitLobby());
-    else if (view.phase === 'overview') app.innerHTML = head + overview(isHost);
+    if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() + aboutCard() : aboutCard() + waitLobby());
+    else if (view.phase === 'overview') app.innerHTML = head + (isHost ? overview(isHost) + aboutCard() : aboutCard() + overview(isHost));
     else if (view.smarty) app.innerHTML = head + smartyPhoneHtml(view, self, isHost);
     else if (view.meld) app.innerHTML = head + meldPhoneHtml(view, self, isHost);
     else if (view.odd) app.innerHTML = head + oddPhoneHtml(view, self, isHost);
     else if (view.fake) app.innerHTML = head + fakePhoneHtml(view, self, isHost);
     else app.innerHTML = head + playing(isHost);
     wire();
+    wireAbout();
     if (view.smarty) smartyPhoneWire(app, act);
     if (view.meld) meldPhoneWire(app, view, self, act);
     if (view.odd) oddPhoneWire(app, view, self, act);
@@ -241,6 +243,36 @@ function overview(isHost: boolean) {
          <button class="small-btn" data-act="back">◀ Back to games</button>`
       : `<p class="sub center">Get ready! <b class="host-name"></b> will start the game.</p>`}
   </section>`;
+}
+
+/** One "about you" question at a time while the room waits. The answers feed personal rounds. */
+function aboutCard() {
+  const q = view?.about;
+  if (!q) return '';
+  return `<form class="about-card ink-box" autocomplete="off" data-testid="about-card">
+    <div class="about-top"><span class="about-tag">ABOUT YOU</span><span class="about-of">${q.index} of ${q.of}</span></div>
+    <p class="about-ask">${esc(q.ask)}</p>
+    <input name="about-${esc(q.id)}" maxlength="${ABOUT_MAX}" placeholder="Type your answer" enterkeyhint="done" />
+    <div class="about-btns">
+      <button type="submit" class="about-save" data-testid="about-save">SAVE</button>
+      <button type="button" class="about-skip" data-testid="about-skip">Skip</button>
+    </div>
+    <p class="about-note">It might show up in a game tonight.</p>
+  </form>`;
+}
+
+function wireAbout() {
+  const form = app.querySelector<HTMLFormElement>('.about-card');
+  const q = view?.about;
+  if (!form || !q) return;
+  const input = form.querySelector('input')!;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return toast('Type an answer, or skip it.');
+    act({ type: 'about', id: q.id, text });
+  });
+  form.querySelector('.about-skip')!.addEventListener('click', () => act({ type: 'about', id: q.id, text: null }));
 }
 
 function playing(isHost: boolean) {

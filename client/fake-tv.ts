@@ -26,7 +26,7 @@ const headline = (fact: string) =>
 export function fakeHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => string, codeCorner: string): string {
   const f = v.fake!;
   const head = `<header class="sp-head">
-      <div class="sp-round ink-box">ROUND <b>${f.round}</b>/${f.totalRounds}${f.double ? '<em>×2</em>' : ''}</div>
+      <div class="sp-round ink-box">ROUND <b>${f.round}</b>/${f.totalRounds}${f.double ? '<em>×2</em>' : ''}${f.personal ? '<em class="sp-about-chip">ABOUT YOU</em>' : ''}</div>
       ${codeCorner}
     </header>`;
   const pose: Pose = TIMED.includes(f.phase) ? 'think' : f.phase === 'final' ? 'excited' : f.phase === 'intro' ? 'costume' : 'wave';
@@ -49,6 +49,7 @@ function mainHtml(v: RoomView): string {
         <div class="ff-masthead">THE WHAMJAM INQUIRER <small>· 25¢ · ALL THE NEWS THAT'S FIT TO FAKE</small></div>
         <div class="ff-extra boil">EXTRA! EXTRA!</div>
         ${f.double ? '<div class="sp-double">DOUBLE POINTS!</div>' : ''}
+        ${f.personal ? '<div class="sp-about" data-testid="about-badge">ABOUT YOU</div>' : ''}
         <h1 class="ff-headline" data-testid="fake-fact">${headline(f.fact)}</h1>
         <p class="ff-dek">One of these is true. Make up the rest.</p>
       </div>`;
@@ -136,7 +137,10 @@ export function fakeEnter(v: RoomView, zam: Zam, sfx: Sfx) {
     case 'intro':
       zam.attach('costume');
       sfx.sting('fake-facts');
-      later(400, () => zam.say(f.double ? 'Last round! Double points. Lie like you mean it.' : pick([
+      later(400, () => zam.say(f.double ? 'Last round! Double points. Lie like you mean it.' : f.personal ? pick([
+        'This one is about one of you. They told me the truth. Now lie about them.',
+        'Breaking news about somebody in this room!',
+      ]) : pick([
         'Hot off the press, neighbor. One of these is true.',
         'Read all about it! Then lie about it.',
         'This one is real. I could not make it up. But you will.',

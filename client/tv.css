@@ -561,3 +561,7 @@ body { background: #120b22; }
 .sound-host { display: none; background: #e0001b; color: #fff; font: 700 15px/1.2 var(--body); border: 2px solid #000; padding: 4px 8px; border-radius: 6px; text-align: center; width: 80px; }
 .sound-box.host-muted .sound-host { display: block; }
 .music-credit { position: absolute; right: 14px; bottom: 6px; font: 600 13px/1 var(--body); color: #fff; opacity: 0.45; pointer-events: none; }
+
+/* Personal rounds: made from the players' own answers or tonight's history */
+.sp-about { display: inline-block; font-family: var(--title); font-size: 44px; color: #fff; background: var(--pink); border: 5px solid var(--ink); border-radius: 14px; padding: 2px 22px; margin: 6px auto; transform: rotate(-3deg); -webkit-text-stroke: 1.5px var(--ink); animation: stamp 0.5s 0.5s both, breathe 1.2s 1s infinite; }
+.sp-round .sp-about-chip { background: var(--pink); color: #fff; font-style: normal; font-size: 0.7em; padding: 0 8px; margin-left: 8px; border: 3px solid var(--ink); border-radius: 6px; }

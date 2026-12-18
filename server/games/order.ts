@@ -21,3 +21,16 @@ export function freshOrder(size: number, rand: () => number, played: readonly nu
   indices.sort((a, b) => (last.get(a) ?? -1) - (last.get(b) ?? -1)); // stable: ties keep the shuffle
   return indices.slice(0, Math.min(take, size));
 }
+
+/** Put personal rounds into their slots (skipping slots past the second-to-last round). */
+export function placeCustom<T>(items: readonly T[], slots: readonly number[], totalRounds: number): Record<number, T> {
+  const out: Record<number, T> = {};
+  const free = slots.filter(r => r < totalRounds - 1);
+  items.slice(0, free.length).forEach((item, i) => { out[free[i]] = item; });
+  return out;
+}
+
+/** Drop personal rounds that would land on or past the last round (a short pack can shorten a game). */
+export function trimCustom<T>(custom: Record<number, T>, totalRounds: number): Record<number, T> {
+  return Object.fromEntries(Object.entries(custom).filter(([r]) => Number(r) < totalRounds - 1)) as Record<number, T>;
+}

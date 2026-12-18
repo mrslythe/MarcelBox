@@ -6,7 +6,7 @@ import {
 } from '../../shared/odd.ts';
 import { levenshtein, matchAnswer, normalize, tolerance } from './match.ts';
 import { rng } from './smarty.ts';
-import { freshOrder, shuffle } from './order.ts';
+import { freshOrder, shuffle, trimCustom } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales these too, for tests. */
 export const ODD_DURATIONS = {
@@ -32,6 +32,8 @@ export function setOddPack(cases: OddCase[]) { pack = cases; }
 export interface OddState {
   seed: number;
   order: number[]; // pack indices, one per round
+  /** Personal rounds by round index: a player's answer is the word, and that player never fakes. */
+  custom?: Record<number, OddCase & { author?: string }>;
   round: number; // 0-based
   totalRounds: number;
   phase: OddPhase;
@@ -70,20 +72,20 @@ export interface OddResultOf { state: OddState; error?: string }
 
 
 /** `played`: the room's Odd One Out history tonight (pack positions), so cases don't repeat. */
-export function startOdd(seed: number, ctx: OddCtx, played: readonly number[] = []): OddState {
+export function startOdd(seed: number, ctx: OddCtx, played: readonly number[] = [], custom: Record<number, OddCase & { author?: string }> = {}): OddState {
   if (pack.length === 0) throw new Error('Odd One Out has no cases loaded.');
   const rand = rng(seed);
   const order = freshOrder(pack.length, rand, played, ODD_ROUNDS);
   const totalRounds = order.length;
   const blank: OddState = {
-    seed, order, round: 0, totalRounds, phase: 'intro', deadline: null,
+    seed, order, custom: trimCustom(custom, totalRounds), round: 0, totalRounds, phase: 'intro', deadline: null,
     cast: [], fakerId: null, fakeCount: {}, clues: {}, clueOrder: [], votes: {}, crowd: {}, crowdVote: null,
     arrested: null, caught: false, guess: null, guessRight: false, scores: {}, roundGain: {},
   };
   return openCase(blank, ctx);
 }
 
-export const caseOf = (s: OddState) => pack[s.order[s.round]];
+export const caseOf = (s: OddState): OddCase & { author?: string } => s.custom?.[s.round] ?? pack[s.order[s.round]];
 const isDouble = (s: OddState) => s.round === s.totalRounds - 1 && s.totalRounds > 1;
 
 /** Start round s.round: pick the cast and a faker (whoever has faked least, at random). */
@@ -91,7 +93,9 @@ function openCase(s: OddState, ctx: OddCtx): OddState {
   const rand = rng(s.seed + (s.round + 1) * 7919);
   const cast = [...ctx.seated];
   const pool = ctx.connected.filter(id => cast.includes(id));
-  const candidates = pool.length ? pool : cast;
+  const author = s.custom?.[s.round]?.author;
+  const eligible = (pool.length ? pool : cast).filter(id => id !== author);
+  const candidates = eligible.length ? eligible : (pool.length ? pool : cast);
   const least = Math.min(...candidates.map(id => s.fakeCount[id] ?? 0));
   const fair = candidates.filter(id => (s.fakeCount[id] ?? 0) === least);
   const fakerId = fair.length ? fair[Math.floor(rand() * fair.length)] : null;
@@ -273,6 +277,7 @@ export function oddView(s: OddState, now: number, viewer?: string, viewerIsAudie
     round: s.round + 1,
     totalRounds: s.totalRounds,
     double: isDouble(s),
+    personal: s.custom?.[s.round] !== undefined,
     phase: s.phase,
     category: c.category,
     deadline: s.deadline,

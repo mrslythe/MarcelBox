@@ -21,8 +21,11 @@ export function fakePhoneHtml(v: RoomView, me: Player, isHost: boolean): string 
   const next = isHost ? '<button class="big-btn" data-move="next">NEXT ▶</button>' : '';
   const quit = isHost ? '<button class="small-btn quit" data-move="quit">◀ Quit to games</button>' : '';
   const inRound = f.cast.includes(me.id);
+  const aboutMe = f.subject === me.id;
   const benched = !inRound && !me.audience
-    ? `<section class="panel center sp-phone">${head}<h2>You're in the next round!</h2><p class="sub">Watch the TV.</p>${next}${quit}</section>`
+    ? aboutMe
+      ? `<section class="panel center sp-phone" data-testid="about-me">${head}<h2>This one's about you!</h2><p class="sub">Sit back and watch them lie about you.</p>${next}${quit}</section>`
+      : `<section class="panel center sp-phone">${head}<h2>You're in the next round!</h2><p class="sub">Watch the TV.</p>${next}${quit}</section>`
     : '';
 
   switch (f.phase) {

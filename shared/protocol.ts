@@ -1,4 +1,5 @@
 // Messages between the server, the TV and the phones.
+import type { AboutPrompt } from './about.ts';
 import type { FakeMove, FakeView } from './fake.ts';
 import type { MeldMove, MeldView } from './meld.ts';
 import type { OddMove, OddView } from './odd.ts';
@@ -25,6 +26,8 @@ export interface RoomView {
   players: PublicPlayer[];
   /** The host muted the TV from their phone. */
   muted: boolean;
+  /** This phone's next "about you" question (null on the TV, or when done). */
+  about: AboutPrompt | null;
   smarty: SmartyView | null;
   meld: MeldView | null;
   odd: OddView | null;
@@ -39,6 +42,7 @@ export type PlayerAction =
   | { type: 'back' }
   | { type: 'start' }
   | { type: 'mute'; muted: boolean }
+  | { type: 'about'; id: string; text: string | null }
   | { type: 'game'; move: SmartyMove | MeldMove | OddMove | FakeMove };
 
 export interface JoinRequest {

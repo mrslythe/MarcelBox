@@ -6,7 +6,7 @@ import {
 } from '../../shared/fake.ts';
 import { matchAnswer, normalize } from './match.ts';
 import { rng } from './smarty.ts';
-import { freshOrder, shuffle } from './order.ts';
+import { freshOrder, shuffle, trimCustom } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales these too, for tests. */
 export const FAKE_DURATIONS = {
@@ -32,6 +32,8 @@ interface Clipping { id: string; text: string; truth: boolean; authors: string[]
 export interface FakeState {
   seed: number;
   order: number[];
+  /** Personal rounds by round index: the truth is `subject`'s own answer, so they sit it out. */
+  custom?: Record<number, FakeFact & { subject?: string }>;
   round: number; // 0-based
   totalRounds: number;
   phase: FakePhase;
@@ -62,22 +64,25 @@ export interface FakeResultOf { state: FakeState; error?: string }
 
 
 /** `played`: the room's Fake Facts history tonight (pack positions), so facts don't repeat. */
-export function startFake(seed: number, ctx: FakeCtx, played: readonly number[] = []): FakeState {
+export function startFake(seed: number, ctx: FakeCtx, played: readonly number[] = [], custom: Record<number, FakeFact & { subject?: string }> = {}): FakeState {
   if (pack.length === 0) throw new Error('Fake Facts has no facts loaded.');
   const order = freshOrder(pack.length, rng(seed), played, FAKE_ROUNDS);
   const totalRounds = order.length;
   return openRound({
-    seed, order, round: 0, totalRounds, phase: 'intro', deadline: null,
+    seed, order, custom: trimCustom(custom, totalRounds), round: 0, totalRounds, phase: 'intro', deadline: null,
     cast: [], lies: {}, clippings: [], picks: {}, crowd: {}, scores: {}, roundGain: {},
   }, ctx);
 }
 
-export const factOf = (s: FakeState) => pack[s.order[s.round]];
+export const factOf = (s: FakeState): FakeFact & { subject?: string } => s.custom?.[s.round] ?? pack[s.order[s.round]];
+/** The player a personal round is about (they sit it out), if any. */
+export const subjectOf = (s: FakeState) => s.custom?.[s.round]?.subject ?? null;
 const isDouble = (s: FakeState) => s.round === s.totalRounds - 1 && s.totalRounds > 1;
 
 function openRound(s: FakeState, ctx: FakeCtx): FakeState {
+  const subject = s.custom?.[s.round]?.subject;
   return {
-    ...s, phase: 'intro', deadline: ctx.now + FAKE_DURATIONS.intro, cast: [...ctx.seated],
+    ...s, phase: 'intro', deadline: ctx.now + FAKE_DURATIONS.intro, cast: ctx.seated.filter(id => id !== subject),
     lies: {}, clippings: [], picks: {}, crowd: {}, roundGain: {},
   };
 }
@@ -107,6 +112,7 @@ export function fakeReduce(s: FakeState, input: FakeInput, ctx: FakeCtx): FakeRe
     case 'lie': {
       if (s.phase !== 'write') return { state: s, error: 'Not now!' };
       if (late) return { state: s, error: 'Too late!' };
+      if (input.playerId === subjectOf(s)) return { state: s, error: 'This one is about you! Sit back.' };
       if (!s.cast.includes(input.playerId)) return { state: s, error: 'You are in the next round!' };
       if (input.playerId in s.lies) return { state: s, error: 'You already turned in a lie.' };
       const text = cleanLie(input.text);
@@ -127,6 +133,7 @@ export function fakeReduce(s: FakeState, input: FakeInput, ctx: FakeCtx): FakeRe
         const next = { ...s, picks: { ...s.picks, [input.playerId]: clip.id } };
         return { state: allIn(s.cast, next.picks, ctx) ? advance(next, ctx) : next };
       }
+      if (input.playerId === subjectOf(s)) return { state: s, error: 'This one is about you! Sit back.' };
       if (!ctx.audience.includes(input.playerId)) return { state: s, error: 'You are in the next round!' };
       if (input.playerId in s.crowd) return { state: s, error: 'You already picked.' };
       return { state: { ...s, crowd: { ...s.crowd, [input.playerId]: clip.id } } };
@@ -241,6 +248,8 @@ export function fakeView(s: FakeState, now: number, viewer?: string): FakeView {
     round: s.round + 1,
     totalRounds: s.totalRounds,
     double: isDouble(s),
+    personal: s.custom?.[s.round] !== undefined,
+    subject: subjectOf(s),
     phase: s.phase,
     fact: f.fact,
     deadline: s.deadline,

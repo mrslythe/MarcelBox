@@ -3,15 +3,20 @@
 
 import { GAMES } from '../shared/games.ts';
 import { MAX_PLAYERS, NAME_MAX, type Phase, type PublicPlayer, type RoomView } from '../shared/protocol.ts';
-import type { MeldMove } from '../shared/meld.ts';
-import type { OddMove } from '../shared/odd.ts';
-import type { FakeMove } from '../shared/fake.ts';
-import type { SmartyMove } from '../shared/smarty.ts';
+import { MELD_ROUNDS, type MeldMove } from '../shared/meld.ts';
+import { ODD_ROUNDS, type OddMove } from '../shared/odd.ts';
+import { FAKE_ROUNDS, type FakeMove } from '../shared/fake.ts';
+import { SMARTY_ROUNDS, type SmartyMove } from '../shared/smarty.ts';
 import { meldReduce, meldView, startMeld, type MeldState } from './games/meld.ts';
 import { oddReduce, oddView, startOdd, type OddState } from './games/odd.ts';
 import { fakeReduce, fakeView, startFake, type FakeState } from './games/fake.ts';
 import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState } from './games/smarty.ts';
 import { emptyNight, observe, type Night } from './night.ts';
+import { placeCustom } from './games/order.ts';
+import {
+  aboutProblem, assignQuestions, cleanAbout, fakePersonal, meldPersonal, nextQuestion, oddPersonal,
+  PERSONAL_SLOTS, smartyPersonal, type AboutEntry, type Personal,
+} from './personal.ts';
 
 export const PLAYER_COLORS = [
   '#ff5fa2', '#ffe14d', '#5ff2c8', '#7fe0ff', '#ff8a1f', '#b48cff', '#19c37d', '#ff5555',
@@ -29,6 +34,10 @@ export interface RoomState {
   played: Record<string, number[]>;
   /** Tonight's memory: finished rounds and games (server only, never sent to screens). */
   night: Night;
+  /** Each seated player's "about you" questions and answers (server only). */
+  about: Record<string, AboutEntry>;
+  /** Answers and stats already turned into rounds tonight, so none repeats. */
+  personalUsed: string[];
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -45,6 +54,7 @@ export type RoomAction =
   | { type: 'back'; playerId: string }
   | { type: 'start'; playerId: string; now?: number; seed?: number }
   | { type: 'mute'; playerId: string; muted: boolean }
+  | { type: 'about'; playerId: string; id: string; text: string | null }
   | { type: 'game'; playerId: string; move: SmartyMove | MeldMove | OddMove | FakeMove; now: number; seed?: number }
   | { type: 'tick'; now: number };
 
@@ -54,7 +64,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -101,7 +111,10 @@ function step(state: RoomState, action: RoomAction): Result {
       };
       const players = [...state.players, player];
       const hostId = state.hostId ?? (audience ? null : player.id);
-      return { state: { ...state, players, hostId } };
+      // Only seated players get questions: personal material comes from the players.
+      const about = audience ? state.about
+        : { ...state.about, [player.id]: assignQuestions(state.code, player.id, Object.values(state.about)) };
+      return { state: { ...state, players, hostId, about } };
     }
 
     case 'setConnected': {
@@ -142,6 +155,9 @@ function step(state: RoomState, action: RoomAction): Result {
     case 'game':
       return gameAction(state, action);
 
+    case 'about':
+      return aboutAction(state, action);
+
     default:
       return hostAction(state, action);
   }
@@ -170,8 +186,10 @@ function gameAction(state: RoomState, action: Extract<RoomAction, { type: 'game'
   if (move?.type === 'again') {
     if (!isHost) return fail(state, 'Only the host can do that.');
     if (state.smarty.phase !== 'final') return fail(state, 'The game is not over yet.');
-    const smarty = startSmarty(action.seed ?? now, now, state.played['smarty-pants']);
-    return { state: { ...state, smarty, played: remember(state, 'smarty-pants', smarty.order) } };
+    const seed = action.seed ?? now;
+    const p = personalFor(state, 'smarty-pants', seed, state.smarty.totalRounds);
+    const smarty = startSmarty(seed, now, state.played['smarty-pants'], p.custom);
+    return { state: { ...state, smarty, played: remember(state, 'smarty-pants', smarty.order), personalUsed: p.used } };
   }
   if (move?.type === 'next' && !isHost) return fail(state, 'Only the host can skip ahead.');
 
@@ -193,8 +211,10 @@ function meldAction(
   if (move?.type === 'again') {
     if (!isHost) return fail(state, 'Only the host can do that.');
     if (meld.phase !== 'final') return fail(state, 'The game is not over yet.');
-    const next = startMeld(action.seed ?? now, now, state.played['mind-meld']);
-    return { state: { ...state, meld: next, played: remember(state, 'mind-meld', next.order) } };
+    const seed = action.seed ?? now;
+    const p = personalFor(state, 'mind-meld', seed, meld.totalRounds);
+    const next = startMeld(seed, now, state.played['mind-meld'], p.custom);
+    return { state: { ...state, meld: next, played: remember(state, 'mind-meld', next.order), personalUsed: p.used } };
   }
   if (move?.type === 'next' && !isHost) return fail(state, 'Only the host can skip ahead.');
   const input =
@@ -214,8 +234,10 @@ function oddAction(
   if (move?.type === 'again') {
     if (!isHost) return fail(state, 'Only the host can do that.');
     if (odd.phase !== 'final') return fail(state, 'The game is not over yet.');
-    const next = startOdd(action.seed ?? now, ctxOf(state, now), state.played['odd-one-out']);
-    return { state: { ...state, odd: next, played: remember(state, 'odd-one-out', next.order) } };
+    const seed = action.seed ?? now;
+    const p = personalFor(state, 'odd-one-out', seed, odd.totalRounds);
+    const next = startOdd(seed, ctxOf(state, now), state.played['odd-one-out'], p.custom);
+    return { state: { ...state, odd: next, played: remember(state, 'odd-one-out', next.order), personalUsed: p.used } };
   }
   if (move?.type === 'next' && !isHost) return fail(state, 'Only the host can skip ahead.');
   const input =
@@ -237,8 +259,10 @@ function fakeAction(
   if (move?.type === 'again') {
     if (!isHost) return fail(state, 'Only the host can do that.');
     if (fake.phase !== 'final') return fail(state, 'The game is not over yet.');
-    const next = startFake(action.seed ?? now, ctxOf(state, now), state.played['fake-facts']);
-    return { state: { ...state, fake: next, played: remember(state, 'fake-facts', next.order) } };
+    const seed = action.seed ?? now;
+    const p = personalFor(state, 'fake-facts', seed, fake.totalRounds);
+    const next = startFake(seed, ctxOf(state, now), state.played['fake-facts'], p.custom);
+    return { state: { ...state, fake: next, played: remember(state, 'fake-facts', next.order), personalUsed: p.used } };
   }
   if (move?.type === 'next' && !isHost) return fail(state, 'Only the host can skip ahead.');
   const input =
@@ -250,6 +274,48 @@ function fakeAction(
   const r = fakeReduce(fake, input, ctxOf(state, now));
   if (r.error) return fail(state, r.error);
   return { state: { ...state, fake: r.state } };
+}
+
+function aboutAction(state: RoomState, action: Extract<RoomAction, { type: 'about' }>): Result {
+  const entry = state.about[action.playerId];
+  if (!entry) return fail(state, 'No questions for you.');
+  if (!entry.asked.includes(action.id)) return fail(state, 'Not one of your questions.');
+  if (entry.done.includes(action.id)) return fail(state, 'Already answered.');
+  let answers = entry.answers;
+  if (action.text !== null) {
+    const text = cleanAbout(action.text);
+    const problem = aboutProblem(text);
+    if (problem) return fail(state, problem);
+    answers = { ...answers, [action.id]: text };
+  }
+  const next: AboutEntry = { ...entry, answers, done: [...entry.done, action.id] };
+  return { state: { ...state, about: { ...state.about, [action.playerId]: next } } };
+}
+
+/** Rounds per game, so personal rounds never land on the last (double) round. */
+const ROUNDS: Record<string, number> = {
+  'smarty-pants': SMARTY_ROUNDS, 'mind-meld': MELD_ROUNDS, 'odd-one-out': ODD_ROUNDS, 'fake-facts': FAKE_ROUNDS,
+};
+
+/** Personal rounds for a game that's about to start, and the night's used list including them. */
+function personalFor(state: RoomState, gameId: string, seed: number, totalRounds: number) {
+  const slots = (PERSONAL_SLOTS as Record<string, readonly number[]>)[gameId] ?? [];
+  const input = {
+    players: playersOnly(state).filter(p => p.connected),
+    about: state.about,
+    used: state.personalUsed,
+    night: state.night,
+    seed,
+  };
+  const n = slots.filter(r => r < totalRounds - 1).length;
+  const list: Personal<unknown>[] =
+    gameId === 'smarty-pants' ? smartyPersonal(input, n)
+    : gameId === 'mind-meld' ? meldPersonal(input, n)
+    : gameId === 'odd-one-out' ? oddPersonal(input, n)
+    : gameId === 'fake-facts' ? fakePersonal(input, n)
+    : [];
+  const custom = placeCustom(list.map(x => x.item), slots, totalRounds) as Record<number, any>;
+  return { custom, used: [...state.personalUsed, ...list.map(x => x.key)] };
 }
 
 function hostAction(
@@ -292,12 +358,15 @@ function hostAction(
       const now = action.now ?? 0;
       const seed = action.seed ?? now;
       const history = state.played[game.id] ?? [];
-      const smarty = game.id === 'smarty-pants' ? startSmarty(seed, now, history) : null;
-      const meld = game.id === 'mind-meld' ? startMeld(seed, now, history) : null;
-      const odd = game.id === 'odd-one-out' ? startOdd(seed, ctxOf(state, now), history) : null;
-      const fake = game.id === 'fake-facts' ? startFake(seed, ctxOf(state, now), history) : null;
+      const p = personalFor(state, game.id, seed, ROUNDS[game.id] ?? 0);
+      const smarty = game.id === 'smarty-pants' ? startSmarty(seed, now, history, p.custom) : null;
+      const meld = game.id === 'mind-meld' ? startMeld(seed, now, history, p.custom) : null;
+      const odd = game.id === 'odd-one-out' ? startOdd(seed, ctxOf(state, now), history, p.custom) : null;
+      const fake = game.id === 'fake-facts' ? startFake(seed, ctxOf(state, now), history, p.custom) : null;
       const order = (smarty ?? meld ?? odd ?? fake)!.order;
-      return { state: { ...state, phase: 'playing', smarty, meld, odd, fake, played: remember(state, game.id, order) } };
+      return {
+        state: { ...state, phase: 'playing', smarty, meld, odd, fake, played: remember(state, game.id, order), personalUsed: p.used },
+      };
     }
 
     default:
@@ -307,11 +376,12 @@ function hostAction(
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, night: _night, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night: _night, about, personalUsed: _used, ...rest } = state;
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
     ...rest,
     players: state.players.map(p => ({ ...p })),
+    about: viewer ? nextQuestion(about[viewer]) : null,
     smarty: smarty ? smartyView(smarty, now) : null,
     meld: meld ? meldView(meld, now) : null,
     odd: odd ? oddView(odd, now, viewer, audience) : null,

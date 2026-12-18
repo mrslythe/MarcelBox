@@ -5,7 +5,7 @@ import {
   type MeldPhase, type MeldPrompt, type MeldResult, type MeldView,
 } from '../../shared/meld.ts';
 import { rng } from './smarty.ts';
-import { freshOrder } from './order.ts';
+import { freshOrder, trimCustom } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales these too, for tests. */
 export const MELD_DURATIONS = {
@@ -21,6 +21,8 @@ export function setMeldPack(prompts: MeldPrompt[]) { pack = prompts; }
 
 export interface MeldState {
   order: number[];
+  /** Personal rounds by round index; they replace the pack's prompt. */
+  custom?: Record<number, MeldPrompt>;
   round: number; // 0-based
   totalRounds: number;
   phase: MeldPhase;
@@ -50,12 +52,13 @@ export type MeldInput =
 export interface MeldResultOf { state: MeldState; error?: string }
 
 /** `played`: the room's Mind Meld history tonight (pack positions), so prompts don't repeat. */
-export function startMeld(seed: number, now: number, played: readonly number[] = []): MeldState {
+export function startMeld(seed: number, now: number, played: readonly number[] = [], custom: Record<number, MeldPrompt> = {}): MeldState {
   if (pack.length === 0) throw new Error('Mind Meld has no prompts loaded.');
   const order = freshOrder(pack.length, rng(seed), played, MELD_ROUNDS);
   const totalRounds = order.length;
   return {
     order,
+    custom: trimCustom(custom, totalRounds),
     round: 0,
     totalRounds,
     phase: 'intro',
@@ -71,7 +74,7 @@ export function startMeld(seed: number, now: number, played: readonly number[] =
   };
 }
 
-export const promptOf = (s: MeldState) => pack[s.order[s.round]];
+export const promptOf = (s: MeldState): MeldPrompt => s.custom?.[s.round] ?? pack[s.order[s.round]];
 const isDouble = (s: MeldState) => s.round === s.totalRounds - 1 && s.totalRounds > 1;
 
 export function meldReduce(s: MeldState, input: MeldInput, ctx: MeldCtx): MeldResultOf {
@@ -160,6 +163,7 @@ export function meldView(s: MeldState, now: number): MeldView {
     round: s.round + 1,
     totalRounds: s.totalRounds,
     double: isDouble(s),
+    personal: s.custom?.[s.round] !== undefined,
     phase: s.phase,
     left: p.left,
     right: p.right,
