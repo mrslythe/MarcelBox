@@ -5,16 +5,15 @@ Hosted by Mr. Zam. See [docs/PLAN.md](docs/PLAN.md) for the plan.
 
 ## Game night setup
 
-1. Install [Node.js](https://nodejs.org) 22 or newer (one time).
-2. In this folder, one time: `npm install` then `npm run build`.
-3. Start it: `npm start`. The terminal prints the phone address.
-4. Plug the laptop into the TV, open `http://localhost:3000` in Chrome, click once
-   (turns on sound), press **F** for fullscreen. **M** mutes.
-5. Friends on the same Wi-Fi scan the QR code on the TV. The first to join is the host
-   and picks the game from their phone.
+The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
+**[docs/GAME-NIGHT.md](docs/GAME-NIGHT.md)**. The short version:
 
-If phones can't connect: make sure they're on the same Wi-Fi as the laptop (not a guest
-network), and allow Node through the laptop's firewall when asked.
+1. Install [Node.js](https://nodejs.org) 22 or newer, then run `npm install` in this folder (one time).
+2. Start it: `npm start` (it builds the pages first). The terminal prints the phone address.
+3. Plug the laptop into the TV, open `http://localhost:3000` in Chrome, click once
+   (turns on sound), press **F** for fullscreen. **M** mutes.
+4. Friends on the same Wi-Fi scan the QR code on the TV. The first to join is the host
+   and picks the game from their phone.
 
 ## For development
 

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "tsx watch --ignore client server/index.ts",
     "build": "vite build",
-    "start": "NODE_ENV=production tsx server/index.ts",
+    "start": "vite build && tsx server/index.ts --prod",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "playtest": "node tests/e2e/lobby.playtest.mjs",

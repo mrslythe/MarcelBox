@@ -174,6 +174,8 @@ Each step is pushed with screenshots, and I stop to ask before the next one.
 5. **Game-night guide (free).** One page: laptop to TV (HDMI or casting), start command, joining
    with the QR code, home Wi-Fi checks, what to do if a phone drops, and a 2-minute pre-party
    self-test.
+   **Built:** `docs/GAME-NIGHT.md`. Also fixed `npm start`, which used Mac/Linux-only syntax and would
+   have failed on a Windows laptop; it now builds the pages and starts in one step on any OS.
 6. **Test night with you.** You run it on your laptop over home Wi-Fi with real friends. I give
    you a short feedback list (too long? too slow? which game flopped?), then fix what comes back.
 

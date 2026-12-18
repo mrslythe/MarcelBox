@@ -16,7 +16,7 @@ import { FAKE_DURATIONS, FAKE_TIMED, setFakePack } from './games/fake.ts';
 import { loadFakePack, loadMeldPack, loadOddPack, loadSmartyPack } from './content.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
-const PROD = process.env.NODE_ENV === 'production';
+const PROD = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 const HOST_GRACE_MS = Number(process.env.HOST_GRACE_MS ?? 20_000);
 const ROOM_IDLE_MS = 60 * 60_000;
 // No vowels, so a random code can't spell a word.

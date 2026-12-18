@@ -1,0 +1,85 @@
+# WHAMJAM game night guide
+
+One laptop runs the game and shows it on the TV. Everyone plays on their own phone's browser.
+No app to install, no internet needed beyond your home Wi-Fi.
+
+## Once, before your first game night
+
+1. Install **Node.js 22 or newer** from nodejs.org (the "LTS" button is fine).
+2. Get the WHAMJAM folder onto the laptop (download or `git clone` the repo).
+3. Open a terminal in that folder and run:
+
+   ```
+   npm install
+   ```
+
+## The day of: 2-minute self-test (do it before anyone arrives)
+
+1. Plug the laptop into power and into the TV (see "Laptop to TV" below).
+2. In the WHAMJAM folder, run `npm start`. Wait for **WHAMJAM is on!** It prints two addresses:
+   - `TV screen: http://localhost:3000` (for the laptop)
+   - `Phones: http://192.168.x.x:3000/play` (for phones)
+3. Open **Chrome** on the laptop at `http://localhost:3000`. Click once (this turns the sound on),
+   then press **F** for fullscreen. You should hear the lobby music from the TV.
+4. Take your phone, **on the same Wi-Fi**, scan the QR code on the TV and join with your name.
+   Your face should pop up on the TV.
+5. Pick any game on your phone, press start, play one round, then tap **◀ Quit to games** twice to go
+   back (only the host sees it).
+
+If all five work, you're ready. Leave it running. When friends arrive they just scan the code.
+
+## Laptop to TV
+
+- **HDMI cable (best).** No delay, and the sound comes out of the TV. If the sound still comes from
+  the laptop, pick the TV as the sound output (Windows: speaker icon in the taskbar; Mac: Control
+  Center, Sound).
+- **Casting (works, but second best).** Chrome menu, Cast, "Cast tab". Expect about a second of
+  delay, and on some TVs the sound stays on the laptop.
+- Turn off sleep and the screen saver for the night, and keep the laptop plugged in. Don't close the
+  lid unless your laptop is set to stay awake with the lid closed.
+
+## Joining
+
+- Scan the QR code on the TV, or type the **Phones** address from the terminal and the 4-letter
+  room code.
+- The **first person to join is the host**: they pick the games, skip ahead and can mute the TV.
+- Up to **8 players** per game. Anyone after that joins the **audience**: they still bet, vote or
+  nudge from their phone, depending on the game.
+- Names are max 12 letters. Phones remember the last name used.
+
+## Home Wi-Fi checks
+
+- Phones and laptop must be on the **same Wi-Fi network**. A "Guest" network usually blocks this.
+- First run on a new laptop: when it asks whether **Node** may accept connections, say **Allow**
+  (Windows: tick **Private networks**).
+- If phones can't open the page: turn off the laptop's **VPN**, turn off mobile data on the phone
+  for a moment, and make sure the phone isn't on a different band's guest network.
+- If the laptop switches Wi-Fi networks during the night, stop the game (Ctrl+C) and `npm start`
+  again so the QR code has the right address. Everyone rejoins.
+
+## When something goes wrong
+
+| What happened | What to do |
+|---|---|
+| A phone locked, died or lost Wi-Fi | Just open the page again (or rescan). They get their seat and score back. Use the same browser, not a private tab. |
+| The host's phone dropped | Nothing. After 20 seconds the next player becomes host. If the old host comes back, they're a normal player. |
+| The TV page was refreshed | Fine, it keeps the same room. Click once to turn sound back on. |
+| The TV tab or Chrome was closed | Open `http://localhost:3000` again. This makes a **new room code**, so everyone scans again. |
+| No sound | Click the TV page once. Check the host didn't mute it (🔊 button next to HOST). On the TV page, **M** toggles mute. |
+| Music too loud | On the TV page: **N** turns music off (sound effects stay), **+** / **-** change the volume. |
+| Phone shows "Turn your phone upright" | It's sideways. Turn it upright. |
+| Something is stuck on a screen | The host taps **skip ahead** on their phone. |
+| Everything is broken | Ctrl+C in the terminal, `npm start` again, everyone rescans. Scores of the current game are lost. |
+
+## TV keys
+
+| Key | Does |
+|---|---|
+| F | Fullscreen |
+| M | Mute everything |
+| N | Music on/off (effects stay) |
+| + / - | Volume |
+
+## End of the night
+
+Press **Ctrl+C** in the terminal. That's it. Rooms nobody is using also clear themselves after an hour.
