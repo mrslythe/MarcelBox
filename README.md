@@ -29,6 +29,7 @@ network), and allow Node through the laptop's firewall when asked.
 | `npm run build && npm run playtest:odd` | Bot plays a full Odd One Out game (8 players + 1 audience): caught faker, wrong arrest, hung jury, double round |
 | `npm run build && npm run playtest:fake` | Bot plays a full Fake Facts game (8 players + 1 audience): refused truth, shared lie, locked own lie, exact points, double round |
 | `npm run build && npm run playtest:sound` | Checks the TV sound: every effect loads, music switches per show, volume keys, the host's mute (it can't judge how things sound: use `/soundcheck`) |
+| `npm run build && npm run playtest:phone` | Real-phone situations: keep-awake over plain http, tap / your-turn / error buzzes, iPhone tick fallback, reload mid-answer, lock and unlock, Wi-Fi drop, sideways phone |
 
 ### Adding Smarty Pants prompts
 
@@ -78,3 +79,16 @@ Stings and fanfares briefly lower the music.
 - **Swap a sound:** replace the MP3 with the same name in `client/public/sfx` or `client/public/music`,
   rebuild, and update `CREDITS.md`. Music is by Kevin MacLeod (CC BY 4.0, credited in the lobby);
   effects are Kenney's CC0 packs.
+
+### Phones
+
+- **Screen stays on** during the game. Browsers only offer the proper "keep awake" switch on https
+  pages, and on game night phones open the laptop over plain http, so a tiny silent looping video
+  keeps the screen on instead. If a phone still dims, set its Auto-Lock to a few minutes.
+- **Buzzes:** a tick on every tap, long-short-long when the game is waiting on you (plus a yellow
+  flash around the screen), one nudge at 5 seconds left if you haven't answered, short-short-short
+  when an answer is refused. Android vibrates; iPhones have no vibration for web pages, so they get
+  the flash plus a light tick on taps (iOS 18 and later).
+- **Locked phone or switched apps:** it reconnects the moment you come back, same seat and score.
+  A half-typed answer survives a reload.
+- **Held sideways:** asks you to turn the phone upright.

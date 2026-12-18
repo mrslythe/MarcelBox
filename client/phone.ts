@@ -6,6 +6,7 @@ import { avatarSvg, esc, installBoil, setBodyGame } from './common.ts';
 import { meldPhoneHtml, meldPhoneKey, meldPhoneUpdate, meldPhoneWire } from './meld-phone.ts';
 import { oddPhoneHtml, oddPhoneKey, oddPhoneUpdate, oddPhoneWire } from './odd-phone.ts';
 import { fakePhoneHtml, fakePhoneKey, fakePhoneUpdate, fakePhoneWire } from './fake-phone.ts';
+import { careDebug, installPhoneCare, isMyTurn, restoreDraft, saveDraft, tapTick, vibrate } from './phone-care.ts';
 import { smartyPhoneHtml, smartyPhoneKey, smartyPhoneUpdate, smartyPhoneWire, tickPhoneTimer } from './smarty-phone.ts';
 
 const app = document.getElementById('app')!;
@@ -22,6 +23,21 @@ let busy = false;
 
 const tokenKey = (c: string) => `whamjam:token:${c}`;
 const socket = io();
+
+// Screen awake, haptics, keyboard, orientation. After the phone was locked or in the background the
+// old connection may be dead without knowing it yet, so start a fresh one (the token gets the seat back).
+installPhoneCare({
+  onWake(awayMs) {
+    if (!socket.connected) socket.connect();
+    else if (awayMs > 4000) { socket.disconnect(); socket.connect(); }
+  },
+});
+(window as unknown as { whamjamPhone: () => unknown }).whamjamPhone = () => ({ ...careDebug(), socketId: socket.id, connected: socket.connected });
+let myTurn = false;
+let nudged = '';
+app.addEventListener('input', e => {
+  if (e.target instanceof HTMLInputElement && shown !== 'join') saveDraft(shown, e.target);
+});
 
 // ---------- connection + reconnect ----------
 socket.on('connect', () => {
@@ -70,12 +86,12 @@ function setBusy(b: boolean) {
 }
 
 function buzz() {
-  // Browsers only allow vibration after the person has tapped the page.
-  if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(12);
+  tapTick();
 }
 
 let toastTimer: number | undefined;
 function toast(msg: string) {
+  vibrate([30, 40, 30]);
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
@@ -150,6 +166,7 @@ function render() {
     if (view.meld) meldPhoneWire(app, view, self, act);
     if (view.odd) oddPhoneWire(app, view, self, act);
     if (view.fake) fakePhoneWire(app, act);
+    restoreDraft(shown, app);
   }
   if (view.smarty) smartyPhoneUpdate(app, view, self);
   if (view.meld) meldPhoneUpdate(app, view, self);
@@ -167,10 +184,29 @@ function render() {
   }
   const hostName = app.querySelector<HTMLElement>('.host-name');
   if (hostName) hostName.textContent = view.players.find(p => p.id === view!.hostId)?.name ?? 'the host';
+
+  // Buzz when the game starts waiting on you (your turn to write, vote, pick…).
+  const turn = isMyTurn(app);
+  if (turn && !myTurn) yourTurn();
+  myTurn = turn;
+}
+
+function yourTurn() {
+  vibrate([70, 50, 70]);
+  document.body.classList.remove('your-turn');
+  void document.body.offsetWidth;
+  document.body.classList.add('your-turn');
 }
 
 // Countdown moves between server updates.
-window.setInterval(() => tickPhoneTimer(app, view), 250);
+window.setInterval(() => {
+  tickPhoneTimer(app, view);
+  // One nudge at 5 seconds left if you still haven't done your part.
+  if (myTurn && nudged !== shown && app.querySelector('.sp-secs')?.textContent === '5') {
+    nudged = shown;
+    vibrate([40, 60, 40]);
+  }
+}, 250);
 
 function hostLobby() {
   return `<section class="panel">

@@ -141,3 +141,20 @@ button:disabled { opacity: 0.55; }
 /* host's mute-the-TV button, next to the HOST badge */
 .mute-btn { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font-size: 18px; line-height: 1; padding: 0; margin-left: 8px; display: grid; place-content: center; }
 .mute-btn.on { background: var(--yellow); }
+
+/* "your turn" flash around the screen (with a vibration on Android) */
+body.your-turn::before {
+  content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  border: 8px solid var(--yellow); border-radius: 4px; animation: turn-flash 0.9s ease-out both;
+}
+@keyframes turn-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+/* phones in landscape: ask to turn upright (the layout is made for one thumb, portrait) */
+body.sideways::after {
+  content: 'Turn your phone upright ↻'; position: fixed; inset: 0; z-index: 200; display: grid; place-content: center;
+  background: var(--night); color: var(--yellow); font-family: var(--title); font-size: 30px; text-align: center; padding: 20px;
+}
+
+/* no pull-to-refresh or rubber-band bounce mid-game; no long-press text selection on buttons */
+html, body { overscroll-behavior: none; }
+button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

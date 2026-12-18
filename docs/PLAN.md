@@ -146,6 +146,11 @@ Each step is pushed with screenshots, and I stop to ask before the next one.
    it's your turn, fix iPhone quirks (keyboard covering the input, sound unlock, zoom on focus),
    smooth reconnect after a phone locks or switches apps, and a bot test that locks and unlocks
    phones mid-round.
+   **Built:** keep-awake (Wake Lock on https, a silent looping video on plain http), tap / your-turn /
+   5-second / refused buzzes (Android), a yellow your-turn flash and a switch tick on taps (iPhone,
+   iOS 18+), instant reconnect after a lock or app switch, drafts that survive a reload, the input
+   kept above the keyboard, a turn-upright hint, no pull-to-refresh. Bot test: `playtest:phone`.
+   Not testable here: how it feels on real phones (that's the test night).
 3. **Bigger prompt packs (free).** Double every pack to about 90 entries, then you review the new
    ones before they go in. A check that no fact or prompt repeats inside a game night.
 4. **Art (OpenArt, needs your OK on the budget first).** Seedream 5.5, the model used for all

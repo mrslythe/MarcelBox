@@ -158,15 +158,18 @@ try {
 
   // ===== ROUNDS 3–6 =====
   for (let round = 3; round <= 6; round++) {
-    // Reveal and scores end on their own here. Don't tap through them: a tap that lands just as
-    // the TV auto-advances skips the next screen too (host skipping is covered in rounds 1–2).
-    await tvPhase(tv, 'intro', 30000);
-    const onRound = await tv.waitForFunction(r => document.querySelector('.sp-round')?.textContent.includes(`${r}/6`), round, { timeout: 3000 }).then(() => true, () => false);
-    check(onRound, `Round ${round} intro`);
+    // Reveal, scores and the intro all end on their own here, and the sped-up intro is only 2.4 s:
+    // a slow headless TV can miss it. So check the round number on whichever screen is up.
+    // Don't tap through: a tap that lands as the TV auto-advances skips a screen (rounds 1–2 cover skipping).
+    const onRound = await tv.waitForFunction(r => document.querySelector('.sp-round')?.textContent.includes(`${r}/6`), round, { timeout: 30000 }).then(() => true, () => false);
+    check(onRound, `Round ${round} starts`);
     if (round === 6) {
-      check(await tv.isVisible('.sp-double'), 'Round 6 says DOUBLE POINTS');
-      await tv.waitForTimeout(700);
-      await shot(tv, '06-tv-intro-double');
+      check((await tv.textContent('.sp-round')).includes('×2'), 'Round 6 is marked ×2 (double points)');
+      if (await tv.$('[data-testid="meld-intro"]')) {
+        check(await tv.isVisible('.sp-double'), 'Round 6 intro says DOUBLE POINTS');
+        await tv.waitForTimeout(700);
+        await shot(tv, '06-tv-intro-double');
+      }
     }
     await next(host);
     await tvPhase(tv, 'answer');
