@@ -2,7 +2,8 @@
 import { io } from 'socket.io-client';
 import { GAMES, gameById, type GameInfo } from '../shared/games.ts';
 import { MAX_PLAYERS, type RoomView, type TvRoomInfo } from '../shared/protocol.ts';
-import { Sfx, avatarSvg, esc, installBoil, setBodyGame } from './common.ts';
+import { Sfx, avatarSvg, esc, installBoil, newMarks, setBodyGame } from './common.ts';
+import { MARK_INFO, type MarkId, type Marks } from '../shared/marks.ts';
 import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, setCostume, type Pose } from './mascot.ts';
 import { installStatic } from './tvfx.ts';
 import { meldEnter, meldHtml, meldKey, meldUpdate } from './meld-tv.ts';
@@ -30,6 +31,13 @@ let info: TvRoomInfo | undefined;
 let view: RoomView | undefined;
 let shownScreen = '';
 const seenPlayers = new Set<string>();
+/** Each player's marks as last drawn, and marks that just arrived (they pop in with a caption). */
+const knownMarks = new Map<string, Marks>();
+const freshMarks = new Map<string, { ids: MarkId[]; at: number }>();
+const FRESH_MS = 3600;
+document.addEventListener('animationend', e => {
+  if (e.target instanceof HTMLElement && e.target.classList.contains('mark-pop')) e.target.remove();
+});
 
 // ---------- splash (needed so the browser lets us play sound) ----------
 stage.innerHTML = `
@@ -406,8 +414,21 @@ function update(v: RoomView) {
     if (!p) { html += `<div class="seat empty"><div class="seat-face"></div><span>open</span></div>`; continue; }
     const isNew = !seenPlayers.has(p.id);
     const extra = seatExtras(v, p.id);
+    const now = performance.now();
+    const gained = knownMarks.has(p.id) ? newMarks(knownMarks.get(p.id), p.marks) : [];
+    knownMarks.set(p.id, { ...p.marks });
+    if (gained.length) {
+      freshMarks.set(p.id, { ids: gained, at: now });
+      sfx.play('ding', { delay: 0.2 });
+    }
+    const fresh = freshMarks.get(p.id);
+    const age = fresh ? Math.round(now - fresh.at) : 0;
+    const popping = fresh && age < FRESH_MS ? fresh : null;
+    const pop = popping
+      ? `<div class="mark-pop" style="--age:-${age}ms" data-testid="mark-pop">${popping.ids.map(id => esc(MARK_INFO[id].name)).join(' + ')}!</div>`
+      : '';
     html += `<div class="seat ${isNew ? 'new' : ''} ${p.connected ? '' : 'away'} ${extra.cls}" data-player="${esc(p.name)}">
-      <div class="seat-face">${avatarSvg(p.color, p.face)}</div>
+      <div class="seat-face">${avatarSvg(p.color, p.face, p.marks, popping?.ids, age)}</div>${pop}
       ${p.id === v.hostId ? '<div class="crown">HOST</div>' : ''}
       <span style="--pc:${p.color}">${esc(p.name)}</span>
       ${p.connected ? '' : '<div class="zzz">z z z</div>'}

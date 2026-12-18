@@ -49,6 +49,10 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
 - While the host picks a game, each player's phone asks **3 quick questions about them**. Answer
   or skip; the answers turn up later as **ABOUT YOU** rounds. Nothing typed there shows on the TV
   until a round uses it.
+- Faces **pick up marks** through the night: a crown per win, a halo if you're arrested while
+  innocent, a dunce cap for 3 zero-point rounds, antennae for Mind Meld bullseyes, a bandage when
+  you're caught faking, a bandit mask when your lies fool 3 people, nerd glasses for deep cuts and a
+  cold sweat for coming last. Your phone tells you why when you get one.
 
 ## Home Wi-Fi checks
 

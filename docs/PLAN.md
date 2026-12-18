@@ -223,6 +223,24 @@ Each step is its own commit, and I ask before starting each one.
    things happen: a crown for each win, a bandage when you're caught lying, a halo after being
    wrongly accused, sweat after a big loss, a dunce cap for zero points, and so on. It shows on
    the TV and your phone.
+   **Built:** 8 marks, worked out on the server from tonight's stats (`server/marks.ts`) and sent
+   with each player; drawn over the faces in code (`client/common.ts`):
+
+   | Mark | Earned by |
+   |---|---|
+   | Crown (with a count) | winning a game |
+   | Halo | being arrested while innocent (Odd One Out) |
+   | Dunce cap | 3 rounds with zero points (a crown beats it) |
+   | Antennae | 2 Mind Meld bullseyes |
+   | Bandage | getting caught faking (Odd One Out) |
+   | Bandit mask | lies that fooled 3 people (Fake Facts) |
+   | Nerd glasses | 3 deep cuts (Smarty Pants; the mask covers them) |
+   | Cold sweat | coming last in a game |
+
+   Marks land when a round's scores show or a game ends. On the TV the mark pops onto the seat
+   with its name and a ding; the player's phone face gets it too, with a note saying why. They
+   last all night (until the server stops) and show everywhere a face is drawn. Tests:
+   `marks.test.ts`, `npm run playtest:avatars` (16 checks). Screens: `docs/screens/marks-*.png`.
 4. **Callbacks (free).** Mr. Zam quotes things players typed earlier (*"An hour ago Kat said the
    answer was 'my ex'. Bold."*), and a short **"Previously on WHAMJAM..."** recap with the night's
    best moments plays between games.

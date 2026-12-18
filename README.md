@@ -31,6 +31,7 @@ The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
 | `npm run build && npm run playtest:sound` | Checks the TV sound: every effect loads, music switches per show, volume keys, the host's mute (it can't judge how things sound: use `/soundcheck`) |
 | `npm run build && npm run playtest:phone` | Real-phone situations: keep-awake over plain http, tap / your-turn / error buzzes, iPhone tick fallback, reload mid-answer, lock and unlock, Wi-Fi drop, sideways phone |
 | `npm run build && npm run playtest:about` | Personal prompts: phones answer "about you" questions (save, skip, empty refused), then a Fake Facts round about one player (ABOUT YOU stamp, they sit out, their answer is the truth) |
+| `npm run build && npm run playtest:avatars` | Avatar marks: a Smarty game where faces pick up nerd glasses, a dunce cap, a crown and a cold sweat (TV pop-up, phone note, marks stay in the lobby) |
 
 ### Adding Smarty Pants prompts
 

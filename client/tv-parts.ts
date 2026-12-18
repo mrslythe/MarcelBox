@@ -17,7 +17,7 @@ export const answering = (g: ReturnType<typeof activeGame>) =>
   !!g && ['answer', 'clue', 'vote', 'write', 'pick'].includes(g.phase);
 
 export function face(p: Player | undefined, cls = '') {
-  return p ? `<span class="sp-face ${cls}">${avatarSvg(p.color, p.face)}</span>` : '<span class="sp-face"></span>';
+  return p ? `<span class="sp-face ${cls}">${avatarSvg(p.color, p.face, p.marks)}</span>` : '<span class="sp-face"></span>';
 }
 export function tag(p: Player | undefined) {
   return p ? `<span class="sp-name" style="--pc:${p.color}">${esc(p.name)}</span>` : '<span class="sp-name">???</span>';

@@ -1,5 +1,6 @@
 // Messages between the server, the TV and the phones.
 import type { AboutPrompt } from './about.ts';
+import type { Marks } from './marks.ts';
 import type { FakeMove, FakeView } from './fake.ts';
 import type { MeldMove, MeldView } from './meld.ts';
 import type { OddMove, OddView } from './odd.ts';
@@ -14,6 +15,8 @@ export interface PublicPlayer {
   face: number;
   connected: boolean;
   audience: boolean;
+  /** What their face has picked up tonight (added by the view). */
+  marks?: Marks;
 }
 
 /** What a screen can see. Never contains reconnect tokens; a phone's copy may hold its own secret (odd.me, fake.me). */

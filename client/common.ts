@@ -1,4 +1,5 @@
 // Bits shared by the TV and phone pages.
+import type { MarkId, Marks } from '../shared/marks.ts';
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -70,16 +71,58 @@ const FACES: string[] = [
    ${drop(8, 30, 0.8)}${drop(94, 36, 0.8)}`,
 ];
 
-/** Code-drawn doodle avatar: a wobbly blob in the player's color with one of eight zany faces. */
-export function avatarSvg(color: string, face: number): string {
+/** What each mark looks like, drawn over the face. Order = drawing order (later ones on top). */
+const MARK_ART: Record<MarkId, (count: number, marks: Marks) => string> = {
+  sweat: () => `<g class="mk-slide">${drop(4, 26, 1.3)}</g>`,
+  glasses: () => `<g fill="rgba(255,255,255,.3)" ${INK} stroke-width="5">
+    <circle cx="33" cy="44" r="13"/><circle cx="67" cy="44" r="13"/></g>
+    <path d="M46 42 Q50 38 54 42 M20 42 L8 38 M80 42 L92 38" fill="none" ${INK} stroke-width="5"/>`,
+  mask: () => `<path d="M8 38 Q50 28 92 38 L90 52 Q70 58 58 48 Q50 43 42 48 Q30 58 10 52 Z" fill="#111"/>
+    <ellipse cx="32" cy="44" rx="8" ry="5" fill="#fff"/><ellipse cx="68" cy="44" rx="8" ry="5" fill="#fff"/>
+    <circle cx="34" cy="44" r="2.5"/><circle cx="70" cy="44" r="2.5"/>
+    <path d="M90 40 Q100 34 104 42 M90 48 Q100 52 102 60" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>`,
+  // (no rotate() here: the avatar CSS gives every <g> its own transform origin)
+  bandage: () => `<path d="M66 12 L88 32 M88 12 L66 32" fill="none" stroke="#111" stroke-width="15" stroke-linecap="round"/>
+    <path d="M66 12 L88 32 M88 12 L66 32" fill="none" stroke="#f6c79a" stroke-width="8" stroke-linecap="round"/>
+    <rect x="73.5" y="18.5" width="7" height="7" fill="#e3a272"/>`,
+  antennae: () => `<path d="M38 9 Q34 -4 24 -10 M62 9 Q66 -4 76 -10" fill="none" ${INK} stroke-width="4"/>
+    <g class="mk-blink"><circle cx="23" cy="-11" r="6" fill="#5ff2c8" ${INK} stroke-width="3"/><circle cx="77" cy="-11" r="6" fill="#5ff2c8" ${INK} stroke-width="3"/></g>`,
+  dunce: () => `<path d="M30 12 L60 -32 L70 10 Q50 16 30 12 Z" fill="#fff" ${INK}/>
+    <path d="M45 -10 L64 -8 M37 1 L67 0" stroke="#ff5fa2" stroke-width="4"/>
+    <circle cx="60" cy="-33" r="5" fill="#ff5fa2" ${INK} stroke-width="2.5"/>`,
+  crown: n => `<g class="mk-shine"><path d="M28 12 L24 -12 L38 -1 L50 -18 L62 -1 L76 -12 L72 12 Z" fill="#ffd23f" ${INK}/>
+    <circle cx="50" cy="3" r="4" fill="#ff5fa2" ${INK} stroke-width="2"/><circle cx="36" cy="5" r="3" fill="#5ff2c8" ${INK} stroke-width="2"/><circle cx="64" cy="5" r="3" fill="#5ff2c8" ${INK} stroke-width="2"/></g>
+    ${n > 1 ? `<circle cx="84" cy="-8" r="10" fill="#fff" ${INK} stroke-width="3"/><text x="84" y="-3.5" text-anchor="middle" font-family="Bungee, sans-serif" font-size="13" fill="#111">${n}</text>` : ''}`,
+  halo: (_n, m) => {
+    const y = m.crown || m.dunce || m.antennae ? -24 : -8;
+    return `<g class="mk-float"><ellipse cx="50" cy="${y}" rx="24" ry="6" fill="none" stroke="#111" stroke-width="9"/>
+      <ellipse cx="50" cy="${y}" rx="24" ry="6" fill="none" stroke="#ffe14d" stroke-width="4.5"/></g>`;
+  },
+};
+const MARK_ORDER: MarkId[] = ['sweat', 'glasses', 'mask', 'bandage', 'antennae', 'dunce', 'crown', 'halo'];
+
+/**
+ * Code-drawn doodle avatar: a wobbly blob in the player's color with one of eight zany faces, plus
+ * the marks it has picked up tonight. `fresh` marks play a pop-in; `freshAge` (ms) keeps that
+ * animation in step when the seat is redrawn mid-pop.
+ */
+export function avatarSvg(color: string, face: number, marks: Marks = {}, fresh: readonly string[] = [], freshAge = 0): string {
   const n = ((face % FACES.length) + FACES.length) % FACES.length;
+  const extras = MARK_ORDER.filter(id => marks[id]).map(id =>
+    `<g class="mk mk-${id}${fresh.includes(id) ? ' fresh' : ''}" style="--age:-${freshAge}ms">${MARK_ART[id](marks[id] ?? 1, marks)}</g>`).join('');
   return `<svg viewBox="-12 -12 124 124" class="avatar face-${n} ${FACE_NAMES[n]}" aria-hidden="true">
     <g class="face-body">
       <path d="M50 6 C78 6 94 26 92 52 C90 80 74 95 50 94 C24 93 8 78 8 52 C8 24 24 6 50 6 Z"
         fill="${color}" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
-      ${FACES[n]}
+      ${FACES[n]}${extras}
     </g>
   </svg>`;
+}
+
+/** Marks that went up between two snapshots of one player. */
+export function newMarks(before: Marks | undefined, after: Marks | undefined): MarkId[] {
+  if (!after) return [];
+  return (Object.keys(after) as MarkId[]).filter(id => (after[id] ?? 0) > (before?.[id] ?? 0));
 }
 
 /** The "line boil" filter: outlines jitter a few times a second like hand-drawn animation. */

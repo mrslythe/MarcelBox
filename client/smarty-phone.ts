@@ -40,7 +40,7 @@ export function smartyPhoneHtml(v: RoomView, me: Player, isHost: boolean): strin
           <div class="sp-timer-ph"><span class="sp-secs"></span>s</div>
           <h2>Who will score the most?</h2>
           <div class="bet-list">${seated.map(p => `<button class="bet-btn ${myBet === p.id ? 'selected' : ''}" data-move="bet" data-target="${p.id}" style="--pc:${p.color}">
-            <span class="bet-face">${avatarSvg(p.color, p.face)}</span>${esc(p.name)}</button>`).join('')}</div>
+            <span class="bet-face">${avatarSvg(p.color, p.face, p.marks)}</span>${esc(p.name)}</button>`).join('')}</div>
         </section>`;
       }
       if (answered) {

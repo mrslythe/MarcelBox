@@ -3,7 +3,8 @@ import { io } from 'socket.io-client';
 import { GAMES, gameById } from '../shared/games.ts';
 import { ABOUT_MAX } from '../shared/about.ts';
 import { NAME_MAX, type ActionReply, type JoinReply, type PlayerAction, type RoomView } from '../shared/protocol.ts';
-import { avatarSvg, esc, installBoil, setBodyGame } from './common.ts';
+import { avatarSvg, esc, installBoil, newMarks, setBodyGame } from './common.ts';
+import { MARK_INFO, type Marks } from '../shared/marks.ts';
 import { meldPhoneHtml, meldPhoneKey, meldPhoneUpdate, meldPhoneWire } from './meld-phone.ts';
 import { oddPhoneHtml, oddPhoneKey, oddPhoneUpdate, oddPhoneWire } from './odd-phone.ts';
 import { fakePhoneHtml, fakePhoneKey, fakePhoneUpdate, fakePhoneWire } from './fake-phone.ts';
@@ -137,11 +138,16 @@ function showError(msg: string) {
   if (el) el.textContent = msg;
 }
 
+let myMarks: Marks | null = null;
+
 function render() {
   if (!me || !view) return;
   const self = view.players.find(p => p.id === me!.playerId);
   if (!self) return;
   const isHost = view.hostId === self.id;
+  // Your face just picked up a mark (not on the first view after joining or a reload).
+  const gained = myMarks ? newMarks(myMarks, self.marks) : [];
+  myMarks = { ...self.marks };
   const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}:${view.about?.id ?? ''}` +
     (view.smarty ? ':' + smartyPhoneKey(view, self) : '') + (view.meld ? ':' + meldPhoneKey(view, self) : '') + (view.odd ? ':' + oddPhoneKey(view, self) : '') + (view.fake ? ':' + fakePhoneKey(view, self) : '');
 
@@ -150,7 +156,7 @@ function render() {
     setBodyGame(view.phase === 'lobby' ? '' : view.selectedGame);
     document.body.dataset.screen = view.phase;
     const head = `<header class="me">
-        <div class="me-face">${avatarSvg(self.color, self.face)}</div>
+        <div class="me-face">${avatarSvg(self.color, self.face, self.marks)}</div>
         <div class="me-name" style="--pc:${self.color}">${esc(self.name)}</div>
         ${isHost ? '<div class="badge">HOST</div><button class="mute-btn" data-act="mute" data-testid="host-mute" aria-label="Mute the TV"></button>' : ''}
         ${self.audience ? '<div class="badge aud">AUDIENCE</div>' : ''}
@@ -169,6 +175,11 @@ function render() {
     if (view.odd) oddPhoneWire(app, view, self, act);
     if (view.fake) fakePhoneWire(app, act);
     restoreDraft(shown, app);
+  }
+  if (gained.length) {
+    const face = app.querySelector<HTMLElement>('.me-face');
+    if (face) face.innerHTML = avatarSvg(self.color, self.face, self.marks, gained);
+    toast(`New on your face: ${gained.map(id => `${MARK_INFO[id].name} (${MARK_INFO[id].why})`).join(', ')}`);
   }
   if (view.smarty) smartyPhoneUpdate(app, view, self);
   if (view.meld) meldPhoneUpdate(app, view, self);

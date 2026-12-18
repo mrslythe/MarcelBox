@@ -93,3 +93,13 @@ body {
 @keyframes av-brow { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-5px); } 90% { transform: translateY(0); } }
 @keyframes av-chatter { 0% { transform: translateY(0); } 100% { transform: translateY(1.5px); } }
 @keyframes av-drip { to { stroke-dashoffset: -10; } }
+
+/* Night marks on the avatars (crown, halo, bandage...). A fresh one pops in. */
+.avatar .mk { transform-box: view-box; transform-origin: 50px 30px; }
+.avatar .mk.fresh { animation: mk-pop 0.9s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: var(--age, 0ms); }
+.avatar .mk-float { animation: av-float 2.2s ease-in-out infinite; }
+.avatar .mk-blink { animation: av-twinkle 1.4s ease-in-out infinite; }
+.avatar .mk-slide { animation: mk-slide 2s ease-in infinite; }
+@keyframes mk-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; } }
+@keyframes mk-slide { 0%, 30% { transform: translateY(0); opacity: 1; } 90% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .avatar .mk, .avatar .mk * { animation: none !important; } }

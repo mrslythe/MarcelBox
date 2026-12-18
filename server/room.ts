@@ -12,6 +12,7 @@ import { oddReduce, oddView, startOdd, type OddState } from './games/odd.ts';
 import { fakeReduce, fakeView, startFake, type FakeState } from './games/fake.ts';
 import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState } from './games/smarty.ts';
 import { emptyNight, observe, type Night } from './night.ts';
+import { nightMarks } from './marks.ts';
 import { placeCustom } from './games/order.ts';
 import {
   aboutProblem, assignQuestions, cleanAbout, fakePersonal, meldPersonal, nextQuestion, oddPersonal,
@@ -376,11 +377,12 @@ function hostAction(
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, night: _night, about, personalUsed: _used, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, ...rest } = state;
+  const marks = nightMarks(night);
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
     ...rest,
-    players: state.players.map(p => ({ ...p })),
+    players: state.players.map(p => ({ ...p, marks: marks[p.id] ?? {} })),
     about: viewer ? nextQuestion(about[viewer]) : null,
     smarty: smarty ? smartyView(smarty, now) : null,
     meld: meld ? meldView(meld, now) : null,

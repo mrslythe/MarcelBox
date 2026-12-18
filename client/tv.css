@@ -102,7 +102,8 @@ body { overflow: hidden; }
 .seat.empty span { background: none; border: none; color: #ffffff60; }
 .seat.away .seat-face { opacity: 0.35; filter: grayscale(1); }
 .zzz { position: absolute; top: 0; right: 14px; font-size: 22px; color: var(--sky); animation: wobble 1.5s infinite; }
-.crown { position: absolute; top: -18px; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 8px; padding: 0 8px; font-size: 18px; font-family: var(--title); transform: rotate(-6deg); }
+/* left of the head, so a crown mark on a winning host stays visible */
+.crown { position: absolute; top: -10px; left: 2px; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 8px; padding: 0 8px; font-size: 18px; font-family: var(--title); transform: rotate(-6deg); }
 .audience-count { font-size: 28px; align-self: center; margin-left: 20px; }
 .hidden { display: none; }
 
@@ -565,3 +566,12 @@ body { background: #120b22; }
 /* Personal rounds: made from the players' own answers or tonight's history */
 .sp-about { display: inline-block; font-family: var(--title); font-size: 44px; color: #fff; background: var(--pink); border: 5px solid var(--ink); border-radius: 14px; padding: 2px 22px; margin: 6px auto; transform: rotate(-3deg); -webkit-text-stroke: 1.5px var(--ink); animation: stamp 0.5s 0.5s both, breathe 1.2s 1s infinite; }
 .sp-round .sp-about-chip { background: var(--pink); color: #fff; font-style: normal; font-size: 0.7em; padding: 0 8px; margin-left: 8px; border: 3px solid var(--ink); border-radius: 6px; }
+
+/* A mark just landed on a face: its name pops up over the seat for a few seconds. */
+.mark-pop { position: absolute; bottom: 178px; left: 50%; white-space: nowrap; z-index: 5; font-family: var(--title); font-size: 17px;
+  color: var(--ink); background: var(--yellow); border: 4px solid var(--ink); border-radius: 10px; padding: 2px 12px; box-shadow: 4px 4px 0 var(--ink);
+  animation: mark-pop 3.6s ease-out both; animation-delay: var(--age, 0ms); pointer-events: none; }
+@keyframes mark-pop {
+  0% { transform: translate(-50%, 20px) scale(0); opacity: 0; } 10% { transform: translate(-50%, 0) scale(1.15) rotate(-4deg); opacity: 1; }
+  18% { transform: translate(-50%, 0) scale(1) rotate(-4deg); } 85% { opacity: 1; } 100% { transform: translate(-50%, -14px) rotate(-4deg); opacity: 0; }
+}

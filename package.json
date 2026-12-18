@@ -17,7 +17,8 @@
     "playtest:fake": "node tests/e2e/fake.playtest.mjs",
     "playtest:sound": "node tests/e2e/sound.playtest.mjs",
     "playtest:phone": "node tests/e2e/phone.playtest.mjs",
-    "playtest:about": "node tests/e2e/about.playtest.mjs"
+    "playtest:about": "node tests/e2e/about.playtest.mjs",
+    "playtest:avatars": "node tests/e2e/avatars.playtest.mjs"
   },
   "engines": {
     "node": ">=22"

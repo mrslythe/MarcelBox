@@ -191,6 +191,7 @@ export interface PlayerStats {
   zeroRounds: number; // took part, scored nothing
   blanks: number; // didn't answer when they could have
   words: number; // everything they typed, in words
+  lastPlaces: number; // finished a game alone at the bottom (3+ players, not everyone tied)
   // Smarty Pants
   offList: number;
   deepCuts: number; // answers in the bottom (least known) third of the list
@@ -214,7 +215,7 @@ export interface PlayerStats {
 }
 
 const blankStats = (): PlayerStats => ({
-  games: 0, wins: 0, points: 0, rounds: 0, roundWins: 0, zeroRounds: 0, blanks: 0, words: 0,
+  games: 0, wins: 0, points: 0, rounds: 0, roundWins: 0, zeroRounds: 0, blanks: 0, words: 0, lastPlaces: 0,
   offList: 0, deepCuts: 0, meldRounds: 0, bullseyes: 0, totalDistance: 0,
   fakerRounds: 0, caughtLying: 0, escaped: 0, stoleWord: 0, wrongAccusations: 0, rightAccusations: 0, wronglyArrested: 0,
   liesWritten: 0, fooledOthers: 0, fellFor: 0, foundTruth: 0,
@@ -234,6 +235,10 @@ export function nightStats(night: Night): Record<string, PlayerStats> {
       p.points += pts;
     }
     for (const id of g.winners) get(id).wins++;
+    const all = Object.entries(g.scores);
+    const low = Math.min(...all.map(([, v]) => v));
+    const bottom = all.filter(([, v]) => v === low);
+    if (all.length >= 3 && bottom.length === 1 && low < Math.max(...all.map(([, v]) => v))) get(bottom[0][0]).lastPlaces++;
   }
 
   for (const r of night.rounds) {

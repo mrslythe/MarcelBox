@@ -99,7 +99,7 @@ export function oddPhoneHtml(v: RoomView, me: Player, isHost: boolean): string {
         <div class="bet-list oo-suspects">${suspects.map(p => {
           const clue = o.clues.find(c => c.playerId === p.id)?.text;
           return `<button class="bet-btn" data-move="vote" data-target="${p.id}" style="--pc:${p.color}">
-            <span class="bet-face">${avatarSvg(p.color, p.face)}</span>${esc(p.name)}<small>${clue ? esc(clue) : 'no clue'}</small></button>`;
+            <span class="bet-face">${avatarSvg(p.color, p.face, p.marks)}</span>${esc(p.name)}<small>${clue ? esc(clue) : 'no clue'}</small></button>`;
         }).join('')}</div>
         ${o.me?.faker ? '<p class="sub small">Vote like you\'re innocent.</p>' : ''}
       </section>`;
