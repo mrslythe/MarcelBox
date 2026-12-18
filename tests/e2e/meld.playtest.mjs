@@ -158,10 +158,9 @@ try {
 
   // ===== ROUNDS 3–6 =====
   for (let round = 3; round <= 6; round++) {
-    await next(host); // reveal → scores
-    await tvPhase(tv, 'scores');
-    await next(host);
-    await tvPhase(tv, 'intro');
+    // Reveal and scores end on their own here. Don't tap through them: a tap that lands just as
+    // the TV auto-advances skips the next screen too (host skipping is covered in rounds 1–2).
+    await tvPhase(tv, 'intro', 30000);
     const onRound = await tv.waitForFunction(r => document.querySelector('.sp-round')?.textContent.includes(`${r}/6`), round, { timeout: 3000 }).then(() => true, () => false);
     check(onRound, `Round ${round} intro`);
     if (round === 6) {
@@ -177,9 +176,7 @@ try {
   }
   const doubled = await tv.$$eval('.mm-band span', els => Math.max(...els.map(e => Number(e.textContent))));
   check(doubled === 200, `Round 6 rings are worth double (bullseye ${doubled})`);
-  await next(host);
-  await tvPhase(tv, 'scores');
-  await next(host);
+  await tvPhase(tv, 'scores', 30000); // reveal and scores end on their own (see rounds 3–6)
 
   // ===== FINAL =====
   await tvPhase(tv, 'final');

@@ -104,107 +104,191 @@ export function installBoil() {
   setInterval(() => noise.setAttribute('seed', String((seed = (seed % 3) + 1))), 125);
 }
 
-/** Tiny synth sound effects, no files needed. Each play varies pitch a little so repeats stay fresh. */
+/** Every sound file in client/public/sfx (CC0, see CREDITS.md). */
+export const SFX_NAMES = [
+  'tap', 'cursor', 'select', 'back', 'boop', 'buzzer', 'tock', 'tock-last', 'ding', 'whoosh', 'flash', 'fanfare',
+  'sting-smarty-pants', 'fanfare-smarty-pants', 'sting-mind-meld', 'fanfare-mind-meld',
+  'sting-odd-one-out', 'fanfare-odd-one-out', 'sting-fake-facts', 'fanfare-fake-facts',
+] as const;
+type SfxName = (typeof SFX_NAMES)[number];
+
+/** One music loop per show plus the lobby (client/public/music, CC BY 4.0, see CREDITS.md). */
+export const MUSIC_TRACKS = ['lobby', 'smarty-pants', 'mind-meld', 'odd-one-out', 'fake-facts'] as const;
+
+const MUSIC_LEVEL = 0.32; // music sits under the sound effects and people talking
+const DUCK_LEVEL = 0.35; // share of the music level left while a sting or fanfare plays
+
+/**
+ * The TV's sound: sample-based effects plus a music loop per show, through one volume control.
+ * Each effect varies its pitch a little so repeats stay fresh. Stings and fanfares duck the music.
+ */
 export class Sfx {
   private ctx?: AudioContext;
-  muted = false;
+  private master?: GainNode;
+  private fx?: GainNode;
+  private buffers = new Map<string, AudioBuffer>();
+  private music?: Music;
+  /** Which show's stings and fanfares to use (the selected game id, or '' for the lobby). */
+  show = '';
+  private _volume = 1;
+  private _muted = false;
+  private _musicOn = true;
+
+  get muted() { return this._muted; }
+  set muted(m: boolean) { this._muted = m; this.applyVolume(); }
+  get volume() { return this._volume; }
+  set volume(v: number) { this._volume = Math.max(0, Math.min(1, v)); this.applyVolume(); }
+  get musicOn() { return this._musicOn; }
+  set musicOn(on: boolean) { this._musicOn = on; this.music?.enable(on); }
 
   unlock() {
-    this.ctx ??= new AudioContext();
+    if (!this.ctx) {
+      this.ctx = new AudioContext();
+      this.master = this.ctx.createGain();
+      this.master.connect(this.ctx.destination);
+      this.fx = this.ctx.createGain();
+      this.fx.connect(this.master);
+      this.applyVolume();
+      this.music = new Music(this.ctx, this.master);
+      this.music.enable(this._musicOn);
+      for (const n of SFX_NAMES) void this.load(n);
+    }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
   }
 
-  private tone(freq: number, dur: number, type: OscillatorType, slideTo?: number, gain = 0.18, delay = 0) {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
-    const amp = this.ctx.createGain();
-    const vary = 1 + (Math.random() - 0.5) * 0.08;
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq * vary, t);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo * vary, t + dur);
-    amp.gain.setValueAtTime(gain, t);
-    amp.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(amp).connect(this.ctx.destination);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
+  /** Switch the music to this show's loop ('' = lobby). Crossfades; a no-op if it's already playing. */
+  track(gameId: string) {
+    this.music?.play((MUSIC_TRACKS as readonly string[]).includes(gameId) ? gameId : 'lobby');
   }
 
-  pop() { this.tone(520, 0.12, 'square', 880, 0.12); }
-  tick() { this.tone(900, 0.05, 'triangle', undefined, 0.1); }
-  select() { this.tone(300, 0.25, 'sawtooth', 1200, 0.1); this.tone(1200, 0.15, 'triangle', 1600, 0.08, 0.18); }
-  back() { this.tone(700, 0.2, 'triangle', 250, 0.12); }
-  boop() { this.tone(200, 0.18, 'square', 140, 0.1); }
-  fanfare() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'square', undefined, 0.09, i * 0.11)); }
-  /** Countdown tick for the last seconds. */
-  tock(last = false) { this.tone(last ? 1320 : 660, 0.07, 'square', undefined, 0.08); }
-  /** Higher and longer the more points. */
-  ding(points: number) {
-    const n = points >= 150 ? 4 : points >= 70 ? 3 : 2;
-    for (let i = 0; i < n; i++) this.tone(660 * 2 ** (i / 4), 0.16, 'triangle', undefined, 0.12, i * 0.07);
-  }
-  buzzer() { this.tone(140, 0.42, 'sawtooth', 90, 0.14); }
-
-  /** Each game's signature sound, played on its overview and round intros. */
-  sting(gameId: string) {
-    switch (gameId) {
-      case 'smarty-pants': // school bell: a fast metallic ring
-        for (let i = 0; i < 16; i++) {
-          this.tone(1760, 0.06, 'triangle', undefined, 0.08, i * 0.045);
-          this.tone(2640, 0.05, 'sine', undefined, 0.04, i * 0.045);
-        }
-        break;
-      case 'mind-meld': // spooky theremin swoop with vibrato
-        this.theremin([330, 660, 495, 880], 1.6);
-        break;
-      case 'odd-one-out': // noir jazz stab: a minor 7th chord and a walking bass note
-        [146.8, 174.6, 220, 261.6].forEach(f => this.tone(f * 2, 0.5, 'sawtooth', undefined, 0.05));
-        this.tone(73.4, 0.6, 'triangle', 65.4, 0.2, 0.05);
-        break;
-      case 'fake-facts': // camera flash: charge-up whine, then a pop of noise
-        this.tone(1800, 0.35, 'sine', 6000, 0.05);
-        this.noise(0.18, 0.25, 0.36);
-        break;
-    }
+  /** Read-only snapshot for the bot playtests. */
+  debug() {
+    return {
+      context: this.ctx?.state ?? 'none',
+      loaded: this.buffers.size,
+      gain: this.master?.gain.value ?? 0,
+      muted: this._muted,
+      volume: this._volume,
+      ...(this.music?.debug() ?? { track: '', playing: false, musicOn: this._musicOn }),
+    };
   }
 
-  private theremin(notes: number[], dur: number) {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const lfo = this.ctx.createOscillator();
-    const depth = this.ctx.createGain();
-    const amp = this.ctx.createGain();
-    osc.type = 'sine';
-    lfo.frequency.value = 6;
-    depth.gain.value = 12;
-    lfo.connect(depth).connect(osc.frequency);
-    notes.forEach((f, i) => osc.frequency.linearRampToValueAtTime(f, t + (dur * i) / notes.length + 0.05));
-    amp.gain.setValueAtTime(0.001, t);
-    amp.gain.exponentialRampToValueAtTime(0.16, t + 0.15);
-    amp.gain.setValueAtTime(0.16, t + dur - 0.3);
-    amp.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(amp).connect(this.ctx.destination);
-    osc.start(t); lfo.start(t);
-    osc.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  private applyVolume() {
+    if (!this.ctx || !this.master) return;
+    const v = this._muted ? 0 : this._volume ** 2; // squared so the steps sound even
+    this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
   }
 
-  private noise(dur: number, gain: number, delay = 0) {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime + delay;
-    const buf = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * dur), this.ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  private async load(name: string) {
+    try {
+      const res = await fetch(`/sfx/${name}.mp3`);
+      if (!res.ok) return;
+      this.buffers.set(name, await this.ctx!.decodeAudioData(await res.arrayBuffer()));
+    } catch { /* a missing sound is never fatal */ }
+  }
+
+  /** Play a sample. Returns its length in seconds (0 if it couldn't play). */
+  play(name: SfxName, opts: { rate?: number; gain?: number; delay?: number; vary?: boolean } = {}) {
+    const buf = this.buffers.get(name);
+    if (!buf || !this.ctx || !this.fx || this.ctx.state !== 'running') return 0;
     const src = this.ctx.createBufferSource();
     const amp = this.ctx.createGain();
     src.buffer = buf;
-    amp.gain.value = gain;
-    src.connect(amp).connect(this.ctx.destination);
-    src.start(t);
+    src.playbackRate.value = (opts.rate ?? 1) * (opts.vary === false ? 1 : 1 + (Math.random() - 0.5) * 0.08);
+    amp.gain.value = opts.gain ?? 0.8;
+    src.connect(amp).connect(this.fx);
+    src.start(this.ctx.currentTime + (opts.delay ?? 0));
+    return buf.duration / src.playbackRate.value;
   }
-  whoosh() { this.tone(180, 0.3, 'sawtooth', 1400, 0.05); }
+
+  private big(name: SfxName) {
+    const dur = this.play(name, { gain: 1, vary: false });
+    if (dur) this.music?.duck(dur + 0.3);
+  }
+
+  pop() { this.play('tap', { gain: 0.7 }); }
+  tick() { this.play('cursor', { gain: 0.7 }); }
+  select() { this.play('select'); }
+  back() { this.play('back'); }
+  boop() { this.play('boop'); }
+  buzzer() { this.play('buzzer'); }
+  whoosh() { this.play('whoosh', { gain: 0.6 }); }
   /** A quick camera flash (Fake Facts stamps). */
-  flash() { this.tone(2400, 0.12, 'sine', 5000, 0.04); this.noise(0.12, 0.2, 0.1); }
+  flash() { this.play('flash'); }
+  /** Countdown tick for the last seconds. */
+  tock(last = false) { this.play(last ? 'tock-last' : 'tock', { vary: false }); }
+  /** Higher and more of them the more points. */
+  ding(points: number) {
+    const n = points >= 150 ? 4 : points >= 70 ? 3 : 2;
+    for (let i = 0; i < n; i++) this.play('ding', { rate: 2 ** (i / 4), delay: i * 0.08, gain: 0.7 });
+  }
+  /** The current show's big-moment jingle (game start, winners, perfect rounds). */
+  fanfare() {
+    this.big((SFX_NAMES as readonly string[]).includes(`fanfare-${this.show}`) ? (`fanfare-${this.show}` as SfxName) : 'fanfare');
+  }
+  /** Each game's signature sound, played on its overview and round intros. */
+  sting(gameId: string) {
+    const name = `sting-${gameId}`;
+    if ((SFX_NAMES as readonly string[]).includes(name)) this.big(name as SfxName);
+  }
+}
+
+/** Looping music through Web Audio, so it can crossfade between shows and duck under stings. */
+class Music {
+  private current?: { name: string; el: HTMLAudioElement; gain: GainNode };
+  private on = true;
+  private duckUntil = 0;
+
+  constructor(private ctx: AudioContext, private out: AudioNode) {}
+
+  enable(on: boolean) {
+    this.on = on;
+    if (!this.current) return;
+    if (on) void this.current.el.play().catch(() => {});
+    this.level(this.current.gain, on ? this.target() : 0, 0.4);
+    if (!on) window.setTimeout(() => !this.on && this.current?.el.pause(), 1200);
+  }
+
+  play(name: string) {
+    if (this.current?.name === name) return;
+    const old = this.current;
+    if (old) {
+      this.level(old.gain, 0, 0.5);
+      window.setTimeout(() => { old.el.pause(); old.gain.disconnect(); }, 2500);
+    }
+    const el = new Audio(`/music/${name}.mp3`);
+    el.loop = true;
+    el.preload = 'auto';
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    this.ctx.createMediaElementSource(el).connect(gain).connect(this.out);
+    this.current = { name, el, gain };
+    if (!this.on) return;
+    void el.play().catch(() => {});
+    this.level(gain, this.target(), 0.6);
+  }
+
+  /** Dip the music for a few seconds, then bring it back. */
+  duck(seconds: number) {
+    if (!this.current || !this.on) return;
+    const until = this.ctx.currentTime + seconds;
+    this.duckUntil = Math.max(this.duckUntil, until);
+    const g = this.current.gain.gain;
+    g.cancelScheduledValues(this.ctx.currentTime);
+    g.setTargetAtTime(MUSIC_LEVEL * DUCK_LEVEL, this.ctx.currentTime, 0.06);
+    g.setTargetAtTime(MUSIC_LEVEL, this.duckUntil, 0.4);
+  }
+
+  debug() {
+    return { track: this.current?.name ?? '', playing: !!this.current && !this.current.el.paused, musicOn: this.on };
+  }
+
+  private target() { return this.ctx.currentTime < this.duckUntil ? MUSIC_LEVEL * DUCK_LEVEL : MUSIC_LEVEL; }
+
+  private level(gain: GainNode, to: number, timeConstant: number) {
+    gain.gain.cancelScheduledValues(this.ctx.currentTime);
+    gain.gain.setTargetAtTime(to, this.ctx.currentTime, timeConstant);
+  }
 }
 
 /** Server clock as seen from this screen: views carry serverNow, deadlines are server times. */

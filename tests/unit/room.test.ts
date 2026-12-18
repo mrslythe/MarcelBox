@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRoom, reduce, type RoomAction, type RoomState } from '../../server/room.ts';
+import { createRoom, reduce, toView, type RoomAction, type RoomState } from '../../server/room.ts';
 import { setOddPack } from '../../server/games/odd.ts';
 
 setOddPack([{ id: 'x', category: 'Breakfast foods', word: 'Waffles' }]);
@@ -77,6 +77,16 @@ describe('host controls', () => {
     const s = run(lobby(), { type: 'setConnected', playerId: 'p3', connected: false },
       { type: 'select', playerId: 'h' }).state;
     expect(reduce(s, { type: 'start', playerId: 'h' }).error).toMatch(/at least 3/);
+  });
+
+  it('only the host can mute the TV, in any phase, and it shows in the view', () => {
+    const lobby = run(createRoom('BCDF'), join('a'), join('b')).state;
+    expect(lobby.muted).toBe(false);
+    expect(reduce(lobby, { type: 'mute', playerId: 'b', muted: true }).error).toMatch(/host/i);
+    const muted = run(lobby, { type: 'select', playerId: 'a' }, { type: 'mute', playerId: 'a', muted: true }).state;
+    expect(muted.muted).toBe(true);
+    expect(toView(muted).muted).toBe(true);
+    expect(reduce(muted, { type: 'mute', playerId: 'a', muted: false }).state.muted).toBe(false);
   });
 
   it('a repeated select is rejected (double-tap safe)', () => {

@@ -138,6 +138,10 @@ Each step is pushed with screenshots, and I stop to ask before the next one.
    and add a short music loop per show (quiz-show bounce, cosmic hotline hum, noir jazz, tabloid
    newsroom) plus a lobby loop. Music ducks under reveals and stings. TV gets a mute and volume
    button; the host's phone can mute too. Everything credited in `CREDITS.md`.
+   **Built:** 20 Kenney CC0 effects (each show has its own jingle family: pizzicato, steel drum,
+   sax, hip-hop hits) and 5 Kevin MacLeod loops (CC BY 4.0: "Monkeys Spinning Monkeys", "Fluffing
+   a Duck", "Ether Vox", "Night on the Docks - Sax", "Sneaky Snitch"). TV keys M / N / + / -, a
+   corner speaker button, host mute on the phone, a `/soundcheck` page to hear everything.
 2. **Phone hardening (free).** Keep phone screens awake during a game, vibrate on taps and when
    it's your turn, fix iPhone quirks (keyboard covering the input, sound unlock, zoom on focus),
    smooth reconnect after a phone locks or switches apps, and a bot test that locks and unlocks

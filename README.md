@@ -28,6 +28,7 @@ network), and allow Node through the laptop's firewall when asked.
 | `npm run build && npm run playtest:meld` | Bot plays a full Mind Meld game (8 players + 1 audience) with a test pack and faster timers |
 | `npm run build && npm run playtest:odd` | Bot plays a full Odd One Out game (8 players + 1 audience): caught faker, wrong arrest, hung jury, double round |
 | `npm run build && npm run playtest:fake` | Bot plays a full Fake Facts game (8 players + 1 audience): refused truth, shared lie, locked own lie, exact points, double round |
+| `npm run build && npm run playtest:sound` | Checks the TV sound: every effect loads, music switches per show, volume keys, the host's mute (it can't judge how things sound: use `/soundcheck`) |
 
 ### Adding Smarty Pants prompts
 
@@ -64,3 +65,16 @@ goes, plus the answer: `{ "fact": "Ancient Romans used ____ as mouthwash.", "ans
 Keep answers short (lies are capped at 40 characters). Add `"aliases"` for other spellings, so a
 player can't sneak the truth in as a lie. Each game picks 5 at random. Run `npm test` afterwards to
 check the file loads. Rules: `docs/games/fake-facts.md`.
+
+### Sound and music
+
+The TV plays the sound; phones stay silent. Each show has its own music loop, and the lobby has one too.
+Stings and fanfares briefly lower the music.
+
+- **On the TV:** `M` mutes, `N` turns only the music on or off, `+` / `-` change the volume. The
+  speaker button in the left corner steps the volume down. The TV remembers these settings.
+- **Host's phone:** the 🔊 button next to HOST mutes the TV for everyone (handy for a phone call).
+- **Hear everything:** open `/soundcheck` on the laptop (e.g. `http://localhost:3000/soundcheck`).
+- **Swap a sound:** replace the MP3 with the same name in `client/public/sfx` or `client/public/music`,
+  rebuild, and update `CREDITS.md`. Music is by Kevin MacLeod (CC BY 4.0, credited in the lobby);
+  effects are Kenney's CC0 packs.

@@ -14,7 +14,8 @@
     "playtest:smarty": "node tests/e2e/smarty.playtest.mjs",
     "playtest:meld": "node tests/e2e/meld.playtest.mjs",
     "playtest:odd": "node tests/e2e/odd.playtest.mjs",
-    "playtest:fake": "node tests/e2e/fake.playtest.mjs"
+    "playtest:fake": "node tests/e2e/fake.playtest.mjs",
+    "playtest:sound": "node tests/e2e/sound.playtest.mjs"
   },
   "engines": {
     "node": ">=22"

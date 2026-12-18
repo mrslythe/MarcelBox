@@ -534,3 +534,20 @@ body { background: #120b22; }
 .ff-clip.truth { animation: ff-spot 0.5s var(--d) both, ff-glow 0.6s var(--s) both; }
 @keyframes ff-glow { to { background: #fff6c2; box-shadow: 0 0 0 6px #138a3e, 0 0 40px 10px #ffe14d99; } }
 @keyframes ff-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* sound controls: small and quiet in the corner, brighter on hover */
+.sound-box { position: fixed; left: 18px; top: 50%; translate: 0 -50%; z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0.45; transition: opacity 0.2s; }
+.sound-box:hover, .sound-box.no-music { opacity: 0.9; }
+.sound-box.muted { opacity: 1; }
+.sound-box.muted .sound-vol { border-color: var(--hot, #e0001b); box-shadow: 3px 3px 0 #000, 0 0 0 4px #e0001b55; }
+.sound-box.hidden { display: none; }
+.sound-box button { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #000; background: #fff8e8; color: #111; display: grid; place-content: center; grid-auto-flow: column; gap: 2px; align-items: end; cursor: pointer; font: 700 26px/1 var(--body); box-shadow: 3px 3px 0 #000; padding: 0; }
+.sound-box svg { width: 22px; height: 22px; fill: #111; align-self: center; }
+.sound-box i { display: block; width: 4px; background: #bbb; border-radius: 2px; }
+.sound-box i:nth-of-type(1) { height: 8px; } .sound-box i:nth-of-type(2) { height: 13px; } .sound-box i:nth-of-type(3) { height: 18px; }
+.sound-box i.on { background: #111; }
+.sound-box button b { color: var(--hot, #e0001b); font-size: 20px; align-self: center; }
+.sound-box.no-music .sound-music { text-decoration: line-through; color: #999; }
+.sound-host { display: none; background: #e0001b; color: #fff; font: 700 15px/1.2 var(--body); border: 2px solid #000; padding: 4px 8px; border-radius: 6px; text-align: center; width: 80px; }
+.sound-box.host-muted .sound-host { display: block; }
+.music-credit { position: absolute; right: 14px; bottom: 6px; font: 600 13px/1 var(--body); color: #fff; opacity: 0.45; pointer-events: none; }

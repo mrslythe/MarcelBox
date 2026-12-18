@@ -44,14 +44,71 @@ function turnOn() {
   turnedOn = true;
   sfx.unlock();
   stage.classList.add('crt-on');
+  soundBox.classList.remove('hidden');
+  applySound();
+  sfx.track('');
   connect();
 }
 addEventListener('pointerdown', turnOn);
 addEventListener('keydown', e => {
-  if (e.key === 'm') { sfx.muted = !sfx.muted; return; }
+  if (turnedOn && soundKey(e.key)) return;
   if (e.key === 'f') { void document.documentElement.requestFullscreen?.(); }
   turnOn();
 });
+
+// ---------- sound controls (bottom-left corner of the TV; keys M, N, +, -) ----------
+const VOLUME_STEPS = [1, 0.66, 0.33, 0];
+const soundPrefs = { volume: 1, music: true, ...JSON.parse(localStorage.getItem('whamjam:sound') ?? '{}') } as { volume: number; music: boolean };
+const soundBox = document.createElement('div');
+soundBox.className = 'sound-box hidden';
+soundBox.innerHTML = `
+  <button class="sound-vol" data-testid="sound-volume" title="Volume (M to mute, + and - to change)"></button>
+  <button class="sound-music" data-testid="sound-music" title="Music on/off (N)">♪</button>
+  <span class="sound-host">Muted by the host</span>`;
+document.body.append(soundBox);
+(window as unknown as { whamjamSound: () => unknown }).whamjamSound = () => sfx.debug();
+soundBox.querySelector('.sound-vol')!.addEventListener('click', () => {
+  // Each click goes one step quieter; from silent it goes back to full.
+  setVolume(soundPrefs.volume === 0 ? 1 : VOLUME_STEPS.find(x => x < soundPrefs.volume - 0.05) ?? 0);
+});
+soundBox.querySelector('.sound-music')!.addEventListener('click', () => setMusic(!soundPrefs.music));
+
+let lastVolume = 1;
+function soundKey(key: string) {
+  if (key === 'm') setVolume(soundPrefs.volume > 0 ? 0 : lastVolume || 1);
+  else if (key === 'n') setMusic(!soundPrefs.music);
+  else if (key === '+' || key === '=') setVolume(Math.min(1, soundPrefs.volume + 0.1));
+  else if (key === '-') setVolume(Math.max(0, soundPrefs.volume - 0.1));
+  else return false;
+  return true;
+}
+function setVolume(v: number) {
+  if (soundPrefs.volume > 0) lastVolume = soundPrefs.volume;
+  soundPrefs.volume = Math.round(v * 100) / 100;
+  saveSound();
+}
+function setMusic(on: boolean) {
+  soundPrefs.music = on;
+  saveSound();
+}
+function saveSound() {
+  localStorage.setItem('whamjam:sound', JSON.stringify(soundPrefs));
+  applySound();
+}
+/** Push the TV's own settings plus the host's mute into the sound engine and the corner widget. */
+function applySound(v = view) {
+  const hostMuted = v?.muted ?? false;
+  sfx.volume = soundPrefs.volume;
+  sfx.muted = hostMuted || soundPrefs.volume === 0;
+  sfx.musicOn = soundPrefs.music;
+  const level = sfx.muted ? 0 : Math.ceil(soundPrefs.volume * 3);
+  soundBox.querySelector('.sound-vol')!.innerHTML =
+    `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/></svg>` +
+    (level ? [1, 2, 3].map(n => `<i class="${n <= level ? 'on' : ''}"></i>`).join('') : '<b>✕</b>');
+  soundBox.classList.toggle('muted', sfx.muted);
+  soundBox.classList.toggle('host-muted', hostMuted);
+  soundBox.classList.toggle('no-music', !soundPrefs.music);
+}
 
 // ---------- connection ----------
 function connect() {
@@ -67,6 +124,9 @@ function connect() {
   socket.on('state', (v: RoomView) => {
     const prev = view;
     view = v;
+    sfx.show = v.selectedGame ?? '';
+    sfx.track(v.selectedGame ?? '');
+    applySound(v);
     playSounds(prev, v);
     render(v);
     react(prev, v);
@@ -226,6 +286,7 @@ function lobbyHtml(i: TvRoomInfo): string {
         <p class="host-hint" data-testid="host-hint"></p>
       </main>
       <footer class="seats"></footer>
+      <div class="music-credit">♪ Music: Kevin MacLeod (incompetech.com) · CC BY 4.0 · Sounds: Kenney (kenney.nl)</div>
     </section>`;
 }
 

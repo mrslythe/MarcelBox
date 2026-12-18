@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         tv: resolve(import.meta.dirname, 'client/index.html'),
         play: resolve(import.meta.dirname, 'client/play/index.html'),
+        soundcheck: resolve(import.meta.dirname, 'client/soundcheck/index.html'),
       },
     },
   },

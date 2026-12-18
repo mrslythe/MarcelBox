@@ -135,7 +135,7 @@ function render() {
     const head = `<header class="me">
         <div class="me-face">${avatarSvg(self.color, self.face)}</div>
         <div class="me-name" style="--pc:${self.color}">${esc(self.name)}</div>
-        ${isHost ? '<div class="badge">HOST</div>' : ''}
+        ${isHost ? '<div class="badge">HOST</div><button class="mute-btn" data-act="mute" data-testid="host-mute" aria-label="Mute the TV"></button>' : ''}
         ${self.audience ? '<div class="badge aud">AUDIENCE</div>' : ''}
       </header>`;
     if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() : waitLobby());
@@ -159,6 +159,12 @@ function render() {
   app.querySelectorAll<HTMLElement>('.game-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.index) === view!.cursor));
   const choose = app.querySelector<HTMLElement>('.choose-name');
   if (choose) choose.textContent = GAMES[view.cursor].name;
+  const mute = app.querySelector<HTMLElement>('.mute-btn');
+  if (mute) {
+    mute.textContent = view.muted ? '🔇' : '🔊';
+    mute.classList.toggle('on', view.muted);
+    mute.setAttribute('aria-label', view.muted ? 'Unmute the TV' : 'Mute the TV');
+  }
   const hostName = app.querySelector<HTMLElement>('.host-name');
   if (hostName) hostName.textContent = view.players.find(p => p.id === view!.hostId)?.name ?? 'the host';
 }
@@ -219,7 +225,8 @@ function wire() {
         // Tapping the highlighted game again chooses it.
         const index = Number(btn.dataset.index);
         act(index === view?.cursor ? { type: 'select' } : { type, index });
-      } else act({ type } as PlayerAction);
+      } else if (type === 'mute') act({ type, muted: !view?.muted });
+      else act({ type } as PlayerAction);
     });
   });
 }

@@ -79,8 +79,8 @@ const http = createServer((req, res) => {
   if (req.url?.startsWith('/socket.io/')) return;
   // "/play?code=X" (what the QR points at) -> "/play/?code=X", the real page.
   const url = new URL(req.url ?? '/', 'http://x');
-  if (url.pathname === '/play') {
-    res.writeHead(302, { Location: '/play/' + url.search });
+  if (url.pathname === '/play' || url.pathname === '/soundcheck') {
+    res.writeHead(302, { Location: url.pathname + '/' + url.search });
     res.end();
     return;
   }
@@ -205,6 +205,9 @@ io.on('connection', (socket: Socket) => {
         break;
       case 'select': case 'back':
         error = dispatch(room, { type: action.type, playerId });
+        break;
+      case 'mute':
+        error = dispatch(room, { type: 'mute', playerId, muted: action.muted === true });
         break;
       case 'start':
         error = dispatch(room, { type: 'start', playerId, now: Date.now(), seed: randomBytes(4).readUInt32LE() });

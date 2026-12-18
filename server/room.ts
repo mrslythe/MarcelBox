@@ -23,6 +23,7 @@ export interface RoomState {
   selectedGame: string | null;
   hostId: string | null;
   players: PublicPlayer[];
+  muted: boolean;
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -38,6 +39,7 @@ export type RoomAction =
   | { type: 'select'; playerId: string }
   | { type: 'back'; playerId: string }
   | { type: 'start'; playerId: string; now?: number; seed?: number }
+  | { type: 'mute'; playerId: string; muted: boolean }
   | { type: 'game'; playerId: string; move: SmartyMove | MeldMove | OddMove | FakeMove; now: number; seed?: number }
   | { type: 'tick'; now: number };
 
@@ -47,7 +49,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -255,6 +257,9 @@ function hostAction(
     case 'back':
       if (state.phase === 'lobby') return fail(state, 'Already in the lobby.');
       return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null, meld: null, odd: null, fake: null } };
+
+    case 'mute':
+      return { state: { ...state, muted: action.muted === true } };
 
     case 'start': {
       if (state.phase !== 'overview') return fail(state, 'Pick a game first.');

@@ -23,6 +23,8 @@ export interface RoomView {
   selectedGame: string | null;
   hostId: string | null;
   players: PublicPlayer[];
+  /** The host muted the TV from their phone. */
+  muted: boolean;
   smarty: SmartyView | null;
   meld: MeldView | null;
   odd: OddView | null;
@@ -36,6 +38,7 @@ export type PlayerAction =
   | { type: 'select' }
   | { type: 'back' }
   | { type: 'start' }
+  | { type: 'mute'; muted: boolean }
   | { type: 'game'; move: SmartyMove | MeldMove | OddMove | FakeMove };
 
 export interface JoinRequest {
