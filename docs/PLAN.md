@@ -154,8 +154,9 @@ Each step is pushed with screenshots, and I stop to ask before the next one.
 3. **Bigger prompt packs (free).** Double every pack to about 90 entries, then you review the new
    ones before they go in. A check that no fact or prompt repeats inside a game night.
    **Built:** the room remembers what each game played tonight (never-played first, then the least
-   recent), unit-tested. **Drafted, waiting for your review:** 49 Smarty Pants, 58 Mind Meld, 47 Odd
-   One Out, 56 Fake Facts in `content/drafts/`, listed by number in `docs/review/new-packs.md`.
+   recent), unit-tested. **Approved and merged:** packs are now Smarty Pants 94, Mind Meld 104, Odd One
+   Out 91, Fake Facts 102 (the list you reviewed is kept in `docs/review/new-packs.md`). A unit
+   test checks the live packs for repeats and for Fake Facts truths typed as lies.
 4. **Art (OpenArt, needs your OK on the budget first).** Seedream 5.5, the model used for all
    existing art, at 1K (enough for the TV size these show at):
    - Mr. Zam reactions in costume: cheering, laughing, shocked × 4 shows = 12 images, made from his

@@ -1,6 +1,6 @@
 # New prompts to review
 
-49 Smarty Pants categories, 58 Mind Meld prompts, 47 Odd One Out cases and 56 Fake Facts. None of these are in the game yet; they sit in `content/drafts/` until you approve them.
+49 Smarty Pants categories, 58 Mind Meld prompts, 47 Odd One Out cases and 56 Fake Facts. **Approved on 2026-12-18 and merged into the live packs.**
 
 **How to answer:** list what to cut or change by number, e.g. *"cut F12, M30, S7; make O5 dirtier"*, or *"all good"*. Then I merge the rest into the real packs.
 
