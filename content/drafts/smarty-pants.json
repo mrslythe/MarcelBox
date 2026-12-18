@@ -1,0 +1,1467 @@
+{
+  "_note": "DRAFT: not loaded until approved",
+  "categories": [
+    {
+      "prompt": "Name a Teletubby",
+      "items": [
+        {
+          "answer": "Tinky Winky"
+        },
+        {
+          "answer": "Po"
+        },
+        {
+          "answer": "Laa-Laa",
+          "aliases": [
+            "Laa Laa",
+            "Lala"
+          ]
+        },
+        {
+          "answer": "Dipsy"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an original Mighty Morphin Power Ranger color",
+      "items": [
+        {
+          "answer": "Red"
+        },
+        {
+          "answer": "Pink"
+        },
+        {
+          "answer": "Blue"
+        },
+        {
+          "answer": "Yellow"
+        },
+        {
+          "answer": "Black"
+        },
+        {
+          "answer": "Green"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Marx Brother",
+      "items": [
+        {
+          "answer": "Groucho"
+        },
+        {
+          "answer": "Harpo"
+        },
+        {
+          "answer": "Chico"
+        },
+        {
+          "answer": "Zeppo"
+        },
+        {
+          "answer": "Gummo"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Brady Bunch kid",
+      "items": [
+        {
+          "answer": "Marcia"
+        },
+        {
+          "answer": "Greg"
+        },
+        {
+          "answer": "Jan"
+        },
+        {
+          "answer": "Peter"
+        },
+        {
+          "answer": "Cindy"
+        },
+        {
+          "answer": "Bobby"
+        }
+      ]
+    },
+    {
+      "prompt": "Name one of the Four Horsemen of the Apocalypse",
+      "items": [
+        {
+          "answer": "Death"
+        },
+        {
+          "answer": "War"
+        },
+        {
+          "answer": "Famine"
+        },
+        {
+          "answer": "Pestilence",
+          "aliases": [
+            "Conquest",
+            "Plague"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name one of the Three Musketeers (D'Artagnan counts)",
+      "items": [
+        {
+          "answer": "D'Artagnan",
+          "aliases": [
+            "Dartagnan"
+          ]
+        },
+        {
+          "answer": "Athos"
+        },
+        {
+          "answer": "Porthos"
+        },
+        {
+          "answer": "Aramis"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Pokémon you could start with in Red, Blue or Yellow",
+      "items": [
+        {
+          "answer": "Pikachu"
+        },
+        {
+          "answer": "Charmander"
+        },
+        {
+          "answer": "Squirtle"
+        },
+        {
+          "answer": "Bulbasaur"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Sesame Street character",
+      "items": [
+        {
+          "answer": "Elmo"
+        },
+        {
+          "answer": "Big Bird"
+        },
+        {
+          "answer": "Cookie Monster"
+        },
+        {
+          "answer": "Oscar the Grouch",
+          "aliases": [
+            "Oscar"
+          ]
+        },
+        {
+          "answer": "Bert"
+        },
+        {
+          "answer": "Ernie"
+        },
+        {
+          "answer": "Grover"
+        },
+        {
+          "answer": "Count von Count",
+          "aliases": [
+            "The Count",
+            "Count"
+          ]
+        },
+        {
+          "answer": "Mr. Snuffleupagus",
+          "aliases": [
+            "Snuffleupagus",
+            "Snuffy"
+          ]
+        },
+        {
+          "answer": "Abby Cadabby"
+        },
+        {
+          "answer": "Telly"
+        },
+        {
+          "answer": "Rosita"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a New York City borough",
+      "items": [
+        {
+          "answer": "Manhattan"
+        },
+        {
+          "answer": "Brooklyn"
+        },
+        {
+          "answer": "Queens"
+        },
+        {
+          "answer": "The Bronx",
+          "aliases": [
+            "Bronx"
+          ]
+        },
+        {
+          "answer": "Staten Island"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Banks family member (or butler) from The Fresh Prince of Bel-Air",
+      "items": [
+        {
+          "answer": "Will"
+        },
+        {
+          "answer": "Carlton"
+        },
+        {
+          "answer": "Uncle Phil",
+          "aliases": [
+            "Phil",
+            "Philip"
+          ]
+        },
+        {
+          "answer": "Aunt Viv",
+          "aliases": [
+            "Vivian",
+            "Viv"
+          ]
+        },
+        {
+          "answer": "Hilary"
+        },
+        {
+          "answer": "Geoffrey"
+        },
+        {
+          "answer": "Ashley"
+        },
+        {
+          "answer": "Nicky"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a main character on Breaking Bad",
+      "items": [
+        {
+          "answer": "Walter White",
+          "aliases": [
+            "Walt",
+            "Heisenberg"
+          ]
+        },
+        {
+          "answer": "Jesse Pinkman",
+          "aliases": [
+            "Jesse"
+          ]
+        },
+        {
+          "answer": "Saul Goodman",
+          "aliases": [
+            "Saul"
+          ]
+        },
+        {
+          "answer": "Skyler White",
+          "aliases": [
+            "Skyler"
+          ]
+        },
+        {
+          "answer": "Hank Schrader",
+          "aliases": [
+            "Hank"
+          ]
+        },
+        {
+          "answer": "Gus Fring",
+          "aliases": [
+            "Gus"
+          ]
+        },
+        {
+          "answer": "Mike Ehrmantraut",
+          "aliases": [
+            "Mike"
+          ]
+        },
+        {
+          "answer": "Marie Schrader",
+          "aliases": [
+            "Marie"
+          ]
+        },
+        {
+          "answer": "Walter White Jr.",
+          "aliases": [
+            "Walt Jr",
+            "Flynn"
+          ]
+        },
+        {
+          "answer": "Todd"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Stark from Game of Thrones (Jon Snow counts)",
+      "items": [
+        {
+          "answer": "Jon Snow"
+        },
+        {
+          "answer": "Arya"
+        },
+        {
+          "answer": "Sansa"
+        },
+        {
+          "answer": "Ned",
+          "aliases": [
+            "Eddard"
+          ]
+        },
+        {
+          "answer": "Bran"
+        },
+        {
+          "answer": "Robb"
+        },
+        {
+          "answer": "Catelyn"
+        },
+        {
+          "answer": "Rickon"
+        },
+        {
+          "answer": "Benjen"
+        },
+        {
+          "answer": "Lyanna"
+        }
+      ]
+    },
+    {
+      "prompt": "Name someone who worked at Dunder Mifflin Scranton on The Office",
+      "items": [
+        {
+          "answer": "Michael"
+        },
+        {
+          "answer": "Dwight"
+        },
+        {
+          "answer": "Jim"
+        },
+        {
+          "answer": "Pam"
+        },
+        {
+          "answer": "Andy"
+        },
+        {
+          "answer": "Kevin"
+        },
+        {
+          "answer": "Angela"
+        },
+        {
+          "answer": "Oscar"
+        },
+        {
+          "answer": "Stanley"
+        },
+        {
+          "answer": "Phyllis"
+        },
+        {
+          "answer": "Creed"
+        },
+        {
+          "answer": "Meredith"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Rose from Schitt's Creek",
+      "items": [
+        {
+          "answer": "Moira"
+        },
+        {
+          "answer": "David"
+        },
+        {
+          "answer": "Alexis"
+        },
+        {
+          "answer": "Johnny"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Jonas Brother (the bonus one counts)",
+      "items": [
+        {
+          "answer": "Nick"
+        },
+        {
+          "answer": "Joe"
+        },
+        {
+          "answer": "Kevin"
+        },
+        {
+          "answer": "Frankie"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a member of One Direction",
+      "items": [
+        {
+          "answer": "Harry Styles",
+          "aliases": [
+            "Harry"
+          ]
+        },
+        {
+          "answer": "Niall Horan",
+          "aliases": [
+            "Niall"
+          ]
+        },
+        {
+          "answer": "Louis Tomlinson",
+          "aliases": [
+            "Louis"
+          ]
+        },
+        {
+          "answer": "Zayn Malik",
+          "aliases": [
+            "Zayn"
+          ]
+        },
+        {
+          "answer": "Liam Payne",
+          "aliases": [
+            "Liam"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a member of Fleetwood Mac's Rumours lineup",
+      "items": [
+        {
+          "answer": "Stevie Nicks",
+          "aliases": [
+            "Stevie"
+          ]
+        },
+        {
+          "answer": "Lindsey Buckingham",
+          "aliases": [
+            "Lindsey"
+          ]
+        },
+        {
+          "answer": "Christine McVie",
+          "aliases": [
+            "Christine"
+          ]
+        },
+        {
+          "answer": "Mick Fleetwood",
+          "aliases": [
+            "Mick"
+          ]
+        },
+        {
+          "answer": "John McVie",
+          "aliases": [
+            "John"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a member of Queen",
+      "items": [
+        {
+          "answer": "Freddie Mercury",
+          "aliases": [
+            "Freddie"
+          ]
+        },
+        {
+          "answer": "Brian May",
+          "aliases": [
+            "Brian"
+          ]
+        },
+        {
+          "answer": "Roger Taylor",
+          "aliases": [
+            "Roger"
+          ]
+        },
+        {
+          "answer": "John Deacon",
+          "aliases": [
+            "John"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Rolling Stone (any era)",
+      "items": [
+        {
+          "answer": "Mick Jagger",
+          "aliases": [
+            "Jagger"
+          ]
+        },
+        {
+          "answer": "Keith Richards",
+          "aliases": [
+            "Keith"
+          ]
+        },
+        {
+          "answer": "Charlie Watts",
+          "aliases": [
+            "Charlie"
+          ]
+        },
+        {
+          "answer": "Ronnie Wood",
+          "aliases": [
+            "Ronnie"
+          ]
+        },
+        {
+          "answer": "Bill Wyman",
+          "aliases": [
+            "Bill"
+          ]
+        },
+        {
+          "answer": "Brian Jones",
+          "aliases": [
+            "Brian"
+          ]
+        },
+        {
+          "answer": "Mick Taylor",
+          "aliases": [
+            "Taylor"
+          ]
+        },
+        {
+          "answer": "Ian Stewart",
+          "aliases": [
+            "Ian"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a member of ABBA",
+      "items": [
+        {
+          "answer": "Agnetha Fältskog",
+          "aliases": [
+            "Agnetha"
+          ]
+        },
+        {
+          "answer": "Björn Ulvaeus",
+          "aliases": [
+            "Bjorn",
+            "Björn"
+          ]
+        },
+        {
+          "answer": "Benny Andersson",
+          "aliases": [
+            "Benny"
+          ]
+        },
+        {
+          "answer": "Anni-Frid Lyngstad",
+          "aliases": [
+            "Frida",
+            "Anni-Frid"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a member of the Jackson 5",
+      "items": [
+        {
+          "answer": "Michael Jackson",
+          "aliases": [
+            "Michael"
+          ]
+        },
+        {
+          "answer": "Jermaine Jackson",
+          "aliases": [
+            "Jermaine"
+          ]
+        },
+        {
+          "answer": "Jackie Jackson",
+          "aliases": [
+            "Jackie"
+          ]
+        },
+        {
+          "answer": "Tito Jackson",
+          "aliases": [
+            "Tito"
+          ]
+        },
+        {
+          "answer": "Marlon Jackson",
+          "aliases": [
+            "Marlon"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Super Mario character",
+      "items": [
+        {
+          "answer": "Mario"
+        },
+        {
+          "answer": "Luigi"
+        },
+        {
+          "answer": "Princess Peach",
+          "aliases": [
+            "Peach"
+          ]
+        },
+        {
+          "answer": "Bowser"
+        },
+        {
+          "answer": "Yoshi"
+        },
+        {
+          "answer": "Toad"
+        },
+        {
+          "answer": "Wario"
+        },
+        {
+          "answer": "Donkey Kong"
+        },
+        {
+          "answer": "Princess Daisy",
+          "aliases": [
+            "Daisy"
+          ]
+        },
+        {
+          "answer": "Waluigi"
+        },
+        {
+          "answer": "Rosalina"
+        },
+        {
+          "answer": "Koopa Troopa"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an official Disney Princess",
+      "items": [
+        {
+          "answer": "Cinderella"
+        },
+        {
+          "answer": "Ariel"
+        },
+        {
+          "answer": "Belle"
+        },
+        {
+          "answer": "Jasmine"
+        },
+        {
+          "answer": "Snow White"
+        },
+        {
+          "answer": "Aurora",
+          "aliases": [
+            "Sleeping Beauty"
+          ]
+        },
+        {
+          "answer": "Mulan"
+        },
+        {
+          "answer": "Pocahontas"
+        },
+        {
+          "answer": "Rapunzel"
+        },
+        {
+          "answer": "Tiana"
+        },
+        {
+          "answer": "Moana"
+        },
+        {
+          "answer": "Merida"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Winnie-the-Pooh character",
+      "items": [
+        {
+          "answer": "Winnie the Pooh",
+          "aliases": [
+            "Pooh"
+          ]
+        },
+        {
+          "answer": "Tigger"
+        },
+        {
+          "answer": "Piglet"
+        },
+        {
+          "answer": "Eeyore"
+        },
+        {
+          "answer": "Christopher Robin"
+        },
+        {
+          "answer": "Rabbit"
+        },
+        {
+          "answer": "Owl"
+        },
+        {
+          "answer": "Kanga"
+        },
+        {
+          "answer": "Roo"
+        },
+        {
+          "answer": "Gopher"
+        }
+      ]
+    },
+    {
+      "prompt": "Name one of the six Avengers from the first Avengers movie (2012)",
+      "items": [
+        {
+          "answer": "Iron Man"
+        },
+        {
+          "answer": "Captain America"
+        },
+        {
+          "answer": "Thor"
+        },
+        {
+          "answer": "Hulk"
+        },
+        {
+          "answer": "Black Widow"
+        },
+        {
+          "answer": "Hawkeye"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Toy Story character",
+      "items": [
+        {
+          "answer": "Woody"
+        },
+        {
+          "answer": "Buzz Lightyear",
+          "aliases": [
+            "Buzz"
+          ]
+        },
+        {
+          "answer": "Mr. Potato Head"
+        },
+        {
+          "answer": "Rex"
+        },
+        {
+          "answer": "Hamm"
+        },
+        {
+          "answer": "Slinky Dog"
+        },
+        {
+          "answer": "Jessie"
+        },
+        {
+          "answer": "Bo Peep"
+        },
+        {
+          "answer": "Andy"
+        },
+        {
+          "answer": "Sid"
+        },
+        {
+          "answer": "Lotso",
+          "aliases": [
+            "Lots-o'-Huggin' Bear"
+          ]
+        },
+        {
+          "answer": "Forky"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an ingredient in a classic margarita (the salt counts)",
+      "items": [
+        {
+          "answer": "Tequila"
+        },
+        {
+          "answer": "Lime juice",
+          "aliases": [
+            "Lime"
+          ]
+        },
+        {
+          "answer": "Triple sec",
+          "aliases": [
+            "Cointreau",
+            "Orange liqueur"
+          ]
+        },
+        {
+          "answer": "Salt"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an ingredient in a mojito",
+      "items": [
+        {
+          "answer": "Rum"
+        },
+        {
+          "answer": "Mint"
+        },
+        {
+          "answer": "Lime",
+          "aliases": [
+            "Lime juice"
+          ]
+        },
+        {
+          "answer": "Sugar"
+        },
+        {
+          "answer": "Soda water",
+          "aliases": [
+            "Club soda",
+            "Soda"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Weasley sibling",
+      "items": [
+        {
+          "answer": "Ron"
+        },
+        {
+          "answer": "Ginny"
+        },
+        {
+          "answer": "Fred"
+        },
+        {
+          "answer": "George"
+        },
+        {
+          "answer": "Percy"
+        },
+        {
+          "answer": "Bill"
+        },
+        {
+          "answer": "Charlie"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a member of the Fellowship of the Ring",
+      "items": [
+        {
+          "answer": "Frodo"
+        },
+        {
+          "answer": "Gandalf"
+        },
+        {
+          "answer": "Aragorn"
+        },
+        {
+          "answer": "Legolas"
+        },
+        {
+          "answer": "Gimli"
+        },
+        {
+          "answer": "Sam",
+          "aliases": [
+            "Samwise"
+          ]
+        },
+        {
+          "answer": "Boromir"
+        },
+        {
+          "answer": "Merry"
+        },
+        {
+          "answer": "Pippin"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a New England state",
+      "items": [
+        {
+          "answer": "Massachusetts"
+        },
+        {
+          "answer": "Maine"
+        },
+        {
+          "answer": "Vermont"
+        },
+        {
+          "answer": "Connecticut"
+        },
+        {
+          "answer": "New Hampshire"
+        },
+        {
+          "answer": "Rhode Island"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Nordic country",
+      "items": [
+        {
+          "answer": "Sweden"
+        },
+        {
+          "answer": "Norway"
+        },
+        {
+          "answer": "Denmark"
+        },
+        {
+          "answer": "Finland"
+        },
+        {
+          "answer": "Iceland"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Shakespeare tragedy",
+      "items": [
+        {
+          "answer": "Romeo and Juliet"
+        },
+        {
+          "answer": "Hamlet"
+        },
+        {
+          "answer": "Macbeth"
+        },
+        {
+          "answer": "Othello"
+        },
+        {
+          "answer": "King Lear"
+        },
+        {
+          "answer": "Julius Caesar"
+        },
+        {
+          "answer": "Antony and Cleopatra"
+        },
+        {
+          "answer": "Titus Andronicus"
+        },
+        {
+          "answer": "Coriolanus"
+        },
+        {
+          "answer": "Timon of Athens"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an actor who played James Bond in an official film",
+      "items": [
+        {
+          "answer": "Sean Connery"
+        },
+        {
+          "answer": "Daniel Craig"
+        },
+        {
+          "answer": "Pierce Brosnan"
+        },
+        {
+          "answer": "Roger Moore"
+        },
+        {
+          "answer": "Timothy Dalton"
+        },
+        {
+          "answer": "George Lazenby"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a president on Mount Rushmore",
+      "items": [
+        {
+          "answer": "George Washington",
+          "aliases": [
+            "Washington"
+          ]
+        },
+        {
+          "answer": "Abraham Lincoln",
+          "aliases": [
+            "Lincoln"
+          ]
+        },
+        {
+          "answer": "Thomas Jefferson",
+          "aliases": [
+            "Jefferson"
+          ]
+        },
+        {
+          "answer": "Theodore Roosevelt",
+          "aliases": [
+            "Teddy Roosevelt",
+            "Roosevelt"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Muppet",
+      "items": [
+        {
+          "answer": "Kermit",
+          "aliases": [
+            "Kermit the Frog"
+          ]
+        },
+        {
+          "answer": "Miss Piggy"
+        },
+        {
+          "answer": "Fozzie Bear",
+          "aliases": [
+            "Fozzie"
+          ]
+        },
+        {
+          "answer": "Gonzo"
+        },
+        {
+          "answer": "Animal"
+        },
+        {
+          "answer": "Swedish Chef"
+        },
+        {
+          "answer": "Beaker"
+        },
+        {
+          "answer": "Dr. Bunsen Honeydew",
+          "aliases": [
+            "Bunsen"
+          ]
+        },
+        {
+          "answer": "Rowlf"
+        },
+        {
+          "answer": "Statler"
+        },
+        {
+          "answer": "Waldorf"
+        },
+        {
+          "answer": "Rizzo"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Looney Tunes character",
+      "items": [
+        {
+          "answer": "Bugs Bunny"
+        },
+        {
+          "answer": "Daffy Duck"
+        },
+        {
+          "answer": "Tweety",
+          "aliases": [
+            "Tweety Bird"
+          ]
+        },
+        {
+          "answer": "Porky Pig"
+        },
+        {
+          "answer": "Road Runner",
+          "aliases": [
+            "Roadrunner"
+          ]
+        },
+        {
+          "answer": "Wile E. Coyote"
+        },
+        {
+          "answer": "Sylvester"
+        },
+        {
+          "answer": "Elmer Fudd"
+        },
+        {
+          "answer": "Yosemite Sam"
+        },
+        {
+          "answer": "Taz",
+          "aliases": [
+            "Tasmanian Devil"
+          ]
+        },
+        {
+          "answer": "Pepé Le Pew"
+        },
+        {
+          "answer": "Foghorn Leghorn"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a tennis Grand Slam tournament",
+      "items": [
+        {
+          "answer": "Wimbledon"
+        },
+        {
+          "answer": "US Open"
+        },
+        {
+          "answer": "French Open"
+        },
+        {
+          "answer": "Australian Open"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a main character on The Big Bang Theory",
+      "items": [
+        {
+          "answer": "Sheldon"
+        },
+        {
+          "answer": "Leonard"
+        },
+        {
+          "answer": "Penny"
+        },
+        {
+          "answer": "Howard"
+        },
+        {
+          "answer": "Raj"
+        },
+        {
+          "answer": "Amy"
+        },
+        {
+          "answer": "Bernadette"
+        },
+        {
+          "answer": "Stuart"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a main character on How I Met Your Mother",
+      "items": [
+        {
+          "answer": "Barney"
+        },
+        {
+          "answer": "Ted"
+        },
+        {
+          "answer": "Robin"
+        },
+        {
+          "answer": "Marshall"
+        },
+        {
+          "answer": "Lily"
+        },
+        {
+          "answer": "Tracy",
+          "aliases": [
+            "The Mother"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Bridgerton sibling",
+      "items": [
+        {
+          "answer": "Daphne"
+        },
+        {
+          "answer": "Anthony"
+        },
+        {
+          "answer": "Benedict"
+        },
+        {
+          "answer": "Colin"
+        },
+        {
+          "answer": "Eloise"
+        },
+        {
+          "answer": "Francesca"
+        },
+        {
+          "answer": "Gregory"
+        },
+        {
+          "answer": "Hyacinth"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a Roy kid on Succession",
+      "items": [
+        {
+          "answer": "Kendall"
+        },
+        {
+          "answer": "Roman"
+        },
+        {
+          "answer": "Shiv"
+        },
+        {
+          "answer": "Connor"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an Infinity Stone",
+      "items": [
+        {
+          "answer": "Time"
+        },
+        {
+          "answer": "Space"
+        },
+        {
+          "answer": "Mind"
+        },
+        {
+          "answer": "Soul"
+        },
+        {
+          "answer": "Reality"
+        },
+        {
+          "answer": "Power"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a faction in Divergent",
+      "items": [
+        {
+          "answer": "Dauntless"
+        },
+        {
+          "answer": "Erudite"
+        },
+        {
+          "answer": "Abnegation"
+        },
+        {
+          "answer": "Amity"
+        },
+        {
+          "answer": "Candor"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a dwarf planet",
+      "items": [
+        {
+          "answer": "Pluto"
+        },
+        {
+          "answer": "Ceres"
+        },
+        {
+          "answer": "Eris"
+        },
+        {
+          "answer": "Makemake"
+        },
+        {
+          "answer": "Haumea"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a base in the 'bases' of hooking up",
+      "items": [
+        {
+          "answer": "First base"
+        },
+        {
+          "answer": "Second base"
+        },
+        {
+          "answer": "Third base"
+        },
+        {
+          "answer": "Home run",
+          "aliases": [
+            "Home base",
+            "Home"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name an American Pie movie (in theaters)",
+      "items": [
+        {
+          "answer": "American Pie"
+        },
+        {
+          "answer": "American Pie 2"
+        },
+        {
+          "answer": "American Wedding"
+        },
+        {
+          "answer": "American Reunion"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a type of tooth",
+      "items": [
+        {
+          "answer": "Molar",
+          "aliases": [
+            "Wisdom tooth"
+          ]
+        },
+        {
+          "answer": "Incisor",
+          "aliases": [
+            "Front tooth"
+          ]
+        },
+        {
+          "answer": "Canine"
+        },
+        {
+          "answer": "Premolar",
+          "aliases": [
+            "Bicuspid"
+          ]
+        }
+      ]
+    },
+    {
+      "prompt": "Name a kid from the original Stranger Things party",
+      "items": [
+        {
+          "answer": "Eleven"
+        },
+        {
+          "answer": "Mike"
+        },
+        {
+          "answer": "Dustin"
+        },
+        {
+          "answer": "Lucas"
+        },
+        {
+          "answer": "Will"
+        },
+        {
+          "answer": "Max"
+        }
+      ]
+    }
+  ]
+}

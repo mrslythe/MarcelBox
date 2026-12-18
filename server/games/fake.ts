@@ -6,6 +6,7 @@ import {
 } from '../../shared/fake.ts';
 import { matchAnswer, normalize } from './match.ts';
 import { rng } from './smarty.ts';
+import { freshOrder, shuffle } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales these too, for tests. */
 export const FAKE_DURATIONS = {
@@ -59,23 +60,14 @@ export type FakeInput =
 
 export interface FakeResultOf { state: FakeState; error?: string }
 
-const shuffle = <T>(xs: T[], rand: () => number) => {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
 
-export function startFake(seed: number, ctx: FakeCtx, previous?: FakeState): FakeState {
+/** `played`: the room's Fake Facts history tonight (pack positions), so facts don't repeat. */
+export function startFake(seed: number, ctx: FakeCtx, played: readonly number[] = []): FakeState {
   if (pack.length === 0) throw new Error('Fake Facts has no facts loaded.');
-  const indices = shuffle(pack.map((_, i) => i), rng(seed));
-  const recent = new Set(previous?.order ?? []);
-  indices.sort((a, b) => Number(recent.has(a)) - Number(recent.has(b)));
-  const totalRounds = Math.min(FAKE_ROUNDS, pack.length);
+  const order = freshOrder(pack.length, rng(seed), played, FAKE_ROUNDS);
+  const totalRounds = order.length;
   return openRound({
-    seed, order: indices.slice(0, totalRounds), round: 0, totalRounds, phase: 'intro', deadline: null,
+    seed, order, round: 0, totalRounds, phase: 'intro', deadline: null,
     cast: [], lies: {}, clippings: [], picks: {}, crowd: {}, scores: {}, roundGain: {},
   }, ctx);
 }

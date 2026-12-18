@@ -1,0 +1,295 @@
+{
+  "_note": "DRAFT: not loaded until approved",
+  "prompts": [
+    {
+      "left": "Green flag",
+      "right": "Red flag",
+      "clue": "Doesn't own a bed frame"
+    },
+    {
+      "left": "Green flag",
+      "right": "Red flag",
+      "clue": "Has a podcast"
+    },
+    {
+      "left": "Green flag",
+      "right": "Red flag",
+      "clue": "Knows your zodiac sign without asking"
+    },
+    {
+      "left": "Green flag",
+      "right": "Red flag",
+      "clue": "Owns four cats"
+    },
+    {
+      "left": "Romantic",
+      "right": "Creepy",
+      "clue": "Writing you a song after the first date"
+    },
+    {
+      "left": "Romantic",
+      "right": "Creepy",
+      "clue": "Getting your name tattooed after three months"
+    },
+    {
+      "left": "Normal",
+      "right": "Serial killer",
+      "clue": "Doesn't like any music"
+    },
+    {
+      "left": "Normal",
+      "right": "Serial killer",
+      "clue": "Pours the milk before the cereal"
+    },
+    {
+      "left": "Kinky",
+      "right": "Vanilla",
+      "clue": "Role-playing as pirates"
+    },
+    {
+      "left": "Kinky",
+      "right": "Vanilla",
+      "clue": "Sex in the shower"
+    },
+    {
+      "left": "Kinky",
+      "right": "Vanilla",
+      "clue": "Spanking"
+    },
+    {
+      "left": "Totally acceptable",
+      "right": "Never speak again",
+      "clue": "Peeing in the shower"
+    },
+    {
+      "left": "Totally acceptable",
+      "right": "Never speak again",
+      "clue": "Using your partner's toothbrush"
+    },
+    {
+      "left": "Totally acceptable",
+      "right": "Never speak again",
+      "clue": "Re-gifting a present to the person who gave it"
+    },
+    {
+      "left": "Fine on a first date",
+      "right": "Absolutely not",
+      "clue": "Bringing your mom"
+    },
+    {
+      "left": "Fine on a first date",
+      "right": "Absolutely not",
+      "clue": "Explaining your birth chart"
+    },
+    {
+      "left": "Fine on a first date",
+      "right": "Absolutely not",
+      "clue": "Kissing goodnight"
+    },
+    {
+      "left": "Hot",
+      "right": "Not",
+      "clue": "A man bun"
+    },
+    {
+      "left": "Hot",
+      "right": "Not",
+      "clue": "Cargo shorts"
+    },
+    {
+      "left": "Hot",
+      "right": "Not",
+      "clue": "Knowing how to cook a perfect steak"
+    },
+    {
+      "left": "Hot",
+      "right": "Not",
+      "clue": "Crocs"
+    },
+    {
+      "left": "Low maintenance",
+      "right": "High maintenance",
+      "clue": "Travels with their own pillow"
+    },
+    {
+      "left": "Harmless",
+      "right": "Deadly",
+      "clue": "A swan"
+    },
+    {
+      "left": "Harmless",
+      "right": "Deadly",
+      "clue": "Your aunt's potato salad at a July 4th picnic"
+    },
+    {
+      "left": "Overrated",
+      "right": "Underrated",
+      "clue": "Avocado toast"
+    },
+    {
+      "left": "Overrated",
+      "right": "Underrated",
+      "clue": "Going to bed at 9 p.m."
+    },
+    {
+      "left": "Grown up",
+      "right": "Child",
+      "clue": "Having a favorite kind of mulch"
+    },
+    {
+      "left": "Grown up",
+      "right": "Child",
+      "clue": "Getting excited about a new sponge"
+    },
+    {
+      "left": "Lucky",
+      "right": "Cursed",
+      "clue": "Winning the lottery the day after your divorce is final"
+    },
+    {
+      "left": "Sexy job",
+      "right": "Unsexy job",
+      "clue": "Dentist"
+    },
+    {
+      "left": "Sexy job",
+      "right": "Unsexy job",
+      "clue": "Lifeguard"
+    },
+    {
+      "left": "Sexy job",
+      "right": "Unsexy job",
+      "clue": "Plumber"
+    },
+    {
+      "left": "Smart purchase",
+      "right": "Drunk purchase",
+      "clue": "A sword"
+    },
+    {
+      "left": "Smart purchase",
+      "right": "Drunk purchase",
+      "clue": "A boat"
+    },
+    {
+      "left": "Polite",
+      "right": "Rude",
+      "clue": "Reclining your seat on a plane"
+    },
+    {
+      "left": "Polite",
+      "right": "Rude",
+      "clue": "Texting during dinner"
+    },
+    {
+      "left": "Innocent",
+      "right": "Guilty",
+      "clue": "Still wearing your ex's hoodie"
+    },
+    {
+      "left": "Worth it",
+      "right": "Not worth it",
+      "clue": "An $18 cocktail"
+    },
+    {
+      "left": "Worth it",
+      "right": "Not worth it",
+      "clue": "A destination wedding"
+    },
+    {
+      "left": "Would do sober",
+      "right": "Only drunk",
+      "clue": "Solo karaoke"
+    },
+    {
+      "left": "Would do sober",
+      "right": "Only drunk",
+      "clue": "Skinny dipping"
+    },
+    {
+      "left": "Mild",
+      "right": "A crime",
+      "clue": "Socks with sandals"
+    },
+    {
+      "left": "Mild",
+      "right": "A crime",
+      "clue": "Ketchup on a steak"
+    },
+    {
+      "left": "Cheap date",
+      "right": "Bankruptcy",
+      "clue": "Disneyland"
+    },
+    {
+      "left": "Classy",
+      "right": "Trashy",
+      "clue": "A limo to your 35th birthday"
+    },
+    {
+      "left": "Classy",
+      "right": "Trashy",
+      "clue": "Champagne from a can"
+    },
+    {
+      "left": "Turn-on",
+      "right": "Turn-off",
+      "clue": "A man who reads poetry"
+    },
+    {
+      "left": "Turn-on",
+      "right": "Turn-off",
+      "clue": "Talking about crypto"
+    },
+    {
+      "left": "Wholesome",
+      "right": "Unhinged",
+      "clue": "A group chat with your parents"
+    },
+    {
+      "left": "Wholesome",
+      "right": "Unhinged",
+      "clue": "Naming your boobs"
+    },
+    {
+      "left": "Sober",
+      "right": "Blackout",
+      "clue": "One Long Island iced tea"
+    },
+    {
+      "left": "Fun night",
+      "right": "Worst night ever",
+      "clue": "A murder mystery dinner party"
+    },
+    {
+      "left": "Bad",
+      "right": "Good",
+      "clue": "Smooth jazz"
+    },
+    {
+      "left": "Nerdy",
+      "right": "Cool",
+      "clue": "Owning a real lightsaber replica"
+    },
+    {
+      "left": "Basic",
+      "right": "Bougie",
+      "clue": "Pumpkin spice latte"
+    },
+    {
+      "left": "Easy",
+      "right": "Impossible",
+      "clue": "Folding a fitted sheet"
+    },
+    {
+      "left": "Brave",
+      "right": "Stupid",
+      "clue": "Getting bangs after a breakup"
+    },
+    {
+      "left": "Romantic",
+      "right": "Tragic",
+      "clue": "Getting engaged at Applebee's"
+    }
+  ]
+}

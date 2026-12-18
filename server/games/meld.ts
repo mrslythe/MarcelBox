@@ -5,6 +5,7 @@ import {
   type MeldPhase, type MeldPrompt, type MeldResult, type MeldView,
 } from '../../shared/meld.ts';
 import { rng } from './smarty.ts';
+import { freshOrder } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales these too, for tests. */
 export const MELD_DURATIONS = {
@@ -48,19 +49,13 @@ export type MeldInput =
 
 export interface MeldResultOf { state: MeldState; error?: string }
 
-export function startMeld(seed: number, now: number, previous?: MeldState): MeldState {
+/** `played`: the room's Mind Meld history tonight (pack positions), so prompts don't repeat. */
+export function startMeld(seed: number, now: number, played: readonly number[] = []): MeldState {
   if (pack.length === 0) throw new Error('Mind Meld has no prompts loaded.');
-  const rand = rng(seed);
-  const indices = pack.map((_, i) => i);
-  for (let i = indices.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [indices[i], indices[j]] = [indices[j], indices[i]];
-  }
-  const recent = new Set(previous?.order ?? []);
-  indices.sort((a, b) => Number(recent.has(a)) - Number(recent.has(b)));
-  const totalRounds = Math.min(MELD_ROUNDS, pack.length);
+  const order = freshOrder(pack.length, rng(seed), played, MELD_ROUNDS);
+  const totalRounds = order.length;
   return {
-    order: indices.slice(0, totalRounds),
+    order,
     round: 0,
     totalRounds,
     phase: 'intro',

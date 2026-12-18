@@ -6,6 +6,7 @@ import {
 } from '../../shared/odd.ts';
 import { levenshtein, matchAnswer, normalize, tolerance } from './match.ts';
 import { rng } from './smarty.ts';
+import { freshOrder, shuffle } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales these too, for tests. */
 export const ODD_DURATIONS = {
@@ -67,24 +68,15 @@ export type OddInput =
 
 export interface OddResultOf { state: OddState; error?: string }
 
-const shuffle = <T>(xs: T[], rand: () => number) => {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
 
-export function startOdd(seed: number, ctx: OddCtx, previous?: OddState): OddState {
+/** `played`: the room's Odd One Out history tonight (pack positions), so cases don't repeat. */
+export function startOdd(seed: number, ctx: OddCtx, played: readonly number[] = []): OddState {
   if (pack.length === 0) throw new Error('Odd One Out has no cases loaded.');
   const rand = rng(seed);
-  const indices = shuffle(pack.map((_, i) => i), rand);
-  const recent = new Set(previous?.order ?? []);
-  indices.sort((a, b) => Number(recent.has(a)) - Number(recent.has(b)));
-  const totalRounds = Math.min(ODD_ROUNDS, pack.length);
+  const order = freshOrder(pack.length, rand, played, ODD_ROUNDS);
+  const totalRounds = order.length;
   const blank: OddState = {
-    seed, order: indices.slice(0, totalRounds), round: 0, totalRounds, phase: 'intro', deadline: null,
+    seed, order, round: 0, totalRounds, phase: 'intro', deadline: null,
     cast: [], fakerId: null, fakeCount: {}, clues: {}, clueOrder: [], votes: {}, crowd: {}, crowdVote: null,
     arrested: null, caught: false, guess: null, guessRight: false, scores: {}, roundGain: {},
   };

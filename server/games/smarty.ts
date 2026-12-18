@@ -6,6 +6,7 @@ import {
   type SmartyCategory, type SmartyPhase, type SmartyResult, type SmartyView,
 } from '../../shared/smarty.ts';
 import { matchAnswer } from './match.ts';
+import { freshOrder } from './order.ts';
 
 /** Phase lengths in ms. SMARTY_SPEED (env) scales them for tests. */
 export const DURATIONS = {
@@ -63,20 +64,13 @@ export function rng(seed: number) {
   };
 }
 
-export function startSmarty(seed: number, now: number, previous?: SmartyState): SmartyState {
+/** `played`: the room's Smarty Pants history tonight (pack positions), so categories don't repeat. */
+export function startSmarty(seed: number, now: number, played: readonly number[] = []): SmartyState {
   if (pack.length === 0) throw new Error('Smarty Pants has no categories loaded.');
-  const rand = rng(seed);
-  const indices = pack.map((_, i) => i);
-  for (let i = indices.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [indices[i], indices[j]] = [indices[j], indices[i]];
-  }
-  // On "play again", prefer categories that weren't just played.
-  const recent = new Set(previous?.order ?? []);
-  indices.sort((a, b) => Number(recent.has(a)) - Number(recent.has(b)));
-  const totalRounds = Math.min(SMARTY_ROUNDS, pack.length);
+  const order = freshOrder(pack.length, rng(seed), played, SMARTY_ROUNDS);
+  const totalRounds = order.length;
   return {
-    order: indices.slice(0, totalRounds),
+    order,
     round: 0,
     totalRounds,
     phase: 'intro',
