@@ -152,9 +152,8 @@ You can add your own prompts in simple files (one per game) any time.
   - **Mind Meld = The Psychic Hotline:** cosmic purple stage, neon glass boxes, crystal-ball timer,
     glowing scale, theremin sting.
   - **Odd One Out = The Interrogation Room:** noir, spotlight yellow, manila folders, typewriter
-    font, jazz sting. Lobby and overview are themed now; game screens come with the game.
+    font, jazz sting.
   - **Fake Facts = The Trashy Tabloid:** newsprint, hot red, headline font, camera-flash sting.
-    Lobby and overview are themed now; game screens come with the game.
   - Mr. Zam wears a costume per show (mortarboard, swami turban, detective hat, press fedora) on the
     overview and intro screens: `docs/art/zam-costumes.png`. Painted title art per show (lobby cards
     and the set behind the game): `docs/art/title-art.png`. Costumes + title art cost 148 credits
@@ -167,3 +166,10 @@ You can add your own prompts in simple files (one per game) any time.
   favourite suspect counts as one vote. The TV never receives the word or the faker before the
   reveal (each phone gets its own copy of the state). 44 starter cases in `content/odd-one-out.json`.
   Spec: `docs/games/odd-one-out.md`.
+- Milestone 5 (Fake Facts) built: 5 rounds (last one double). The TV shows a true-but-weird fact
+  with a blank as a tabloid front page; everyone writes a lie to fill it (a lie too close to the
+  truth is refused, matching lies merge into one clipping). Then everyone picks which clipping is
+  true (your own lie is locked). The reveal spotlights each lie someone fell for (FAKE! + who wrote
+  it), then stamps the truth TRUE!; unbought lies fade out. Points: +100 for the truth, +50 per
+  player fooled, +25 per audience member fooled (the audience picks too). Seat scores stay hidden
+  until the reveal ends. 46 starter facts in `content/fake-facts.json`. Spec: `docs/games/fake-facts.md`.

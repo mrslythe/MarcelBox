@@ -475,3 +475,62 @@ body { background: #120b22; }
 .oo-reveal > .sp-sub { animation: pop-in 0.5s 1.6s both; }
 .oo-reveal > .sp-sub { max-width: 1300px; line-height: 1.6; }
 .oo-reveal > .sp-sub .sp-face { width: 46px; height: 46px; vertical-align: middle; margin-left: 10px; }
+
+/* ---------- Fake Facts (The Trashy Tabloid) ---------- */
+.fake { --c: #e10600; --a: #fff1c9; --news: #f3efe2; --hot: #e10600; }
+.ff-front {
+  background: var(--news) radial-gradient(#0001 1px, transparent 1.5px) 0 0 / 6px 6px; color: #111; border: 6px solid #111;
+  box-shadow: 12px 12px 0 var(--hot); padding: 18px 40px 30px; transform: rotate(-1.5deg); text-align: center;
+  animation: ff-spin 0.7s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+@keyframes ff-spin { from { transform: rotate(-200deg) scale(0.1); } to { transform: rotate(-1.5deg) scale(1); } }
+.ff-masthead { font-family: 'Abril Fatface', Georgia, serif; font-size: 52px; border-bottom: 4px double #111; padding-bottom: 6px; }
+.ff-masthead small { font-family: Georgia, serif; font-size: 18px; letter-spacing: 1px; vertical-align: middle; }
+.ff-extra { display: inline-block; margin: 16px 0 6px; background: var(--hot); color: #fff; font-family: var(--title); font-size: 44px; padding: 0 20px; transform: rotate(-3deg); }
+.ff-headline { font-family: 'Abril Fatface', Georgia, serif; font-weight: 400; font-size: 64px; line-height: 1.1; margin: 10px 0; color: inherit; }
+.ff-headline.small { font-size: 44px; color: #fff; text-shadow: 3px 3px 0 #000; margin: 0 0 18px; }
+.ff-blank { display: inline-block; width: 3.6em; height: 0.7em; border-bottom: 0.09em solid var(--hot); vertical-align: baseline; margin: 0 0.1em; }
+.ff-headline.small .ff-blank { border-color: var(--a); }
+.ff-dek { font-family: Georgia, serif; font-style: italic; font-size: 30px; margin: 8px 0 0; }
+.fake .sp-double { margin: 6px auto; }
+.fake .sp-sub.left.small { font-size: 28px; opacity: 0.85; margin-top: 10px; }
+.sp-count.center, .sp-bets.center { text-align: center; }
+.ff-pick-top { display: flex; align-items: center; gap: 30px; justify-content: space-between; }
+.ff-pick-top .ff-headline { margin: 0; }
+.ff-pick .sp-count { margin-top: 14px; font-size: 32px; }
+
+/* clippings */
+.ff-clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 26px; margin-top: 10px; }
+.ff-clips.n1, .ff-clips.n2 { grid-template-columns: repeat(2, 1fr); }
+.ff-clips.n4 { grid-template-columns: repeat(2, 1fr); }
+.ff-clip {
+  position: relative; min-height: 96px; padding: 14px 18px 14px 64px; background: var(--news); color: #111;
+  font-family: 'Abril Fatface', Georgia, serif; font-size: 34px; line-height: 1.1; display: flex; flex-direction: column; justify-content: center;
+  transform: rotate(var(--r)); box-shadow: 6px 6px 0 #000; word-break: break-word;
+  clip-path: polygon(0 3%, 6% 0, 14% 4%, 28% 1%, 41% 3%, 55% 0, 70% 3%, 84% 0, 100% 2%, 99% 40%, 100% 75%, 98% 100%, 80% 97%, 63% 100%, 47% 97%, 31% 100%, 15% 97%, 0 100%, 2% 60%);
+  animation: pop-in 0.35s calc(var(--i) * 90ms) both;
+}
+.ff-num { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 38px; height: 38px; border-radius: 50%; background: #111; color: #fff; font-family: var(--title); font-size: 22px; display: grid; place-content: center; }
+.ff-clip b { font-weight: 400; }
+.ff-by { font-family: Georgia, serif; font-size: 20px; margin-top: 6px; }
+.ff-by b { font-weight: 700; color: var(--hot); }
+.ff-clips.revealing .ff-clip { animation: none; }
+.ff-clip.dud { opacity: 0.45; filter: grayscale(1); }
+.ff-clip.dud .ff-by { animation: ff-fade 0.4s var(--d) both; }
+.ff-clip.shown { padding-right: 150px; font-size: 30px; }
+.ff-clip.shown { animation: ff-spot 0.5s var(--d) both; z-index: 2; }
+@keyframes ff-spot { 0% { transform: rotate(var(--r)); } 50% { transform: rotate(0) scale(1.12); box-shadow: 0 0 0 6px #fff, 0 0 50px 10px #fff8; } 100% { transform: rotate(var(--r)) scale(1.04); box-shadow: 6px 6px 0 #000; } }
+.ff-pickers { display: flex; flex-wrap: wrap; gap: 2px; min-height: 0; }
+.ff-picker { animation: oo-drop 0.35s var(--pd) cubic-bezier(.34, 1.56, .64, 1) both; font-family: var(--body); font-size: 26px; }
+.ff-picker .sp-face { width: 36px; height: 36px; }
+.ff-stamp {
+  position: absolute; right: 12px; top: 50%; font-family: var(--title); font-size: 30px; padding: 0 10px; border: 4px solid currentColor; border-radius: 6px;
+  background: #fffc; translate: 0 -50%; rotate: -12deg; animation: ff-stamp 0.35s var(--s) cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.ff-stamp.fake { color: var(--hot); }
+.ff-stamp.true { color: #138a3e; }
+@keyframes ff-stamp { from { opacity: 0; scale: 3; } to { opacity: 1; scale: 1; } }
+.ff-clip.shown .ff-by { animation: ff-fade 0.4s var(--s) both; }
+.ff-clip.truth { animation: ff-spot 0.5s var(--d) both, ff-glow 0.6s var(--s) both; }
+@keyframes ff-glow { to { background: #fff6c2; box-shadow: 0 0 0 6px #138a3e, 0 0 40px 10px #ffe14d99; } }
+@keyframes ff-fade { from { opacity: 0; } to { opacity: 1; } }

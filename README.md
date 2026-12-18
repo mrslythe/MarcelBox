@@ -27,6 +27,7 @@ network), and allow Node through the laptop's firewall when asked.
 | `npm run build && npm run playtest:smarty` | Bot plays a full Smarty Pants game (8 players + 1 audience) with a test pack and faster timers |
 | `npm run build && npm run playtest:meld` | Bot plays a full Mind Meld game (8 players + 1 audience) with a test pack and faster timers |
 | `npm run build && npm run playtest:odd` | Bot plays a full Odd One Out game (8 players + 1 audience): caught faker, wrong arrest, hung jury, double round |
+| `npm run build && npm run playtest:fake` | Bot plays a full Fake Facts game (8 players + 1 audience): refused truth, shared lie, locked own lie, exact points, double round |
 
 ### Adding Smarty Pants prompts
 
@@ -55,3 +56,11 @@ Edit `content/odd-one-out.json`. Each case is a category and a secret word:
 `{ "category": "Hangover cures", "word": "Pedialyte" }`. Add `"aliases"` for other spellings the
 faker's guess should accept. Each game picks 4 at random. Run `npm test` afterwards to check the
 file loads. Rules: `docs/games/odd-one-out.md`.
+
+### Adding Fake Facts facts
+
+Edit `content/fake-facts.json`. Each fact is a true, weird sentence with `____` where the answer
+goes, plus the answer: `{ "fact": "Ancient Romans used ____ as mouthwash.", "answer": "Urine" }`.
+Keep answers short (lies are capped at 40 characters). Add `"aliases"` for other spellings, so a
+player can't sneak the truth in as a lie. Each game picks 5 at random. Run `npm test` afterwards to
+check the file loads. Rules: `docs/games/fake-facts.md`.

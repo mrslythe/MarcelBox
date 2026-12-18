@@ -7,6 +7,7 @@ import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, setCostume, type Pose } fr
 import { installStatic } from './tvfx.ts';
 import { meldEnter, meldHtml, meldKey, meldUpdate } from './meld-tv.ts';
 import { oddEnter, oddHtml, oddKey, oddUpdate } from './odd-tv.ts';
+import { fakeEnter, fakeHtml, fakeKey, fakeUpdate } from './fake-tv.ts';
 import { smartyEnter, smartyHtml, smartyKey, smartyUpdate } from './smarty-tv.ts';
 import { activeGame, answering, seatExtras, tickTimer } from './tv-parts.ts';
 
@@ -134,7 +135,7 @@ function flickCard(index: number) {
 // ---------- rendering ----------
 function render(v: RoomView, force = false) {
   if (!info) return;
-  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '') + (v.meld ? ':' + meldKey(v.meld) : '') + (v.odd ? ':' + oddKey(v.odd) : '');
+  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '') + (v.meld ? ':' + meldKey(v.meld) : '') + (v.odd ? ':' + oddKey(v.odd) : '') + (v.fake ? ':' + fakeKey(v.fake) : '');
   if (force || key !== shownScreen) {
     shownScreen = key;
     stage.dataset.screen = v.phase;
@@ -148,6 +149,7 @@ function render(v: RoomView, force = false) {
     else if (v.smarty) stage.innerHTML = smartyHtml(v, zamHtml, codeCorner(info));
     else if (v.meld) stage.innerHTML = meldHtml(v, zamHtml, codeCorner(info));
     else if (v.odd) stage.innerHTML = oddHtml(v, zamHtml, codeCorner(info));
+    else if (v.fake) stage.innerHTML = fakeHtml(v, zamHtml, codeCorner(info));
     else stage.innerHTML = playingHtml(info, gameById(v.selectedGame)!);
     seenPlayers.clear();
     tvfx.burst(380); // channel change
@@ -165,6 +167,8 @@ function render(v: RoomView, force = false) {
       meldEnter(v, zam, sfx);
     } else if (v.odd) {
       oddEnter(v, zam, sfx);
+    } else if (v.fake) {
+      fakeEnter(v, zam, sfx);
     } else {
       zam.attach('think');
       zam.say('This game is still being built in my basement. Very soon, neighbor.', 'think');
@@ -297,6 +301,7 @@ function update(v: RoomView) {
   if (v.smarty) smartyUpdate(v, stage, zam, sfx);
   if (v.meld) meldUpdate(v, stage, sfx);
   if (v.odd) oddUpdate(v, stage, sfx);
+  if (v.fake) fakeUpdate(v, stage, sfx);
   // Picker highlight
   stage.querySelectorAll<HTMLElement>('.card').forEach(card => {
     card.classList.toggle('selected', Number(card.dataset.index) === v.cursor);
@@ -317,10 +322,10 @@ function update(v: RoomView) {
       hint.innerHTML = ready < g.minPlayers
         ? `Need <b>${g.minPlayers - ready}</b> more player${g.minPlayers - ready > 1 ? 's' : ''} to start`
         : `${name}: press <b>START</b> on your phone`;
-    } else if (v.smarty || v.meld || v.odd) {
-      const sp = (v.smarty ?? v.meld ?? v.odd)!.phase;
+    } else if (v.smarty || v.meld || v.odd || v.fake) {
+      const sp = (v.smarty ?? v.meld ?? v.odd ?? v.fake)!.phase;
       const skippable = v.smarty ? ['intro', 'board', 'scores']
-        : v.meld ? ['intro', 'reveal', 'scores'] : ['intro', 'evidence', 'verdict', 'guess', 'reveal', 'scores'];
+        : v.odd ? ['intro', 'evidence', 'verdict', 'guess', 'reveal', 'scores'] : ['intro', 'reveal', 'scores'];
       hint.innerHTML = sp === 'final' ? `${name}: <b>PLAY AGAIN</b> or go back to the games`
         : skippable.includes(sp) ? `${name} can skip ahead ▶` : '';
     } else {

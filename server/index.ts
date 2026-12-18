@@ -12,7 +12,8 @@ import { createRoom, reduce, toView, type RoomAction, type RoomState } from './r
 import { DURATIONS, setSmartyPack } from './games/smarty.ts';
 import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
 import { ODD_DURATIONS, ODD_TIMED, setOddPack } from './games/odd.ts';
-import { loadMeldPack, loadOddPack, loadSmartyPack } from './content.ts';
+import { FAKE_DURATIONS, FAKE_TIMED, setFakePack } from './games/fake.ts';
+import { loadFakePack, loadMeldPack, loadOddPack, loadSmartyPack } from './content.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PROD = process.env.NODE_ENV === 'production';
@@ -40,6 +41,7 @@ if (SPEED !== 1) {
   for (const k of Object.keys(DURATIONS) as (keyof typeof DURATIONS)[]) DURATIONS[k] *= SPEED;
   for (const k of Object.keys(MELD_DURATIONS) as (keyof typeof MELD_DURATIONS)[]) MELD_DURATIONS[k] *= SPEED;
   for (const k of Object.keys(ODD_DURATIONS) as (keyof typeof ODD_DURATIONS)[]) ODD_DURATIONS[k] *= SPEED;
+  for (const k of Object.keys(FAKE_DURATIONS) as (keyof typeof FAKE_DURATIONS)[]) FAKE_DURATIONS[k] *= SPEED;
 }
 const meldPack = loadMeldPack(process.env.MELD_PACK ?? 'content/mind-meld.json');
 setMeldPack(meldPack);
@@ -47,7 +49,10 @@ console.log(`  Smarty Pants: ${smartyPack.length} categories loaded`);
 const oddPack = loadOddPack(process.env.ODD_PACK ?? 'content/odd-one-out.json');
 setOddPack(oddPack);
 console.log(`  Mind Meld: ${meldPack.length} prompts loaded`);
+const fakePack = loadFakePack(process.env.FAKE_PACK ?? 'content/fake-facts.json');
+setFakePack(fakePack);
 console.log(`  Odd One Out: ${oddPack.length} cases loaded`);
+console.log(`  Fake Facts: ${fakePack.length} facts loaded`);
 
 function newCode(): string {
   for (;;) {
@@ -117,12 +122,13 @@ function dispatch(room: Room, action: RoomAction): string | undefined {
 /** The server owns the clock: wake up at the next game deadline and advance. */
 function scheduleGameClock(room: Room) {
   clearTimeout(room.gameTimer);
-  const { smarty, meld, odd } = room.state;
-  const deadline = (smarty ?? meld ?? odd)?.deadline;
+  const { smarty, meld, odd, fake } = room.state;
+  const deadline = (smarty ?? meld ?? odd ?? fake)?.deadline;
   if (room.state.phase !== 'playing' || deadline == null) return;
   const grace = smarty?.phase === 'answer' ? DURATIONS.grace
     : meld?.phase === 'answer' ? MELD_DURATIONS.grace
-    : odd && ODD_TIMED.includes(odd.phase) ? ODD_DURATIONS.grace : 0;
+    : odd && ODD_TIMED.includes(odd.phase) ? ODD_DURATIONS.grace
+    : fake && FAKE_TIMED.includes(fake.phase) ? FAKE_DURATIONS.grace : 0;
   const wait = Math.max(0, deadline + grace - Date.now()) + 5;
   room.gameTimer = setTimeout(() => dispatch(room, { type: 'tick', now: Date.now() }), wait);
 }

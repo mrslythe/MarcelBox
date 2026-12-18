@@ -203,6 +203,8 @@ export class Sfx {
     src.start(t);
   }
   whoosh() { this.tone(180, 0.3, 'sawtooth', 1400, 0.05); }
+  /** A quick camera flash (Fake Facts stamps). */
+  flash() { this.tone(2400, 0.12, 'sine', 5000, 0.04); this.noise(0.12, 0.2, 0.1); }
 }
 
 /** Server clock as seen from this screen: views carry serverNow, deadlines are server times. */

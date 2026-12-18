@@ -5,9 +5,11 @@ import { GAMES } from '../shared/games.ts';
 import { MAX_PLAYERS, NAME_MAX, type Phase, type PublicPlayer, type RoomView } from '../shared/protocol.ts';
 import type { MeldMove } from '../shared/meld.ts';
 import type { OddMove } from '../shared/odd.ts';
+import type { FakeMove } from '../shared/fake.ts';
 import type { SmartyMove } from '../shared/smarty.ts';
 import { meldReduce, meldView, startMeld, type MeldState } from './games/meld.ts';
 import { oddReduce, oddView, startOdd, type OddState } from './games/odd.ts';
+import { fakeReduce, fakeView, startFake, type FakeState } from './games/fake.ts';
 import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState } from './games/smarty.ts';
 
 export const PLAYER_COLORS = [
@@ -24,6 +26,7 @@ export interface RoomState {
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
+  fake: FakeState | null;
 }
 
 export type RoomAction =
@@ -35,7 +38,7 @@ export type RoomAction =
   | { type: 'select'; playerId: string }
   | { type: 'back'; playerId: string }
   | { type: 'start'; playerId: string; now?: number; seed?: number }
-  | { type: 'game'; playerId: string; move: SmartyMove | MeldMove | OddMove; now: number; seed?: number }
+  | { type: 'game'; playerId: string; move: SmartyMove | MeldMove | OddMove | FakeMove; now: number; seed?: number }
   | { type: 'tick'; now: number };
 
 export interface Result {
@@ -44,7 +47,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], smarty: null, meld: null, odd: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -110,6 +113,10 @@ export function reduce(state: RoomState, action: RoomAction): Result {
         const r = oddReduce(state.odd, { type: 'tick' }, ctxOf(state, action.now));
         return r.state === state.odd ? { state } : { state: { ...state, odd: r.state } };
       }
+      if (state.fake) {
+        const r = fakeReduce(state.fake, { type: 'tick' }, ctxOf(state, action.now));
+        return r.state === state.fake ? { state } : { state: { ...state, fake: r.state } };
+      }
       return { state };
     }
 
@@ -132,12 +139,13 @@ function ctxOf(state: RoomState, now: number): SmartyCtx {
 }
 
 function gameAction(state: RoomState, action: Extract<RoomAction, { type: 'game' }>): Result {
-  if (state.phase !== 'playing' || !(state.smarty || state.meld || state.odd)) return fail(state, 'No game is running.');
+  if (state.phase !== 'playing' || !(state.smarty || state.meld || state.odd || state.fake)) return fail(state, 'No game is running.');
   const { move, playerId, now } = action;
   const isHost = playerId === state.hostId;
   if (!state.players.some(p => p.id === playerId)) return fail(state, 'Join first.');
   if (state.meld) return meldAction(state, state.meld, action, isHost);
   if (state.odd) return oddAction(state, state.odd, action, isHost);
+  if (state.fake) return fakeAction(state, state.fake, action, isHost);
   if (!state.smarty) return fail(state, 'No game is running.');
 
   if (move?.type === 'again') {
@@ -200,6 +208,27 @@ function oddAction(
   return { state: { ...state, odd: r.state } };
 }
 
+function fakeAction(
+  state: RoomState, fake: FakeState, action: Extract<RoomAction, { type: 'game' }>, isHost: boolean,
+): Result {
+  const { move, playerId, now } = action;
+  if (move?.type === 'again') {
+    if (!isHost) return fail(state, 'Only the host can do that.');
+    if (fake.phase !== 'final') return fail(state, 'The game is not over yet.');
+    return { state: { ...state, fake: startFake(action.seed ?? now, ctxOf(state, now), fake) } };
+  }
+  if (move?.type === 'next' && !isHost) return fail(state, 'Only the host can skip ahead.');
+  const input =
+    move?.type === 'lie' ? { type: 'lie' as const, playerId, text: String(move.text ?? '') }
+    : move?.type === 'pick' ? { type: 'pick' as const, playerId, choice: String(move.choice ?? '') }
+    : move?.type === 'next' ? { type: 'next' as const }
+    : null;
+  if (!input) return fail(state, 'Unknown move.');
+  const r = fakeReduce(fake, input, ctxOf(state, now));
+  if (r.error) return fail(state, r.error);
+  return { state: { ...state, fake: r.state } };
+}
+
 function hostAction(
   state: RoomState,
   action: Extract<RoomAction, { playerId: string }>,
@@ -225,7 +254,7 @@ function hostAction(
 
     case 'back':
       if (state.phase === 'lobby') return fail(state, 'Already in the lobby.');
-      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null, meld: null, odd: null } };
+      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null, meld: null, odd: null, fake: null } };
 
     case 'start': {
       if (state.phase !== 'overview') return fail(state, 'Pick a game first.');
@@ -239,7 +268,8 @@ function hostAction(
       const smarty = game.id === 'smarty-pants' ? startSmarty(seed, now) : null;
       const meld = game.id === 'mind-meld' ? startMeld(seed, now) : null;
       const odd = game.id === 'odd-one-out' ? startOdd(seed, ctxOf(state, now)) : null;
-      return { state: { ...state, phase: 'playing', smarty, meld, odd } };
+      const fake = game.id === 'fake-facts' ? startFake(seed, ctxOf(state, now)) : null;
+      return { state: { ...state, phase: 'playing', smarty, meld, odd, fake } };
     }
 
     default:
@@ -249,7 +279,7 @@ function hostAction(
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, ...rest } = state;
+  const { smarty, meld, odd, fake, ...rest } = state;
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
     ...rest,
@@ -257,5 +287,6 @@ export function toView(state: RoomState, now = Date.now(), viewer?: string): Roo
     smarty: smarty ? smartyView(smarty, now) : null,
     meld: meld ? meldView(meld, now) : null,
     odd: odd ? oddView(odd, now, viewer, audience) : null,
+    fake: fake ? fakeView(fake, now, viewer) : null,
   };
 }

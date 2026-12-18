@@ -1,4 +1,5 @@
 // Messages between the server, the TV and the phones.
+import type { FakeMove, FakeView } from './fake.ts';
 import type { MeldMove, MeldView } from './meld.ts';
 import type { OddMove, OddView } from './odd.ts';
 import type { SmartyMove, SmartyView } from './smarty.ts';
@@ -14,7 +15,7 @@ export interface PublicPlayer {
   audience: boolean;
 }
 
-/** What a screen can see. Never contains reconnect tokens; a phone's copy may hold its own secret (odd.me). */
+/** What a screen can see. Never contains reconnect tokens; a phone's copy may hold its own secret (odd.me, fake.me). */
 export interface RoomView {
   code: string;
   phase: Phase;
@@ -25,6 +26,7 @@ export interface RoomView {
   smarty: SmartyView | null;
   meld: MeldView | null;
   odd: OddView | null;
+  fake: FakeView | null;
 }
 
 /** Actions a phone can send. The server checks who is allowed to do what. */
@@ -34,7 +36,7 @@ export type PlayerAction =
   | { type: 'select' }
   | { type: 'back' }
   | { type: 'start' }
-  | { type: 'game'; move: SmartyMove | MeldMove | OddMove };
+  | { type: 'game'; move: SmartyMove | MeldMove | OddMove | FakeMove };
 
 export interface JoinRequest {
   code: string;

@@ -1,6 +1,7 @@
 // Loads prompt packs from JSON files in content/, with friendly errors for hand-edited files.
 import { readFileSync } from 'node:fs';
 import type { MeldPrompt } from '../shared/meld.ts';
+import { BLANK, type FakeFact } from '../shared/fake.ts';
 import type { OddCase } from '../shared/odd.ts';
 import type { SmartyCategory } from '../shared/smarty.ts';
 
@@ -65,5 +66,27 @@ export function loadOddPack(path: string): OddCase[] {
     if (seen.has(id)) throw new Error(`${where}: duplicate case "${c.word}"`);
     seen.add(id);
     return { id, category: c.category.trim(), word: c.word.trim(), ...(c.aliases ? { aliases: c.aliases } : {}) };
+  });
+}
+
+export function loadFakePack(path: string): FakeFact[] {
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  const list: unknown[] = Array.isArray(data) ? data : data.facts;
+  if (!Array.isArray(list)) throw new Error(`${path}: expected a "facts" list`);
+  const seen = new Set<string>();
+  return list.map((raw, n) => {
+    const f = raw as FakeFact;
+    const where = `${path}: fact #${n + 1}`;
+    for (const k of ['fact', 'answer'] as const) {
+      if (!f || typeof f[k] !== 'string' || !f[k].trim()) throw new Error(`${where} needs "${k}"`);
+    }
+    if (!f.fact.includes(BLANK)) throw new Error(`${where} needs ${BLANK} where the blank goes`);
+    if (f.aliases !== undefined && !(Array.isArray(f.aliases) && f.aliases.every(a => typeof a === 'string'))) {
+      throw new Error(`${where}: "aliases" must be a list of words`);
+    }
+    const id = f.id || f.fact.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    if (seen.has(id)) throw new Error(`${where}: duplicate fact`);
+    seen.add(id);
+    return { id, fact: f.fact.trim(), answer: f.answer.trim(), ...(f.aliases ? { aliases: f.aliases } : {}) };
   });
 }

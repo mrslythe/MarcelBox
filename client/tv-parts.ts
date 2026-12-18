@@ -10,11 +10,11 @@ export const seatedPlayers = (v: RoomView) => v.players.filter(p => !p.audience)
 export const playerOf = (v: RoomView, id: string) => v.players.find(p => p.id === id);
 
 /** Whichever game is running: the parts every game view has. */
-export const activeGame = (v: RoomView) => v.smarty ?? v.meld ?? v.odd;
+export const activeGame = (v: RoomView) => v.smarty ?? v.meld ?? v.odd ?? v.fake;
 
 /** Is the game waiting on players' answers right now (check marks on the seats, a countdown)? */
 export const answering = (g: ReturnType<typeof activeGame>) =>
-  !!g && (g.phase === 'answer' || g.phase === 'clue' || g.phase === 'vote');
+  !!g && ['answer', 'clue', 'vote', 'write', 'pick'].includes(g.phase);
 
 export function face(p: Player | undefined, cls = '') {
   return p ? `<span class="sp-face ${cls}">${avatarSvg(p.color, p.face)}</span>` : '<span class="sp-face"></span>';
