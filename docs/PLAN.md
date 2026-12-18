@@ -180,6 +180,60 @@ Each step is pushed with screenshots, and I stop to ask before the next one.
    you a short feedback list (too long? too slow? which game flopped?), then fix what comes back.
    **Ready:** checklist, running order and feedback list in `docs/TEST-NIGHT.md`. Waiting on your night.
 
+### Milestone 7: make the night about your friends (draft for approval)
+
+Your picks: personal prompts (from the players), night memory with callbacks, end-of-night awards,
+the evil-twin pirate broadcast (rare), avatars that change through the night, and a movie poster
+of the night. Built **before** the test night, so the first night is the full experience.
+Each step is its own commit, and I ask before starting each one.
+
+1. **Night memory (free, the foundation).** The room keeps a log of the whole night: every answer,
+   lie, vote, accusation, win and loss, per player, across all games. Nothing new on screen yet;
+   steps 3 to 6 all read from it. It lives only in the laptop's memory and is gone when the
+   server stops.
+2. **Personal prompts (free).** When you join, your phone asks 3 quick questions about you (picked
+   at random from a pool of about 30, e.g. *"Your most embarrassing celebrity crush"*, *"Worst
+   thing you've done while drunk"*, *"Your toxic trait"*). You can skip any. The games then mix in
+   personal rounds:
+   - **Smarty Pants:** "Name a player who..." categories built from the room.
+   - **Mind Meld:** clues built from answers, e.g. *Dev's toxic trait: "replies in 3 days"* on a
+     *Forgivable ↔ Dealbreaker* scale.
+   - **Odd One Out:** the secret word can be a player's answer, with the room as the category.
+   - **Fake Facts:** *"____'s most embarrassing crush is ____."* Everyone lies, the truth is the
+     player's own answer (and that player sits that one out).
+   About 1 round in 3 is personal when enough people answered; the rest stay from the packs.
+3. **Avatars that change through the night (free, drawn in code).** Your face picks up marks as
+   things happen: a crown for each win, a bandage when you're caught lying, a halo after being
+   wrongly accused, sweat after a big loss, a dunce cap for zero points, and so on. It shows on
+   the TV and your phone.
+4. **Callbacks (free).** Mr. Zam quotes things players typed earlier (*"An hour ago Kat said the
+   answer was 'my ex'. Bold."*), and a short **"Previously on WHAMJAM..."** recap with the night's
+   best moments plays between games.
+5. **The WHAMMYs (free).** When the host ends the night, Mr. Zam hands out awards from the night
+   memory: Most Gullible, Best Liar, Hive Mind, Worst Detective, Never Shuts Up, Comeback Kid and a
+   few more, one trophy moment each, then the overall winner.
+6. **The movie poster (art credits).** After the awards, the TV builds a movie poster of the night:
+   - the overall winner as the star in the middle (their avatar with all their marks), the
+     others in the cast row;
+   - a made-up title and tagline built from the night (e.g. *"WHAMJAM: THE LIE THAT FOOLED
+     EVERYONE"*), with the best lie and a personal answer as quote blurbs ("★★★★★ *'Unhinged'*");
+   - the awards as festival laurels, and a credits block with every player's role
+     ("Dev as The Gullible One");
+   - a PG/R-style rating box (*"Rated W for Whamjam"*).
+   It can be saved as an image on the laptop, and every phone gets a **Save poster** button.
+   Art: 2 poster backdrops to choose from.
+7. **Pirate broadcast (art credits).** About 1 game in 3, static takes over the TV in the middle
+   of a game and **Mr. Zam's evil twin** (same face, goatee, leather jacket) hijacks one round:
+   shuffled answers, a "steal the leader's points" round, or a 5-second lightning round. Then Zam
+   gets the channel back. The host can turn it off.
+   Art: the evil twin (taunting, laughing, chased off) and a pirate title card.
+8. **Full playtest and docs.** Every new feature gets bot checks, then the guide and
+   `docs/TEST-NIGHT.md` are updated for the new features.
+
+**Art budget (Seedream 5.5, needs your OK before I spend):** evil twin design 2 tries + 3 poses at
+1K ≈ 65, pirate title card at 2K ≈ 24, 2 poster backdrops at 2K ≈ 48. Total ≈ **137 credits**, cap
+**170**. Balance today: 1,093.
+
 
 ## Decisions so far
 
