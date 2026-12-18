@@ -15,12 +15,18 @@ export const ZAM_POSES: Record<Pose, string> = {
   costume: '/art/zam/wave.webp', // swapped per game by setCostume()
 };
 
-/** Each game dresses Mr. Zam up for its intro and overview screens. */
+const GAMES = ['smarty-pants', 'mind-meld', 'odd-one-out', 'fake-facts'];
+/** Reactions that have a costume version for every game. */
+export const REACTIONS = ['excited', 'laugh', 'shocked'] as const;
+
+/** Each game dresses Mr. Zam up: its intro pose, and his cheering, laughing and shocked faces. */
 export function setCostume(gameId: string | null) {
-  ZAM_POSES.costume = gameId ? `/art/zam/costume-${gameId}.webp` : ZAM_POSES.wave;
+  const dressed = gameId && GAMES.includes(gameId) ? gameId : null;
+  ZAM_POSES.costume = dressed ? `/art/zam/costume-${dressed}.webp` : '/art/zam/wave.webp';
+  for (const r of REACTIONS) ZAM_POSES[r] = dressed ? `/art/zam/${dressed}-${r}.webp` : `/art/zam/${r}.webp`;
 }
 
-const COSTUMES = ['smarty-pants', 'mind-meld', 'odd-one-out', 'fake-facts'].map(id => `/art/zam/costume-${id}.webp`);
+const COSTUMES = GAMES.flatMap(id => [`/art/zam/costume-${id}.webp`, ...REACTIONS.map(r => `/art/zam/${id}-${r}.webp`)]);
 
 export const ZAM_LOBBY_LINES = [
   'Hello, neighbor. Grab your phone and come on in.',

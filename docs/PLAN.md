@@ -165,6 +165,11 @@ Each step is pushed with screenshots, and I stop to ask before the next one.
    - Winner trophy per show: 4 images from a reference (≈15 each) ≈ **60**.
    - Total ≈ **276 credits**, cap **330** including retries. Balance today: 1,337 → about 1,000
      left afterwards. Prices are for 1K; 2K would cost about twice as much.
+   **Built:** 244 credits spent (16 Seedream 5.5 jobs at 13 + 4 logos at 9; balance about 1,093).
+   12 costume reactions in `client/public/art/zam/<game>-excited|laugh|shocked.webp`: during a game
+   every cheer, laugh and gasp uses that show's costume (`setCostume` in `client/mascot.ts`). 4 trophies
+   in `client/public/art/trophies/` rise up next to the winner on each final screen. Checked in
+   `playtest:smarty`. **Logo: waiting for your pick** of the 4 options in `docs/review/logos/`.
 5. **Game-night guide (free).** One page: laptop to TV (HDMI or casting), start command, joining
    with the QR code, home Wi-Fi checks, what to do if a phone drops, and a 2-minute pre-party
    self-test.

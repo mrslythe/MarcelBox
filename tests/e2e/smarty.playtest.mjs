@@ -205,6 +205,10 @@ try {
   const winner = (await tv.textContent('[data-testid="smarty-winner"] .sp-name')).trim();
   check(winner === 'SAM', `Final screen crowns the winner (${winner})`);
   await tv.waitForTimeout(1500);
+  const trophy = await tv.$eval('[data-testid="trophy"]', i => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 }));
+  check(trophy.ok && trophy.src.endsWith('/smarty-pants.webp'), `Final screen shows the Smarty Pants trophy (${trophy.src})`);
+  const zamSrc = await tv.$eval('.zam-img', i => i.getAttribute('src'));
+  check(/\/art\/zam\/(smarty-pants-|costume-smarty)/.test(zamSrc), `Mr. Zam stays in costume on the final screen (${zamSrc})`);
   await shot(tv, '08-tv-final');
   await players[7].page.waitForSelector('.my-place .res');
   await shot(players[7].page, '08-phone-winner');

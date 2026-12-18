@@ -47,10 +47,14 @@ export function scoresHtml(rows: RankRow[], testid: string) {
 
 export function finalHtml(rows: RankRow[], title: string, testid: string) {
   const winners = rows.filter(r => r.place === 1);
+  const game = document.body.dataset.game;
   return `<div class="sp-final">
     <div class="sp-stamp boil">${esc(title)}</div>
-    <div class="sp-winners" data-testid="${testid}">
-      ${winners.map(r => `<div class="sp-winner">${face(r.p, 'huge')}${tag(r.p)}<b>${r.total}</b></div>`).join('')}
+    <div class="sp-podium">
+      ${game ? `<img class="sp-trophy" src="/art/trophies/${esc(game)}.webp" alt="" data-testid="trophy">` : ''}
+      <div class="sp-winners" data-testid="${testid}">
+        ${winners.map(r => `<div class="sp-winner">${face(r.p, 'huge')}${tag(r.p)}<b>${r.total}</b></div>`).join('')}
+      </div>
     </div>
     <ol class="sp-rest">
       ${rows.filter(r => r.place > 1).map(r => `<li>${r.place}. ${esc(r.p.name)} <b>${r.total}</b></li>`).join('')}
