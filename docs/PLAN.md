@@ -191,6 +191,12 @@ Each step is its own commit, and I ask before starting each one.
    lie, vote, accusation, win and loss, per player, across all games. Nothing new on screen yet;
    steps 3 to 6 all read from it. It lives only in the laptop's memory and is gone when the
    server stops.
+   **Built:** `server/night.ts`. The room watches each change; when a round reaches its scores
+   screen it records the prompt, who typed what, votes, lies, who fooled whom and points; when a
+   game ends it records the scores and winner(s). `nightStats` counts it up per player (wins,
+   round wins, blanks, deep cuts, bullseyes, caught lying, wrong accusations, fooled / fell for,
+   ...) and `nightQuotes` lists what people typed. Never sent to screens. Tests: `night.test.ts`
+   plays full games of all four through the room.
 2. **Personal prompts (free).** When you join, your phone asks 3 quick questions about you (picked
    at random from a pool of about 30, e.g. *"Your most embarrassing celebrity crush"*, *"Worst
    thing you've done while drunk"*, *"Your toxic trait"*). You can skip any. The games then mix in

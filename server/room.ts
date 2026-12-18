@@ -11,6 +11,7 @@ import { meldReduce, meldView, startMeld, type MeldState } from './games/meld.ts
 import { oddReduce, oddView, startOdd, type OddState } from './games/odd.ts';
 import { fakeReduce, fakeView, startFake, type FakeState } from './games/fake.ts';
 import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState } from './games/smarty.ts';
+import { emptyNight, observe, type Night } from './night.ts';
 
 export const PLAYER_COLORS = [
   '#ff5fa2', '#ffe14d', '#5ff2c8', '#7fe0ff', '#ff8a1f', '#b48cff', '#19c37d', '#ff5555',
@@ -26,6 +27,8 @@ export interface RoomState {
   muted: boolean;
   /** Pack positions each game has played tonight, oldest first, so a game night doesn't repeat. */
   played: Record<string, number[]>;
+  /** Tonight's memory: finished rounds and games (server only, never sent to screens). */
+  night: Night;
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -51,7 +54,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -75,6 +78,14 @@ function playersOnly(state: RoomState) {
 }
 
 export function reduce(state: RoomState, action: RoomAction): Result {
+  const r = step(state, action);
+  if (r.error || r.state === state) return r;
+  const now = 'now' in action && typeof action.now === 'number' ? action.now : 0;
+  const night = observe(state.night, state, r.state, now);
+  return night === r.state.night ? r : { ...r, state: { ...r.state, night } };
+}
+
+function step(state: RoomState, action: RoomAction): Result {
   switch (action.type) {
     case 'join': {
       const name = cleanName(action.name);
@@ -296,7 +307,7 @@ function hostAction(
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night: _night, ...rest } = state;
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
     ...rest,
