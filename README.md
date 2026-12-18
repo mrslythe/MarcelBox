@@ -6,7 +6,8 @@ Hosted by Mr. Zam. See [docs/PLAN.md](docs/PLAN.md) for the plan.
 ## Game night setup
 
 The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
-**[docs/GAME-NIGHT.md](docs/GAME-NIGHT.md)**. The short version:
+**[docs/GAME-NIGHT.md](docs/GAME-NIGHT.md)**; for the first real night, see
+[docs/TEST-NIGHT.md](docs/TEST-NIGHT.md). The short version:
 
 1. Install [Node.js](https://nodejs.org) 22 or newer, then run `npm install` in this folder (one time).
 2. Start it: `npm start` (it builds the pages first). The terminal prints the phone address.
