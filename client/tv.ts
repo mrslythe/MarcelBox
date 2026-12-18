@@ -34,7 +34,7 @@ const seenPlayers = new Set<string>();
 // ---------- splash (needed so the browser lets us play sound) ----------
 stage.innerHTML = `
   <div class="splash">
-    <h1 class="logo boil">WHAM<span>JAM</span></h1>
+    <h1 class="logo"><img class="logo-img" src="/art/logo.webp" alt="WHAMJAM" /></h1>
     <p class="splash-hint">Click or press any key to turn on <b>WHAMJAM-TV</b></p>
   </div>`;
 
@@ -268,7 +268,7 @@ function lobbyHtml(i: TvRoomInfo): string {
   return `
     <section class="lobby">
       <aside class="join-panel">
-        <h1 class="logo small boil">WHAM<span>JAM</span></h1>
+        <h1 class="logo small"><img class="logo-img" src="/art/logo.webp" alt="WHAMJAM" /></h1>
         <div class="join-box ink-box">
           <div class="qr">${i.qrSvg}</div>
           <div class="join-text">

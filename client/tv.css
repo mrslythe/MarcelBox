@@ -22,6 +22,8 @@ body { overflow: hidden; }
 }
 .logo span { color: var(--pink); }
 .logo.small { font-size: 96px; -webkit-text-stroke: 5px var(--ink); text-shadow: 7px 7px 0 var(--ink); }
+.logo-img { display: block; width: 1100px; max-width: 100%; height: auto; margin: 0 auto; filter: drop-shadow(0 10px 0 var(--ink)) drop-shadow(0 0 40px rgba(255, 200, 60, 0.35)); }
+.logo.small .logo-img { width: 100%; filter: drop-shadow(0 6px 0 var(--ink)); }
 
 .splash { height: 100%; display: grid; place-content: center; text-align: center; gap: 40px; }
 .splash .logo { animation: wobble 2.4s ease-in-out infinite; }

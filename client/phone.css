@@ -7,6 +7,7 @@ body { min-height: 100dvh; padding: env(safe-area-inset-top) 16px calc(16px + en
   color: var(--yellow); -webkit-text-stroke: 3px var(--ink); text-shadow: 5px 5px 0 var(--ink);
 }
 .logo span { color: var(--pink); }
+.logo-img { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; filter: drop-shadow(0 4px 0 var(--ink)); }
 
 .join-form { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 16px; text-transform: uppercase; }

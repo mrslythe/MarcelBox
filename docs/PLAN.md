@@ -169,7 +169,8 @@ Each step is pushed with screenshots, and I stop to ask before the next one.
    12 costume reactions in `client/public/art/zam/<game>-excited|laugh|shocked.webp`: during a game
    every cheer, laugh and gasp uses that show's costume (`setCostume` in `client/mascot.ts`). 4 trophies
    in `client/public/art/trophies/` rise up next to the winner on each final screen. Checked in
-   `playtest:smarty`. **Logo: waiting for your pick** of the 4 options in `docs/review/logos/`.
+   `playtest:smarty`. Logo: you picked option C (game-show lights); it is on the TV splash, lobby,
+   phone join screen and tab icon (`client/public/art/logo.webp`, `client/public/icon.png`).
 5. **Game-night guide (free).** One page: laptop to TV (HDMI or casting), start command, joining
    with the QR code, home Wi-Fi checks, what to do if a phone drops, and a 2-minute pre-party
    self-test.

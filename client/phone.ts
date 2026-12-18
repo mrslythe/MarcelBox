@@ -105,7 +105,7 @@ function renderJoin() {
   const lastName = localStorage.getItem('whamjam:last-name') ?? '';
   app.innerHTML = `
     <section class="join">
-      <h1 class="logo boil">WHAM<span>JAM</span></h1>
+      <h1 class="logo"><img class="logo-img" src="/art/logo.webp" alt="WHAMJAM" /></h1>
       <form class="ink-box join-form" autocomplete="off">
         <label>Room code
           <input name="code" maxlength="4" value="${esc(code)}" autocapitalize="characters" inputmode="text" required />
