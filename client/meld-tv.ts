@@ -119,14 +119,14 @@ export function meldEnter(v: RoomView, zam: Zam, sfx: Sfx) {
     case 'intro':
       zam.attach('costume');
       sfx.sting('mind-meld');
-      later(400, () => zam.say(m.double ? 'Last round! Double points. Be one brain.' : m.personal ? pick([
+      later(400, () => zam.say(v.callback ?? (m.double ? 'Last round! Double points. Be one brain.' : m.personal ? pick([
         'One of you told me this. Judge them. Lovingly.',
         'A real answer from a real friend. Be honest.',
       ]) : pick([
         'Do not say what YOU think. Say what WE think.',
         'Feel the group. Become the group.',
         'Close your eyes and think like your dumbest friend.',
-      ]), 'costume'));
+      ])), v.callback ? 'laugh' : 'costume'));
       break;
     case 'answer':
       zam.attach('think');

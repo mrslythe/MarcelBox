@@ -137,14 +137,14 @@ export function fakeEnter(v: RoomView, zam: Zam, sfx: Sfx) {
     case 'intro':
       zam.attach('costume');
       sfx.sting('fake-facts');
-      later(400, () => zam.say(f.double ? 'Last round! Double points. Lie like you mean it.' : f.personal ? pick([
+      later(400, () => zam.say(v.callback ?? (f.double ? 'Last round! Double points. Lie like you mean it.' : f.personal ? pick([
         'This one is about one of you. They told me the truth. Now lie about them.',
         'Breaking news about somebody in this room!',
       ]) : pick([
         'Hot off the press, neighbor. One of these is true.',
         'Read all about it! Then lie about it.',
         'This one is real. I could not make it up. But you will.',
-      ]), 'costume'));
+      ])), v.callback ? 'laugh' : 'costume'));
       break;
     case 'write':
       zam.attach('think');

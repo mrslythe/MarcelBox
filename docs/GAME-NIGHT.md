@@ -53,6 +53,9 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
   innocent, a dunce cap for 3 zero-point rounds, antennae for Mind Meld bullseyes, a bandage when
   you're caught faking, a bandit mask when your lies fool 3 people, nerd glasses for deep cuts and a
   cold sweat for coming last. Your phone tells you why when you get one.
+- After each game the TV plays **"Previously on WHAMJAM..."** with that game's best moments. The
+  host can skip it by moving to another channel. Later in the night Mr. Zam starts quoting things
+  people typed earlier, so what you write sticks around.
 
 ## Home Wi-Fi checks
 

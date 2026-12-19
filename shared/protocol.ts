@@ -1,6 +1,7 @@
 // Messages between the server, the TV and the phones.
 import type { AboutPrompt } from './about.ts';
 import type { Marks } from './marks.ts';
+import type { Recap } from './callbacks.ts';
 import type { FakeMove, FakeView } from './fake.ts';
 import type { MeldMove, MeldView } from './meld.ts';
 import type { OddMove, OddView } from './odd.ts';
@@ -31,6 +32,10 @@ export interface RoomView {
   muted: boolean;
   /** This phone's next "about you" question (null on the TV, or when done). */
   about: AboutPrompt | null;
+  /** Mr. Zam quotes something typed earlier tonight (round intros only, sometimes). */
+  callback: string | null;
+  /** "Previously on WHAMJAM...": the last game's best moments (lobby only). */
+  recap: Recap | null;
   smarty: SmartyView | null;
   meld: MeldView | null;
   odd: OddView | null;

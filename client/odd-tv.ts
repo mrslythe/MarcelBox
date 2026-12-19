@@ -200,14 +200,14 @@ export function oddEnter(v: RoomView, zam: Zam, sfx: Sfx) {
     case 'intro':
       zam.attach('costume');
       sfx.sting('odd-one-out');
-      later(400, () => zam.say(o.double ? 'Last case. Double points. Somebody is sweating.' : o.personal ? pick([
+      later(400, () => zam.say(v.callback ?? (o.double ? 'Last case. Double points. Somebody is sweating.' : o.personal ? pick([
         'This secret word came from one of you. Spooky.',
         'A friend wrote this one. The faker has no idea.',
       ]) : pick([
         'One of you is lying to me. I can feel it in my hat.',
         'Look at your phone. Do not let your face do anything.',
         'A new case, neighbor. Trust nobody.',
-      ]), 'costume'));
+      ])), v.callback ? 'laugh' : 'costume'));
       break;
     case 'clue':
       zam.attach('think');

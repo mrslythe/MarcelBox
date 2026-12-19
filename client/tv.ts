@@ -4,6 +4,7 @@ import { GAMES, gameById, type GameInfo } from '../shared/games.ts';
 import { MAX_PLAYERS, type RoomView, type TvRoomInfo } from '../shared/protocol.ts';
 import { Sfx, avatarSvg, esc, installBoil, newMarks, setBodyGame } from './common.ts';
 import { MARK_INFO, type MarkId, type Marks } from '../shared/marks.ts';
+import type { Moment } from '../shared/callbacks.ts';
 import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, setCostume, type Pose } from './mascot.ts';
 import { installStatic } from './tvfx.ts';
 import { meldEnter, meldHtml, meldKey, meldUpdate } from './meld-tv.ts';
@@ -224,7 +225,7 @@ function render(v: RoomView, force = false) {
     const g = gameById(v.selectedGame);
     if (v.phase === 'lobby') {
       zam.attach('wave');
-      zam.say(ZAM_LOBBY_LINES[Math.min(v.players.length, ZAM_LOBBY_LINES.length - 1)]);
+      if (!startRecap(v)) zam.say(ZAM_LOBBY_LINES[Math.min(v.players.length, ZAM_LOBBY_LINES.length - 1)]);
     } else if (v.phase === 'overview' && g) {
       zam.attach('costume');
       window.setTimeout(() => sfx.sting(g.id), 250);
@@ -366,7 +367,57 @@ function exampleHtml(g: GameInfo): string {
   }
 }
 
+// ---------- "Previously on WHAMJAM..." ----------
+// Back in the lobby after a game, the last game's best moments play over the channel picker, one
+// card at a time. Each game's recap plays once; the host moving the picker cuts it short.
+const RECAP_MS = 4200;
+const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+let recapSeen = 0;
+let recapCursor = -1;
+let recapTimers: number[] = [];
+
+function startRecap(v: RoomView): boolean {
+  const r = v.recap;
+  const picker = stage.querySelector<HTMLElement>('.picker');
+  if (!r || !r.moments.length || r.gameNo <= recapSeen || !picker) return false;
+  recapSeen = r.gameNo;
+  recapCursor = v.cursor;
+  const players = v.players.map(p => ({ ...p }));
+  const box = document.createElement('div');
+  box.className = 'recap';
+  box.dataset.testid = 'recap';
+  box.innerHTML = `<div class="recap-title">Previously on <img src="/art/logo.webp" alt="WHAMJAM" /></div>
+    <div class="recap-card ink-box"></div>
+    <div class="recap-dots">${r.moments.map(() => '<i></i>').join('')}</div>`;
+  picker.append(box);
+  zam.say('Previously on WHAMJAM...', 'point', 1200);
+  const show = (m: Moment, i: number) => {
+    if (!box.isConnected) return;
+    tvfx.burst(200);
+    sfx.play('whoosh', { gain: 0.6 });
+    const faces = m.players.map(id => players.find(p => p.id === id)).filter(p => !!p)
+      .map(p => `<span class="recap-face">${avatarSvg(p!.color, p!.face, p!.marks)}</span>`).join('');
+    box.querySelector('.recap-card')!.innerHTML = `<div class="recap-kicker">${esc(m.title)}</div>
+      <div class="recap-faces">${faces}</div><p class="recap-line" data-testid="recap-line">${esc(m.line)}</p>`;
+    box.querySelectorAll('.recap-dots i').forEach((d, n) => d.classList.toggle('on', n === i));
+    if (i > 0) zam.say(pick(['Classic.', 'I was there.', 'Unforgettable.', 'We will never forget.', 'Iconic.']), 'laugh', 900);
+  };
+  r.moments.forEach((m, i) => recapTimers.push(window.setTimeout(() => show(m, i), 700 + i * RECAP_MS)));
+  recapTimers.push(window.setTimeout(stopRecap, 700 + r.moments.length * RECAP_MS));
+  return true;
+}
+
+function stopRecap() {
+  recapTimers.forEach(clearTimeout);
+  recapTimers = [];
+  const box = stage.querySelector<HTMLElement>('.recap');
+  if (!box) return;
+  box.classList.add('out');
+  window.setTimeout(() => box.remove(), 450);
+}
+
 function update(v: RoomView) {
+  if (recapTimers.length && (v.phase !== 'lobby' || v.cursor !== recapCursor)) stopRecap();
   if (v.smarty) smartyUpdate(v, stage, zam, sfx);
   if (v.meld) meldUpdate(v, stage, sfx);
   if (v.odd) oddUpdate(v, stage, sfx);

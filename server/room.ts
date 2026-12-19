@@ -13,6 +13,7 @@ import { fakeReduce, fakeView, startFake, type FakeState } from './games/fake.ts
 import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState } from './games/smarty.ts';
 import { emptyNight, observe, type Night } from './night.ts';
 import { nightMarks } from './marks.ts';
+import { pickCallback, recapOf } from './callbacks.ts';
 import { placeCustom } from './games/order.ts';
 import {
   aboutProblem, assignQuestions, cleanAbout, fakePersonal, meldPersonal, nextQuestion, oddPersonal,
@@ -39,6 +40,9 @@ export interface RoomState {
   about: Record<string, AboutEntry>;
   /** Answers and stats already turned into rounds tonight, so none repeats. */
   personalUsed: string[];
+  /** Mr. Zam's quote-back line for the round intro on screen, and quotes already used tonight. */
+  callback: { text: string; gameNo: number; round: number } | null;
+  quoted: string[];
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -65,7 +69,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -93,7 +97,39 @@ export function reduce(state: RoomState, action: RoomAction): Result {
   if (r.error || r.state === state) return r;
   const now = 'now' in action && typeof action.now === 'number' ? action.now : 0;
   const night = observe(state.night, state, r.state, now);
-  return night === r.state.night ? r : { ...r, state: { ...r.state, night } };
+  const next = night === r.state.night ? r.state : { ...r.state, night };
+  return { ...r, state: withCallback(state, next, now) };
+}
+
+/** Callback tuning: extra intro time when Mr. Zam has a line to read, and how often he tries. */
+export const CALLBACKS = { extraMs: 3000, chance: 0.45 };
+
+type ActiveGame = { phase: string; round: number; totalRounds: number; order: number[]; custom?: Record<number, unknown> };
+const activeGame = (s: RoomState) => (s.smarty ?? s.meld ?? s.odd ?? s.fake) as ActiveGame | null;
+
+function codeHash(code: string) {
+  let h = 7;
+  for (const c of code) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+/** When a round intro comes up, maybe pick a line quoting something a player typed earlier tonight. */
+function withCallback(before: RoomState, after: RoomState, now: number): RoomState {
+  const a = activeGame(before);
+  const b = activeGame(after);
+  if (!b || b.phase !== 'intro') return after;
+  if (a && a.phase === 'intro' && a.round === b.round && a.order === b.order) return after;
+  const double = b.round === b.totalRounds - 1 && b.totalRounds > 1;
+  if (double || b.custom?.[b.round] !== undefined) return { ...after, callback: null };
+  const seed = (codeHash(after.code) ^ (after.night.rounds.length * 7919 + after.night.started * 131 + b.round)) >>> 0;
+  const c = pickCallback(after.night, playersOnly(after), after.quoted, now, seed, CALLBACKS.chance);
+  if (!c) return { ...after, callback: null };
+  const withLine = { ...after, callback: { text: c.text, gameNo: after.night.started, round: b.round }, quoted: [...after.quoted, c.key] };
+  // Give Mr. Zam time to finish the line before the round starts.
+  const key = (['smarty', 'meld', 'odd', 'fake'] as const).find(k => after[k]);
+  const g = key ? after[key] : null;
+  if (key && g?.deadline) return { ...withLine, [key]: { ...g, deadline: g.deadline + CALLBACKS.extraMs } };
+  return withLine;
 }
 
 function step(state: RoomState, action: RoomAction): Result {
@@ -377,16 +413,25 @@ function hostAction(
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, ...rest } = state;
   const marks = nightMarks(night);
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
     ...rest,
     players: state.players.map(p => ({ ...p, marks: marks[p.id] ?? {} })),
     about: viewer ? nextQuestion(about[viewer]) : null,
+    callback: callbackNow(state, callback),
+    recap: state.phase === 'lobby' ? recapOf(night, state.players) : null,
     smarty: smarty ? smartyView(smarty, now) : null,
     meld: meld ? meldView(meld, now) : null,
     odd: odd ? oddView(odd, now, viewer, audience) : null,
     fake: fake ? fakeView(fake, now, viewer) : null,
   };
+}
+
+/** The callback line, only while its round intro is on screen. */
+function callbackNow(state: RoomState, c: RoomState['callback']): string | null {
+  const g = activeGame(state);
+  if (!c || !g || g.phase !== 'intro' || g.round !== c.round || state.night.started !== c.gameNo) return null;
+  return c.text;
 }

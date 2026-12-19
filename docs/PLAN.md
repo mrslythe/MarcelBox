@@ -244,6 +244,18 @@ Each step is its own commit, and I ask before starting each one.
 4. **Callbacks (free).** Mr. Zam quotes things players typed earlier (*"An hour ago Kat said the
    answer was 'my ex'. Bold."*), and a short **"Previously on WHAMJAM..."** recap with the night's
    best moments plays between games.
+   **Built:** `server/callbacks.ts`. **Callbacks:** at a round intro, about 45% of the time, Mr.
+   Zam quotes something a player typed earlier tonight and already saw on the TV: a Smarty answer
+   (teased if it wasn't on the list), an Odd One Out clue (outed if they were the faker) or a Fake
+   Facts lie written into the fact ("...wanted us to believe "X". 2 people did."). It says when
+   ("About 20 minutes ago"), never repeats a quote, skips players who left, the double round and
+   ABOUT YOU rounds, and the intro gets 3 extra seconds so he can finish. **Previously on
+   WHAMJAM:** back in the lobby after a game, the TV plays up to 4 cards over the channel picker:
+   the champion, then the best of the big lie, injustice (innocent arrest), busted / great escape,
+   deep cut, not on the list, one brain, mind reader, way off and rock bottom. About 4 seconds a
+   card; plays once per game; the host moving the picker cuts it short. Tests:
+   `callbacks.test.ts`, `npm run playtest:callbacks` (11 checks, `CALLBACK_CHANCE=1`). Screens:
+   `docs/screens/recap-*.png`, `callback-intro.png`.
 5. **The WHAMMYs (free).** When the host ends the night, Mr. Zam hands out awards from the night
    memory: Most Gullible, Best Liar, Hive Mind, Worst Detective, Never Shuts Up, Comeback Kid and a
    few more, one trophy moment each, then the overall winner.

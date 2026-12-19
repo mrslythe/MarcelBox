@@ -8,7 +8,7 @@ import { networkInterfaces } from 'node:os';
 import QRCode from 'qrcode';
 import { Server, type Socket } from 'socket.io';
 import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } from '../shared/protocol.ts';
-import { createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
+import { CALLBACKS, createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
 import { DURATIONS, setSmartyPack } from './games/smarty.ts';
 import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
 import { ODD_DURATIONS, ODD_TIMED, setOddPack } from './games/odd.ts';
@@ -44,6 +44,8 @@ if (SPEED !== 1) {
   for (const k of Object.keys(ODD_DURATIONS) as (keyof typeof ODD_DURATIONS)[]) ODD_DURATIONS[k] *= SPEED;
   for (const k of Object.keys(FAKE_DURATIONS) as (keyof typeof FAKE_DURATIONS)[]) FAKE_DURATIONS[k] *= SPEED;
 }
+// Playtests only: how often Mr. Zam tries a callback at a round intro (0..1).
+if (process.env.CALLBACK_CHANCE) CALLBACKS.chance = Number(process.env.CALLBACK_CHANCE);
 const meldPack = loadMeldPack(process.env.MELD_PACK ?? 'content/mind-meld.json');
 setMeldPack(meldPack);
 console.log(`  Smarty Pants: ${smartyPack.length} categories loaded`);

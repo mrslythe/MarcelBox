@@ -95,14 +95,14 @@ export function smartyEnter(v: RoomView, zam: Zam, sfx: Sfx) {
       zam.attach('costume');
       sfx.sting('smarty-pants');
       window.setTimeout(() => zam.say(
-        s.double ? 'Last round, neighbor. Every point counts double!' : s.personal ? pick([
+        v.callback ?? (s.double ? 'Last round, neighbor. Every point counts double!' : s.personal ? pick([
           'This list is about YOU people. I have been taking notes.',
           'Tonight\'s game, ranked. Somebody\'s about to feel seen.',
         ]) : pick([
           'Think of the answer nobody else will.',
           'Dig deep. Weird is good here.',
           'Everybody knows the easy ones. Do not be everybody.',
-        ]), 'costume'), 400);
+        ])), v.callback ? 'laugh' : 'costume'), 400);
       break;
     case 'answer':
       zam.attach('think');
