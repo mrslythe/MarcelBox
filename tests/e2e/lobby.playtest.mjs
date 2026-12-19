@@ -6,6 +6,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 // require() so a globally installed Playwright is found too (npm i -D playwright otherwise).
 const { chromium } = createRequire(import.meta.url)('playwright');
+// TV_SIZE=1366x768 / PHONE_SIZE=360x740 run the same playtest at other screen sizes.
+const sizeOf = (env, w, h) => { const m = /^(\d+)x(\d+)$/.exec(process.env[env] ?? ''); return m ? { width: +m[1], height: +m[2] } : { width: w, height: h }; };
 
 const PORT = 3123;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -38,7 +40,7 @@ const watch = (page, label) => {
 };
 
 async function newPhone(name) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const ctx = await browser.newContext({ viewport: sizeOf('PHONE_SIZE', 390, 844), hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   watch(page, name);
   return { ctx, page, name };
@@ -57,7 +59,7 @@ const tvHost = tv => tv.$eval('.seat:has(.crown) span', e => e.textContent).catc
 
 try {
   // --- TV turns on and opens a room
-  const tvCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const tvCtx = await browser.newContext({ viewport: sizeOf('TV_SIZE', 1920, 1080) });
   const tv = await tvCtx.newPage();
   watch(tv, 'TV');
   await tv.goto(BASE);
@@ -156,6 +158,13 @@ try {
   await p2.page.waitForSelector('.me-name');
   check((await p2.page.textContent('.me-name')) === 'JESS', 'Reloaded phone rejoins as the same player');
   check((await tvSeatNames(tv)).length === 4, 'Reconnect did not create a duplicate seat');
+
+  // --- BRI's phone is gone for good; she opens the game in another browser and types her name again
+  const bri2 = await newPhone('bri');
+  await joinPhone(bri2, code);
+  check((await bri2.page.textContent('.me-name')) === 'BRI', 'Same name on a new phone takes back the away seat');
+  await tv.waitForFunction(() => !document.querySelector('.seat.away'));
+  check((await tvSeatNames(tv)).length === 4, 'No duplicate seat, and BRI is no longer away');
 
   // --- TV refresh keeps the room
   await tv.reload();

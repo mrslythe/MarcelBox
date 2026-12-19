@@ -11,6 +11,8 @@ import { networkInterfaces } from 'node:os';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
+// TV_SIZE=1366x768 / PHONE_SIZE=360x740 run the same playtest at other screen sizes.
+const sizeOf = (env, w, h) => { const m = /^(\d+)x(\d+)$/.exec(process.env[env] ?? ''); return m ? { width: +m[1], height: +m[2] } : { width: w, height: h }; };
 
 const PORT = 3130;
 const LAN_IP = Object.values(networkInterfaces()).flat().find(a => a && a.family === 'IPv4' && !a.internal)?.address;
@@ -52,7 +54,7 @@ const watch = (page, label) => {
 const RECORD = `window.__vib = []; Navigator.prototype.vibrate = function (p) { window.__vib.push(p); return true; };`;
 const IPHONE = `delete Navigator.prototype.vibrate;`;
 async function newPhone(name, { iphone = false, landscape = false } = {}) {
-  const size = landscape ? { width: 844, height: 390 } : { width: 390, height: 844 };
+  const size = landscape ? { width: 844, height: 390 } : sizeOf('PHONE_SIZE', 390, 844);
   const ctx = await browser.newContext({ viewport: size, screen: size, hasTouch: true, isMobile: true });
   await ctx.addInitScript(iphone ? IPHONE : RECORD);
   const page = await ctx.newPage();
@@ -79,7 +81,7 @@ async function setHidden(page, hidden) {
 
 try {
   check(!!LAN_IP, `Phones use the Wi-Fi address (${BASE}), not localhost`);
-  const tvCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const tvCtx = await browser.newContext({ viewport: sizeOf('TV_SIZE', 1920, 1080) });
   const tv = await tvCtx.newPage();
   watch(tv, 'TV');
   await tv.goto(TV_BASE);

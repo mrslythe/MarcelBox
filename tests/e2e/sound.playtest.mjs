@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
+// TV_SIZE=1366x768 / PHONE_SIZE=360x740 run the same playtest at other screen sizes.
+const sizeOf = (env, w, h) => { const m = /^(\d+)x(\d+)$/.exec(process.env[env] ?? ''); return m ? { width: +m[1], height: +m[2] } : { width: w, height: h }; };
 
 const PORT = 3129;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -39,7 +41,7 @@ const watch = (page, label) => {
 const missing = [];
 
 try {
-  const tvCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const tvCtx = await browser.newContext({ viewport: sizeOf('TV_SIZE', 1920, 1080) });
   const tv = await tvCtx.newPage();
   watch(tv, 'TV');
   tv.on('response', r => /\/(sfx|music)\//.test(r.url()) && r.status() >= 400 && missing.push(r.url()));
@@ -91,7 +93,7 @@ try {
   check((await until(s => s.context === 'running', 'sound on after reload')).volume === 0.9, 'The volume is remembered after a reload');
 
   // Host phone: switch shows and mute
-  const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const phoneCtx = await browser.newContext({ viewport: sizeOf('PHONE_SIZE', 390, 844), hasTouch: true, isMobile: true });
   const phone = await phoneCtx.newPage();
   watch(phone, 'phone');
   const code2 = (await tv.textContent('[data-testid="room-code"]')).trim();

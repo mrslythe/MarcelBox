@@ -17,6 +17,7 @@ function layer(): HTMLElement {
     el = document.createElement('div');
     el.id = 'pirate-layer';
     document.body.append(el);
+    window.dispatchEvent(new Event('resize')); // pick up the TV's scale
   }
   return el;
 }

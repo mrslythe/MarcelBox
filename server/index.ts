@@ -9,7 +9,7 @@ import QRCode from 'qrcode';
 import { Server, type Socket } from 'socket.io';
 import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } from '../shared/protocol.ts';
 import { PIRATE } from './pirate.ts';
-import { CALLBACKS, WHAMMY_DURATIONS, createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
+import { CALLBACKS, WHAMMY_DURATIONS, cleanName, createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
 import { DURATIONS, setSmartyPack } from './games/smarty.ts';
 import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
 import { ODD_DURATIONS, ODD_TIMED, setOddPack } from './games/odd.ts';
@@ -200,6 +200,23 @@ io.on('connection', (socket: Socket) => {
       room.log.write({ ev: 'device', who: room.state.players.find(p => p.id === known)?.name, device: deviceOf(String(socket.handshake.headers['user-agent'] ?? '')) });
       reply({ ok: true, playerId: known, token: req.token!, code });
       socket.emit('state', toView(room.state, Date.now(), known));
+      return;
+    }
+
+    // Same name as a seat whose phone is gone (other browser, private tab, cleared data): take it back.
+    const name = cleanName(req?.name);
+    const away = target.state.players.find(p => p.name === name && !p.connected);
+    if (away && ![...target.sockets.values()].includes(away.id)) {
+      const token = randomUUID();
+      room = target;
+      playerId = away.id;
+      room.tokens.set(token, away.id);
+      room.sockets.set(socket.id, away.id);
+      socket.join(code);
+      dispatch(room, { type: 'setConnected', playerId: away.id, connected: true });
+      room.log.write({ ev: 'seat-by-name', who: name, device: deviceOf(String(socket.handshake.headers['user-agent'] ?? '')) });
+      reply({ ok: true, playerId: away.id, token, code });
+      socket.emit('state', toView(room.state, Date.now(), away.id));
       return;
     }
 

@@ -76,7 +76,7 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
 
 | What happened | What to do |
 |---|---|
-| A phone locked, died or lost Wi-Fi | Just open the page again (or rescan). They get their seat and score back. Use the same browser, not a private tab. |
+| A phone locked, died or lost Wi-Fi | Just open the page again (or rescan). They get their seat and score back. On another phone or browser: join with **the same name** and the seat comes back (only while the old one shows as away). |
 | The host's phone dropped | Nothing. After 20 seconds the next player becomes host. If the old host comes back, they're a normal player. |
 | The TV page was refreshed | Fine, it keeps the same room. Click once to turn sound back on. |
 | The TV tab or Chrome was closed | Open `http://localhost:3000` again. This makes a **new room code**, so everyone scans again. |

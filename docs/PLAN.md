@@ -369,6 +369,17 @@ Each step is its own commit, and I ask before starting each one.
 Tests: `nightlog.test.ts`, `npm run playtest:feedback` (24 checks). Screens:
 `docs/screens/feedback-*.png`.
 
+**Pre-test-night check (your ask: "double check everything").**
+- Re-read the server, game rules and screens.
+- Re-ran every playtest at a Windows laptop size (TV 1280×720) and on a small Android (360×640).
+  Every playtest can now run at other sizes: `TV_SIZE=1280x720 PHONE_SIZE=360x640`.
+
+Fixed:
+- The Evil Zam takeover didn't scale with the TV. Below 1920×1080 the title card was cut off and
+  the steal banner covered the scoreboard.
+- Typing your name again on a different phone or browser said "That name is taken". It now gives
+  you back your seat and score, as long as the old seat shows as away.
+
 
 ## Decisions so far
 

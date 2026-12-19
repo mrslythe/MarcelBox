@@ -6,6 +6,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
+// TV_SIZE=1366x768 / PHONE_SIZE=360x740 run the same playtest at other screen sizes.
+const sizeOf = (env, w, h) => { const m = /^(\d+)x(\d+)$/.exec(process.env[env] ?? ''); return m ? { width: +m[1], height: +m[2] } : { width: w, height: h }; };
 
 const PORT = 3131;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -41,7 +43,7 @@ const watch = (page, label) => {
   page.on('console', m => m.type() === 'error' && !m.text().includes('fonts.g') && errors.push(`${label} console: ${m.text()}`));
 };
 async function newPhone(name) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: sizeOf('PHONE_SIZE', 390, 844), hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   watch(page, name);
   return { ctx, page, name, answers: [] };
@@ -82,7 +84,7 @@ async function pickAny(phone) {
 }
 
 try {
-  const tvCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const tvCtx = await browser.newContext({ viewport: sizeOf('TV_SIZE', 1920, 1080) });
   const tv = await tvCtx.newPage();
   watch(tv, 'TV');
   await tv.goto(BASE);

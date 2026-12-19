@@ -26,6 +26,9 @@ preloadZam();
 function fit() {
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  // Overlays that live outside the stage get the same scale.
+  const pirate = document.getElementById('pirate-layer');
+  if (pirate) pirate.style.transform = stage.style.transform;
 }
 addEventListener('resize', fit);
 fit();
