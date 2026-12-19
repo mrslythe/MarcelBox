@@ -14,6 +14,8 @@ import { smartyReduce, smartyView, startSmarty, type SmartyCtx, type SmartyState
 import { emptyNight, observe, type Night } from './night.ts';
 import { nightMarks } from './marks.ts';
 import { pickCallback, recapOf } from './callbacks.ts';
+import { computeWhammys } from './whammys.ts';
+import type { Whammy, WhammysView } from '../shared/whammys.ts';
 import { placeCustom } from './games/order.ts';
 import {
   aboutProblem, assignQuestions, cleanAbout, fakePersonal, meldPersonal, nextQuestion, oddPersonal,
@@ -43,6 +45,8 @@ export interface RoomState {
   /** Mr. Zam's quote-back line for the round intro on screen, and quotes already used tonight. */
   callback: { text: string; gameNo: number; round: number } | null;
   quoted: string[];
+  /** The WHAMMYs: awards and where the show is (step 2k = award k announced, 2k+1 = revealed). */
+  whammys: { list: Whammy[]; step: number; deadline: number | null } | null;
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -61,6 +65,8 @@ export type RoomAction =
   | { type: 'mute'; playerId: string; muted: boolean }
   | { type: 'about'; playerId: string; id: string; text: string | null }
   | { type: 'game'; playerId: string; move: SmartyMove | MeldMove | OddMove | FakeMove; now: number; seed?: number }
+  | { type: 'endNight'; playerId: string; now: number }
+  | { type: 'awardNext'; playerId: string; now: number }
   | { type: 'tick'; now: number };
 
 export interface Result {
@@ -69,7 +75,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], whammys: null, smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -169,6 +175,7 @@ function step(state: RoomState, action: RoomAction): Result {
     }
 
     case 'tick': {
+      if (state.phase === 'awards') return awardTick(state, action.now, false);
       if (state.phase !== 'playing') return { state };
       if (state.smarty) {
         const r = smartyReduce(state.smarty, { type: 'tick' }, ctxOf(state, action.now));
@@ -380,7 +387,18 @@ function hostAction(
 
     case 'back':
       if (state.phase === 'lobby') return fail(state, 'Already in the lobby.');
-      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null, meld: null, odd: null, fake: null } };
+      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null, meld: null, odd: null, fake: null, whammys: null } };
+
+    case 'endNight': {
+      if (state.phase !== 'lobby') return fail(state, 'Finish the game first.');
+      const list = computeWhammys(state.night, state.players);
+      if (!list.length) return fail(state, 'Play at least one game first!');
+      return { state: { ...state, phase: 'awards', whammys: { list, step: 0, deadline: action.now + WHAMMY_DURATIONS.announce } } };
+    }
+
+    case 'awardNext':
+      if (state.phase !== 'awards') return fail(state, 'The awards are not on.');
+      return awardTick(state, action.now, true);
 
     case 'mute':
       return { state: { ...state, muted: action.muted === true } };
@@ -411,9 +429,37 @@ function hostAction(
   }
 }
 
+/** How long each part of an award takes on screen (ms). */
+export const WHAMMY_DURATIONS = { announce: 4000, reveal: 6000 };
+
+/** Move the awards show on: by the clock, or right away when the host taps NEXT. */
+function awardTick(state: RoomState, now: number, skip: boolean): Result {
+  const w = state.whammys;
+  if (!w) return { state };
+  const last = w.list.length * 2 - 1;
+  if (w.step >= last) return skip ? fail(state, 'That was the last one!') : { state };
+  if (!skip && (w.deadline === null || now < w.deadline)) return { state };
+  const step = w.step + 1;
+  const deadline = step >= last ? null : now + (step % 2 ? WHAMMY_DURATIONS.reveal : WHAMMY_DURATIONS.announce);
+  return { state: { ...state, whammys: { ...w, step, deadline } } };
+}
+
+function whammysView(w: RoomState['whammys'], now: number): WhammysView | null {
+  if (!w) return null;
+  const index = Math.floor(w.step / 2);
+  const revealed = w.step % 2 === 1;
+  return {
+    awards: w.list.slice(0, index + 1).map((a, i) => ({
+      ...a, winners: i < index || revealed ? a.winners : null, line: i < index || revealed ? a.line : null,
+    })),
+    index, revealed, total: w.list.length, done: w.step >= w.list.length * 2 - 1,
+    deadline: w.deadline, serverNow: now,
+  };
+}
+
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, whammys, ...rest } = state;
   const marks = nightMarks(night);
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
@@ -422,6 +468,7 @@ export function toView(state: RoomState, now = Date.now(), viewer?: string): Roo
     about: viewer ? nextQuestion(about[viewer]) : null,
     callback: callbackNow(state, callback),
     recap: state.phase === 'lobby' ? recapOf(night, state.players) : null,
+    whammys: whammysView(whammys, now),
     smarty: smarty ? smartyView(smarty, now) : null,
     meld: meld ? meldView(meld, now) : null,
     odd: odd ? oddView(odd, now, viewer, audience) : null,

@@ -11,6 +11,7 @@ import { meldEnter, meldHtml, meldKey, meldUpdate } from './meld-tv.ts';
 import { oddEnter, oddHtml, oddKey, oddUpdate } from './odd-tv.ts';
 import { fakeEnter, fakeHtml, fakeKey, fakeUpdate } from './fake-tv.ts';
 import { smartyEnter, smartyHtml, smartyKey, smartyUpdate } from './smarty-tv.ts';
+import { whammysEnter, whammysHtml, whammysKey } from './whammys-tv.ts';
 import { activeGame, answering, seatExtras, tickTimer } from './tv-parts.ts';
 
 const stage = document.getElementById('stage')!;
@@ -204,7 +205,7 @@ function flickCard(index: number) {
 // ---------- rendering ----------
 function render(v: RoomView, force = false) {
   if (!info) return;
-  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '') + (v.meld ? ':' + meldKey(v.meld) : '') + (v.odd ? ':' + oddKey(v.odd) : '') + (v.fake ? ':' + fakeKey(v.fake) : '');
+  const key = v.phase + ':' + (v.selectedGame ?? '') + (v.smarty ? ':' + smartyKey(v.smarty) : '') + (v.meld ? ':' + meldKey(v.meld) : '') + (v.odd ? ':' + oddKey(v.odd) : '') + (v.fake ? ':' + fakeKey(v.fake) : '') + (v.whammys ? ':' + whammysKey(v) : '');
   if (force || key !== shownScreen) {
     shownScreen = key;
     stage.dataset.screen = v.phase;
@@ -215,6 +216,7 @@ function render(v: RoomView, force = false) {
     setCostume(themed || null);
     if (v.phase === 'lobby') stage.innerHTML = lobbyHtml(info);
     else if (v.phase === 'overview') stage.innerHTML = overviewHtml(info, gameById(v.selectedGame)!);
+    else if (v.phase === 'awards' && v.whammys) stage.innerHTML = whammysHtml(v, zamHtml, codeCorner(info));
     else if (v.smarty) stage.innerHTML = smartyHtml(v, zamHtml, codeCorner(info));
     else if (v.meld) stage.innerHTML = meldHtml(v, zamHtml, codeCorner(info));
     else if (v.odd) stage.innerHTML = oddHtml(v, zamHtml, codeCorner(info));
@@ -230,6 +232,8 @@ function render(v: RoomView, force = false) {
       zam.attach('costume');
       window.setTimeout(() => sfx.sting(g.id), 250);
       window.setTimeout(() => zam.say(g.zamSays, 'costume', 2000), 650);
+    } else if (v.phase === 'awards' && v.whammys) {
+      whammysEnter(v, zam, sfx);
     } else if (v.smarty) {
       smartyEnter(v, zam, sfx);
     } else if (v.meld) {
@@ -433,15 +437,17 @@ function update(v: RoomView) {
   if (hint) {
     const name = h ? `<b>${esc(h.name)}</b>` : 'The first player';
     if (v.phase === 'lobby') {
-      hint.innerHTML = v.players.length
-        ? `${name} picks the game on their phone`
-        : 'Waiting for players to join…';
+      hint.innerHTML = !v.players.length ? 'Waiting for players to join…'
+        : v.recap ? `${name} picks the next game, or ends the night for the <b>WHAMMYs</b>`
+        : `${name} picks the game on their phone`;
     } else if (v.phase === 'overview') {
       const g = gameById(v.selectedGame)!;
       const ready = seated(v).filter(p => p.connected).length;
       hint.innerHTML = ready < g.minPlayers
         ? `Need <b>${g.minPlayers - ready}</b> more player${g.minPlayers - ready > 1 ? 's' : ''} to start`
         : `${name}: press <b>START</b> on your phone`;
+    } else if (v.phase === 'awards' && v.whammys) {
+      hint.innerHTML = v.whammys.done ? `${name} can go back to the lobby to keep playing` : `${name} can skip ahead ▶`;
     } else if (v.smarty || v.meld || v.odd || v.fake) {
       const sp = (v.smarty ?? v.meld ?? v.odd ?? v.fake)!.phase;
       const skippable = v.smarty ? ['intro', 'board', 'scores']

@@ -2,12 +2,13 @@
 import type { AboutPrompt } from './about.ts';
 import type { Marks } from './marks.ts';
 import type { Recap } from './callbacks.ts';
+import type { WhammysView } from './whammys.ts';
 import type { FakeMove, FakeView } from './fake.ts';
 import type { MeldMove, MeldView } from './meld.ts';
 import type { OddMove, OddView } from './odd.ts';
 import type { SmartyMove, SmartyView } from './smarty.ts';
 
-export type Phase = 'lobby' | 'overview' | 'playing';
+export type Phase = 'lobby' | 'overview' | 'playing' | 'awards';
 
 export interface PublicPlayer {
   id: string;
@@ -36,6 +37,8 @@ export interface RoomView {
   callback: string | null;
   /** "Previously on WHAMJAM...": the last game's best moments (lobby only). */
   recap: Recap | null;
+  /** The WHAMMYs, while the awards are on. */
+  whammys: WhammysView | null;
   smarty: SmartyView | null;
   meld: MeldView | null;
   odd: OddView | null;
@@ -51,6 +54,8 @@ export type PlayerAction =
   | { type: 'start' }
   | { type: 'mute'; muted: boolean }
   | { type: 'about'; id: string; text: string | null }
+  | { type: 'endNight' }
+  | { type: 'awardNext' }
   | { type: 'game'; move: SmartyMove | MeldMove | OddMove | FakeMove };
 
 export interface JoinRequest {

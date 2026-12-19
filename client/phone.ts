@@ -148,7 +148,9 @@ function render() {
   // Your face just picked up a mark (not on the first view after joining or a reload).
   const gained = myMarks ? newMarks(myMarks, self.marks) : [];
   myMarks = { ...self.marks };
-  const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}:${view.about?.id ?? ''}` +
+  const w = view.whammys;
+  const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}:${view.about?.id ?? ''}:${!!view.recap}` +
+    (w ? `:${w.index}:${w.revealed}:${w.done}` : '') +
     (view.smarty ? ':' + smartyPhoneKey(view, self) : '') + (view.meld ? ':' + meldPhoneKey(view, self) : '') + (view.odd ? ':' + oddPhoneKey(view, self) : '') + (view.fake ? ':' + fakePhoneKey(view, self) : '');
 
   if (key !== shown) {
@@ -161,7 +163,8 @@ function render() {
         ${isHost ? '<div class="badge">HOST</div><button class="mute-btn" data-act="mute" data-testid="host-mute" aria-label="Mute the TV"></button>' : ''}
         ${self.audience ? '<div class="badge aud">AUDIENCE</div>' : ''}
       </header>`;
-    if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() + aboutCard() : aboutCard() + waitLobby());
+    if (view.phase === 'awards' && view.whammys) app.innerHTML = head + awardsPhone(self.id, isHost);
+    else if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() + aboutCard() + endNightBtn() : aboutCard() + waitLobby());
     else if (view.phase === 'overview') app.innerHTML = head + (isHost ? overview(isHost) + aboutCard() : aboutCard() + overview(isHost));
     else if (view.smarty) app.innerHTML = head + smartyPhoneHtml(view, self, isHost);
     else if (view.meld) app.innerHTML = head + meldPhoneHtml(view, self, isHost);
@@ -170,6 +173,7 @@ function render() {
     else app.innerHTML = head + playing(isHost);
     wire();
     wireAbout();
+    if (app.querySelector('[data-testid="whammy-me"]')) vibrate([80, 60, 80, 60, 220]);
     if (view.smarty) smartyPhoneWire(app, act);
     if (view.meld) meldPhoneWire(app, view, self, act);
     if (view.odd) oddPhoneWire(app, view, self, act);
@@ -256,6 +260,38 @@ function overview(isHost: boolean) {
   </section>`;
 }
 
+/** After a game or more, the host can end the night: two taps, so it can't happen by accident. */
+function endNightBtn() {
+  if (!view?.recap) return '';
+  return `<button class="small-btn end-night" data-end-night data-testid="end-night">🏆 End the night: the WHAMMYs</button>`;
+}
+
+function awardsPhone(me: string, isHost: boolean) {
+  const w = view!.whammys!;
+  const a = w.awards[w.index];
+  const mine = w.awards.filter(x => x.winners?.includes(me));
+  const isMe = w.revealed && a.winners?.includes(me);
+  const names = (ids: string[] | null) => (ids ?? []).map(id => view!.players.find(p => p.id === id)?.name ?? '?').join(' & ');
+  const body = w.done
+    ? `<h2>What a night!</h2>
+       ${mine.length
+         ? `<p class="sub">Your WHAMMY${mine.length > 1 ? 's' : ''}:</p><ul class="my-whammys" data-testid="my-whammys">${mine.map(x => `<li>🏆 <b>${esc(x.title)}</b></li>`).join('')}</ul>`
+         : '<p class="sub">No WHAMMY tonight. There is always next time.</p>'}`
+    : w.revealed
+      ? `<p class="sub">The WHAMMY for</p><h2 class="wh-ph-title">${esc(a.title)}</h2>
+         ${isMe ? '<div class="wh-ph-me" data-testid="whammy-me">THAT\'S YOU! 🏆</div>' : `<p class="sub">goes to <b>${esc(names(a.winners))}</b></p>`}`
+      : `<p class="sub">The WHAMMY for</p><h2 class="wh-ph-title">${esc(a.title)}</h2>
+         <p class="sub">${a.nominees.includes(me) ? 'You are nominated! 😬' : 'Watch the TV…'}</p>`;
+  const buttons = isHost
+    ? (w.done ? '' : '<button class="big-btn" data-act="awardNext">NEXT ▶</button>') +
+      '<button class="small-btn" data-act="back">◀ Back to the lobby (keep playing)</button>'
+    : '';
+  return `<section class="panel center wh-phone" data-testid="phone-awards">
+    <div class="sp-chip">THE WHAMMYS${a.id === 'champion' ? '' : ` · ${w.index + 1}/${w.total - 1}`}</div>
+    ${body}${buttons}
+  </section>`;
+}
+
 /** One "about you" question at a time while the room waits. The answers feed personal rounds. */
 function aboutCard() {
   const q = view?.about;
@@ -296,6 +332,14 @@ function playing(isHost: boolean) {
 }
 
 function wire() {
+  const end = app.querySelector<HTMLButtonElement>('[data-end-night]');
+  end?.addEventListener('click', () => {
+    if (end.dataset.armed) return act({ type: 'endNight' });
+    end.dataset.armed = '1';
+    end.classList.add('armed');
+    end.textContent = 'Tap again to start the WHAMMYs';
+    window.setTimeout(() => { if (end.isConnected) { delete end.dataset.armed; end.classList.remove('armed'); end.textContent = '🏆 End the night: the WHAMMYs'; } }, 4000);
+  });
   app.querySelectorAll<HTMLButtonElement>('button[data-act]').forEach(btn => {
     btn.addEventListener('click', () => {
       const type = btn.dataset.act as PlayerAction['type'];

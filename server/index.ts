@@ -8,7 +8,7 @@ import { networkInterfaces } from 'node:os';
 import QRCode from 'qrcode';
 import { Server, type Socket } from 'socket.io';
 import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } from '../shared/protocol.ts';
-import { CALLBACKS, createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
+import { CALLBACKS, WHAMMY_DURATIONS, createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
 import { DURATIONS, setSmartyPack } from './games/smarty.ts';
 import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
 import { ODD_DURATIONS, ODD_TIMED, setOddPack } from './games/odd.ts';
@@ -43,6 +43,7 @@ if (SPEED !== 1) {
   for (const k of Object.keys(MELD_DURATIONS) as (keyof typeof MELD_DURATIONS)[]) MELD_DURATIONS[k] *= SPEED;
   for (const k of Object.keys(ODD_DURATIONS) as (keyof typeof ODD_DURATIONS)[]) ODD_DURATIONS[k] *= SPEED;
   for (const k of Object.keys(FAKE_DURATIONS) as (keyof typeof FAKE_DURATIONS)[]) FAKE_DURATIONS[k] *= SPEED;
+  for (const k of Object.keys(WHAMMY_DURATIONS) as (keyof typeof WHAMMY_DURATIONS)[]) WHAMMY_DURATIONS[k] *= SPEED;
 }
 // Playtests only: how often Mr. Zam tries a callback at a round intro (0..1).
 if (process.env.CALLBACK_CHANCE) CALLBACKS.chance = Number(process.env.CALLBACK_CHANCE);
@@ -128,7 +129,12 @@ function dispatch(room: Room, action: RoomAction): string | undefined {
 /** The server owns the clock: wake up at the next game deadline and advance. */
 function scheduleGameClock(room: Room) {
   clearTimeout(room.gameTimer);
-  const { smarty, meld, odd, fake } = room.state;
+  const { smarty, meld, odd, fake, whammys } = room.state;
+  if (room.state.phase === 'awards') {
+    if (whammys?.deadline == null) return;
+    room.gameTimer = setTimeout(() => dispatch(room, { type: 'tick', now: Date.now() }), Math.max(0, whammys.deadline - Date.now()) + 5);
+    return;
+  }
   const deadline = (smarty ?? meld ?? odd ?? fake)?.deadline;
   if (room.state.phase !== 'playing' || deadline == null) return;
   const grace = smarty?.phase === 'answer' ? DURATIONS.grace
@@ -220,6 +226,9 @@ io.on('connection', (socket: Socket) => {
           type: 'about', playerId, id: String(action.id ?? ''),
           text: action.text === null ? null : String(action.text ?? ''),
         });
+        break;
+      case 'endNight': case 'awardNext':
+        error = dispatch(room, { type: action.type, playerId, now: Date.now() });
         break;
       case 'start':
         error = dispatch(room, { type: 'start', playerId, now: Date.now(), seed: randomBytes(4).readUInt32LE() });

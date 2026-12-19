@@ -259,6 +259,18 @@ Each step is its own commit, and I ask before starting each one.
 5. **The WHAMMYs (free).** When the host ends the night, Mr. Zam hands out awards from the night
    memory: Most Gullible, Best Liar, Hive Mind, Worst Detective, Never Shuts Up, Comeback Kid and a
    few more, one trophy moment each, then the overall winner.
+   **Built:** `server/whammys.ts`, `client/whammys-tv.ts`. After at least one game, the host's phone
+   shows **End the night: the WHAMMYs** (tap twice). The TV runs the show, server-timed so the
+   phones follow: each award is announced with up to 3 nominees (seat order, no spoilers; the
+   nominees' phones say "You are nominated!"), a drumroll, then the winner in a spotlight with a
+   plaque saying why, a fanfare and a Mr. Zam quip; the winner's phone buzzes "THAT'S YOU!".
+   Up to 6 awards from 12: Best Liar, Most Gullible, Worst Detective, Master of Disguise, Hive
+   Mind, Most Wanted, Deepest Cuts, Comeback Kid, Never Shuts Up, Truth Seeker, The Blank Stare,
+   Participation Trophy. They're spread out so as many people as possible get one; ties share.
+   Last: **Player of the Night** (most wins, then points) with all four trophies and the list of
+   the night's winners; each phone lists its own WHAMMYs. The host can skip ahead, or go back to
+   the lobby to keep playing (the night carries on). Tests: `whammys.test.ts`,
+   `npm run playtest:whammys` (18 checks). Screens: `docs/screens/whammys-*.png`.
 6. **The movie poster (art credits).** After the awards, the TV builds a movie poster of the night:
    - the overall winner as the star in the middle (their avatar with all their marks), the
      others in the cast row;

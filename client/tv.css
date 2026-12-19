@@ -598,3 +598,43 @@ body { background: #120b22; }
 @keyframes recap-out { to { opacity: 0; transform: scale(.96); } }
 @keyframes recap-face { from { transform: scale(0) rotate(-20deg); } to { transform: none; } }
 @keyframes recap-line { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ---------- The WHAMMYs ---------- */
+.whammys { --c: #ffd23f; --a: #ff5fa2; }
+.whammys::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 60% 70% at 62% 40%, rgba(255, 210, 63, .22), transparent 70%),
+    repeating-conic-gradient(from 0deg at 62% 30%, rgba(255,255,255,.05) 0deg 6deg, transparent 6deg 18deg);
+  animation: wh-rays 40s linear infinite; }
+@keyframes wh-rays { to { filter: hue-rotate(40deg); } }
+.wh-logo { display: flex; align-items: center; gap: 16px; }
+.wh-logo img { height: 92px; }
+.wh-logo span { font-family: var(--title); font-size: 54px; color: var(--c); -webkit-text-stroke: 2.5px var(--ink); text-shadow: 5px 5px 0 var(--ink); transform: rotate(-2deg); }
+.wh-main { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.wh-for { font-family: var(--title); font-size: 38px; color: #fff; -webkit-text-stroke: 1.5px var(--ink); text-shadow: 4px 4px 0 var(--ink); }
+.wh-title { font-family: var(--title); font-size: 104px; line-height: 1; margin: 0; color: var(--c); -webkit-text-stroke: 4px var(--ink); text-shadow: 7px 7px 0 var(--ink);
+  animation: stamp .6s .2s both; }
+.wh-sub { font-size: 30px; margin: 4px 0; opacity: .85; }
+.wh-nominees { display: flex; gap: 60px; margin-top: 10px; }
+.wh-nominee { display: flex; flex-direction: column; align-items: center; gap: 8px; animation: wh-nom .45s calc(.25s + var(--i) * .2s) both, wh-sweat 1.1s calc(.9s + var(--i) * .2s) ease-in-out infinite; }
+.wh-nominee .sp-face.big { width: 150px; height: 150px; }
+@keyframes wh-nom { from { opacity: 0; transform: translateY(40px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes wh-sweat { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-6px); } }
+.wh-winners { display: flex; gap: 50px; justify-content: center; }
+.wh-winner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: wh-win .8s cubic-bezier(.2, 1.6, .4, 1) both; }
+.wh-winner .sp-face { animation: av-hop .8s infinite; }
+.wh-winner .sp-name { font-size: 40px; }
+.wh-spot { position: absolute; z-index: -1; left: 50%; top: -60px; width: 420px; height: 420px; transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 236, 140, .55), transparent 65%); animation: breathe 1.4s infinite; }
+@keyframes wh-win { from { transform: scale(0) rotate(-25deg); } to { transform: none; } }
+.wh-plaque { display: flex; flex-direction: column; gap: 4px; padding: 14px 34px; background: linear-gradient(#ffe57a, #e8b923); color: var(--ink); transform: rotate(-1deg);
+  animation: recap-line .5s .7s ease-out both; }
+.wh-plaque b { font-family: var(--title); font-size: 34px; }
+.wh-plaque span { font-size: 30px; }
+.wh-champ-row { display: flex; align-items: center; gap: 40px; }
+.wh-trophies { display: grid; grid-template-columns: repeat(2, 120px); gap: 6px 10px; }
+.wh-trophy { width: 120px; animation: wh-nom .6s calc(.3s + var(--i) * .2s) both; }
+.wh-list { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; max-width: 1100px; }
+.wh-list li { font-size: 22px; background: rgba(0,0,0,.45); border: 3px solid var(--ink); border-radius: 10px; padding: 3px 12px; }
+.wh-list b { color: var(--c); font-family: var(--title); font-size: 18px; margin-right: 6px; }
+.wh-done .wh-winner .sp-face.huge { width: 200px; height: 200px; }
+body[data-screen="awards"] .tvfx { filter: brightness(0.35) saturate(1.3); }
