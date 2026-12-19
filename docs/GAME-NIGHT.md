@@ -82,6 +82,9 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
 | Music too loud | On the TV page: **N** turns music off (sound effects stay), **+** / **-** change the volume. |
 | Phone shows "Turn your phone upright" | It's sideways. Turn it upright. |
 | Something is stuck on a screen | The host taps **skip ahead** on their phone. |
+| The room doesn't like Evil Zam | Back in the lobby, the host taps **😈 Evil Zam hijacks: ON** to switch him off (only between games). |
+| Someone typed something on the about-you questions they regret | It only shows if a round uses it. Their phone can skip a question; a new night (new room) forgets all answers. |
+| **Save poster** does nothing on a phone | Press and hold the poster picture and save the image, or save it from the TV (laptop) screen. |
 | Everything is broken | Ctrl+C in the terminal, `npm start` again, everyone rescans. Scores of the current game are lost. |
 
 ## TV keys

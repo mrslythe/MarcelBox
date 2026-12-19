@@ -19,11 +19,12 @@ I'll fix what comes back.
 
 - [ ] Laptop on power, sleep off, terminal window left open (don't close it: that stops the game).
 - [ ] `npm start`, open `http://localhost:3000` in Chrome, click once, press **F**.
-- [ ] Before the first game, tell people one thing: *"Scan the code, the first one in is the host."*
+- [ ] Before the first game, tell people two things: *"Scan the code, the first one in is the host,"*
+      and *"answer the 3 questions about you on your phone: they come back later."*
       Then let the game explain itself. If you find yourself explaining a rule out loud, write
       down which one: that's a screen I need to fix.
 
-**Suggested order (about 60 to 75 minutes):**
+**Suggested order (about 70 to 85 minutes):**
 
 | # | Game | Why here |
 |---|---|---|
@@ -32,12 +33,25 @@ I'll fix what comes back.
 | 3 | Odd One Out | Needs a bit of trust and attention. Best once people are loose. |
 | 4 | Fake Facts | Most writing. Funniest when people know each other's humor. |
 | 5 | Encore | Whatever the room asks for. **Which one they ask for is the most useful thing you'll learn.** |
+| 6 | The WHAMMYs | The host taps **End the night** (twice). Awards, Player of the Night, then the movie poster. About 2 minutes. Ask people to save the poster. |
+
+**Things that happen on their own, so you know they're not bugs:**
+
+- **ABOUT YOU rounds.** Some rounds use what people typed on their phone. In Fake Facts the person
+  it's about sits that round out (their answer is the truth).
+- **Marks on faces.** Crowns, dunce caps, halos and so on appear as the night goes. The phone says why.
+- **"Previously on WHAMJAM..."** after each game, and Mr. Zam quoting things people typed earlier.
+- **Evil Zam.** About 1 game in 3 the TV glitches, Mr. Zam's red devil twin takes over one round, and
+  that round's winner steals points from the leader. If the room hates it, the host can switch him
+  off in the lobby (**😈 Evil Zam hijacks**). Write down how people reacted either way.
 
 **While playing, keep a scrap of paper (or your notes app) and jot down:**
 
 - Any moment people were **confused** or asked "what do I do now?"
 - Any moment it **dragged** (people looking at their phones for other things)
 - The **biggest laughs**: which prompt, which Zam line, which reveal
+- Any **ABOUT YOU** round or Mr. Zam quote that got a reaction (or fell flat)
+- Whether the leader **cared when Evil Zam stole** from them
 - Any **phone that dropped**, froze or showed something wrong (which phone, which game, which screen)
 - If anything **crashes**: take a photo of the TV and of the terminal window. That photo is gold.
 
@@ -77,6 +91,15 @@ Phones that dropped or froze (which phone, when):
 Could everyone read the TV from the couch? yes / no (what was small?)
 Sound: music too loud / right / too quiet · any sound that got annoying?
 Mr. Zam: funny / fine / annoying · any line that got old?
+
+About-you questions: did people answer? fun / skipped / awkward · any question to drop:
+ABOUT YOU rounds: best one · any that felt too personal:
+Mr. Zam quoting earlier answers: funny / didn't notice / repetitive
+Marks on faces: noticed? · any that felt unfair:
+"Previously on WHAMJAM...": fun / too long / skipped
+Evil Zam: how many times · loved / fine / annoying · did the host switch him off?
+The WHAMMYs: right length? · any award that made no sense:
+Movie poster: did people save it? · title and credits funny? · anything that looked wrong:
 
 Anything broken (photos welcome):
 One thing you'd change before the next night:

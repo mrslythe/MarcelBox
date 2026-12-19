@@ -21,8 +21,9 @@ The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
 | Command | What it does |
 |---|---|
 | `npm run dev` | Server with live-reloading pages on port 3000 |
-| `npm test` | Unit tests for the game logic |
+| `npm test` | Unit tests for the game logic, plus a whole-night check with every feature on (`full-night.test.ts`) |
 | `npm run typecheck` | TypeScript check |
+| `npm run playtest:all` | Builds, then runs every bot playtest below one after another and prints a pass/fail summary (add names to run only some: `npm run playtest:all -- meld odd`) |
 | `npm run build && npm run playtest` | Bot playtest: 1 TV + up to 9 phones, screenshots in `playtest-output/` (needs Playwright: `npm i -D playwright && npx playwright install chromium`) |
 | `npm run build && npm run playtest:smarty` | Bot plays a full Smarty Pants game (8 players + 1 audience) with a test pack and faster timers |
 | `npm run build && npm run playtest:meld` | Bot plays a full Mind Meld game (8 players + 1 audience) with a test pack and faster timers |

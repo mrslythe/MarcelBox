@@ -171,8 +171,8 @@ try {
         await shot(tv, '06-tv-intro-double');
       }
     }
-    await next(host);
-    await tvPhase(tv, 'answer');
+    // No NEXT tap here: wait for the answer screen of this round (intro may carry a 3 s callback line).
+    await tv.waitForFunction(r => document.querySelector('[data-testid="meld-answer"]') && document.querySelector('.sp-round')?.textContent.includes(`${r}/6`), round, { timeout: 30000 });
     // KAT always nails the middle; the rest wobble around it.
     await Promise.all(players.map((p, i) => lockIn(p, i === 4 ? 50 : 50 + (i % 2 ? 1 : -1) * (8 + i * 3))));
     await tvPhase(tv, 'reveal', 5000);

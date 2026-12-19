@@ -21,7 +21,8 @@
     "playtest:avatars": "node tests/e2e/avatars.playtest.mjs",
     "playtest:callbacks": "node tests/e2e/callbacks.playtest.mjs",
     "playtest:whammys": "node tests/e2e/whammys.playtest.mjs",
-    "playtest:pirate": "node tests/e2e/pirate.playtest.mjs"
+    "playtest:pirate": "node tests/e2e/pirate.playtest.mjs",
+    "playtest:all": "node tests/e2e/all.mjs"
   },
   "engines": {
     "node": ">=22"

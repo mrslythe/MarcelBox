@@ -317,6 +317,16 @@ Each step is its own commit, and I ask before starting each one.
    Tests: `pirate.test.ts`, `npm run playtest:pirate` (16 checks). Screens: `docs/screens/pirate-*.png`.
 8. **Full playtest and docs.** Every new feature gets bot checks, then the guide and
    `docs/TEST-NIGHT.md` are updated for the new features.
+   **Built:** `npm run playtest:all` builds once and runs all 12 bot playtests one after another,
+   with a pass/fail summary at the end. A whole-night check (`full-night.test.ts`) plays 4 games
+   with 4 bots and every new feature on at once: about-you answers become personal rounds, Mr.
+   Zam quotes earlier answers, Evil Zam hijacks rounds and steals from the leader, faces get marks,
+   then the WHAMMYs and the poster. It also checks that answers no round used never reach any
+   screen, and that switching Evil Zam off keeps a game clean. The Mind Meld playtest no longer
+   taps NEXT while the TV moves on by itself (that was the flaky run). `docs/GAME-NIGHT.md` has
+   new "what to do" rows (Evil Zam off, a regretted answer, saving the poster), and
+   `docs/TEST-NIGHT.md` now covers the about-you questions, what happens on its own (so nobody
+   reports it as a bug), the WHAMMYs at the end, and feedback lines for each new feature.
 
 **Art budget (Seedream 5.5, needs your OK before I spend):** evil twin design 2 tries + 3 poses at
 1K ≈ 65, pirate title card at 2K ≈ 24, 2 poster backdrops at 2K ≈ 48. Total ≈ **137 credits**, cap
