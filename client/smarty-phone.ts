@@ -120,7 +120,7 @@ export function smartyPhoneUpdate(app: HTMLElement, v: RoomView, me: Player) {
 export function tickPhoneTimer(app: HTMLElement, v: RoomView | undefined) {
   const el = app.querySelector('.sp-secs');
   const g = v?.smarty ?? v?.meld ?? v?.odd ?? v?.fake;
-  if (!el || !g || !['answer', 'clue', 'vote', 'guess', 'write', 'pick'].includes(g.phase)) return;
+  if (!el || !g || v?.paused || !['answer', 'clue', 'vote', 'guess', 'write', 'pick'].includes(g.phase)) return;
   const secs = phoneClock.secondsLeft(g.deadline);
   el.textContent = String(secs ?? '');
   el.parentElement?.classList.toggle('urgent', (secs ?? 99) <= 5);

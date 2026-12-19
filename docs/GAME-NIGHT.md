@@ -1,7 +1,8 @@
 # WHAMJAM game night guide
 
 One laptop runs the game and shows it on the TV. Everyone plays on their own phone's browser.
-No app to install, no internet needed beyond your home Wi-Fi.
+No app to install, no internet needed beyond your home Wi-Fi (the fonts, art and music are all in
+the folder).
 
 ## Once, before your first game night
 
@@ -83,6 +84,8 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
 | No sound | Click the TV page once. Check the host didn't mute it (🔊 button next to HOST). On the TV page, **M** toggles mute. |
 | Music too loud | On the TV page: **N** turns music off (sound effects stay), **+** / **-** change the volume. |
 | Phone shows "Turn your phone upright" | It's sideways. Turn it upright. |
+| Someone needs a break (pizza's here, a phone call) | The host taps **⏸** next to HOST on their phone. Every clock stops and what people typed stays. The host taps **▶ RESUME** to carry on with the same time left. |
+| Someone went home and their face is still on the TV | Back in the lobby, the host's phone shows **Gone home?** Tap their name twice to remove them. (Only for players shown as away.) |
 | Something is stuck on a screen | The host taps **skip ahead** on their phone. |
 | The room doesn't like Evil Zam | Back in the lobby, the host taps **😈 Evil Zam hijacks: ON** to switch him off (only between games). |
 | Someone typed something on the about-you questions they regret | It only shows if a round uses it. Their phone can skip a question; a new night (new room) forgets all answers. |

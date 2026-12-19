@@ -11,7 +11,7 @@ import { meldPhoneHtml, meldPhoneKey, meldPhoneUpdate, meldPhoneWire } from './m
 import { oddPhoneHtml, oddPhoneKey, oddPhoneUpdate, oddPhoneWire } from './odd-phone.ts';
 import { fakePhoneHtml, fakePhoneKey, fakePhoneUpdate, fakePhoneWire } from './fake-phone.ts';
 import { careDebug, installPhoneCare, isMyTurn, restoreDraft, saveDraft, tapTick, vibrate } from './phone-care.ts';
-import { smartyPhoneHtml, smartyPhoneKey, smartyPhoneUpdate, smartyPhoneWire, tickPhoneTimer } from './smarty-phone.ts';
+import { phoneClock, smartyPhoneHtml, smartyPhoneKey, smartyPhoneUpdate, smartyPhoneWire, tickPhoneTimer } from './smarty-phone.ts';
 
 const app = document.getElementById('app')!;
 const conn = document.getElementById('conn')!;
@@ -156,6 +156,7 @@ function render() {
     (w ? `:${w.index}:${w.revealed}:${w.done}:${!!w.poster}` : '') +
     (view.feedback ? `:fb-${!!view.feedback.mine && !fbEditing}` : '') +
     (view.pirate ? `:pirate-${view.pirate.stage}` : '') +
+    (isHost && view.phase === 'lobby' ? `:away-${awayPlayers().map(p => p.id).join(',')}` : '') +
     (view.smarty ? ':' + smartyPhoneKey(view, self) : '') + (view.meld ? ':' + meldPhoneKey(view, self) : '') + (view.odd ? ':' + oddPhoneKey(view, self) : '') + (view.fake ? ':' + fakePhoneKey(view, self) : '');
 
   if (key !== shown) {
@@ -166,10 +167,11 @@ function render() {
         <div class="me-face">${avatarSvg(self.color, self.face, self.marks)}</div>
         <div class="me-name" style="--pc:${self.color}">${esc(self.name)}</div>
         ${isHost ? '<div class="badge">HOST</div><button class="mute-btn" data-act="mute" data-testid="host-mute" aria-label="Mute the TV"></button>' : ''}
+        ${isHost && (view.phase === 'playing' || view.phase === 'awards') ? '<button class="pause-btn" data-act="pause" data-testid="host-pause" aria-label="Pause the game">⏸</button>' : ''}
         ${self.audience ? '<div class="badge aud">AUDIENCE</div>' : ''}
       </header>`;
     if (view.phase === 'awards' && view.whammys) app.innerHTML = head + awardsPhone(self.id, isHost);
-    else if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() + aboutCard() + endNightBtn() : aboutCard() + waitLobby());
+    else if (view.phase === 'lobby') app.innerHTML = head + (isHost ? hostLobby() + aboutCard() + awayPanel() + endNightBtn() : aboutCard() + waitLobby());
     else if (view.phase === 'overview') app.innerHTML = head + (isHost ? overview(isHost) + aboutCard() : aboutCard() + overview(isHost));
     else if (view.smarty) app.innerHTML = head + smartyPhoneHtml(view, self, isHost);
     else if (view.meld) app.innerHTML = head + meldPhoneHtml(view, self, isHost);
@@ -212,10 +214,63 @@ function render() {
   const hostName = app.querySelector<HTMLElement>('.host-name');
   if (hostName) hostName.textContent = view.players.find(p => p.id === view!.hostId)?.name ?? 'the host';
 
+  pauseCover(isHost);
+
   // Buzz when the game starts waiting on you (your turn to write, vote, pick…).
   const turn = isMyTurn(app);
   if (turn && !myTurn) yourTurn();
   myTurn = turn;
+}
+
+/** "Get ready... 3, 2, 1" over the last seconds of a round intro, so nobody loses the start of the clock. */
+let readyShown = 0;
+function readyCount() {
+  const g = view?.smarty ?? view?.meld ?? view?.odd ?? view?.fake;
+  const secs = g && g.phase === 'intro' && !view!.paused ? phoneClock.secondsLeft(g.deadline) : null;
+  const n = secs !== null && secs >= 1 && secs <= 3 ? secs : 0;
+  if (n === readyShown) return;
+  readyShown = n;
+  let el = document.getElementById('ready-ph');
+  if (!n) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ready-ph';
+    el.dataset.testid = 'phone-ready';
+    el.innerHTML = '<div class="ready-label">GET READY</div><div class="ready-n"></div>';
+    document.body.append(el);
+  }
+  const num = el.querySelector<HTMLElement>('.ready-n')!;
+  num.textContent = String(n);
+  num.classList.remove('pop');
+  void num.offsetWidth;
+  num.classList.add('pop');
+  vibrate(n === 1 ? 60 : 25);
+}
+
+/** PAUSED over the whole phone (the screen underneath, and anything typed, stays as it was). */
+let pausedShown = false;
+function pauseCover(isHost: boolean) {
+  const on = !!view?.paused;
+  let el = document.getElementById('pause-ph');
+  if (!on) { if (el) el.remove(); pausedShown = false; return; }
+  const key = `${isHost}`;
+  if (el && el.dataset.key === key) return;
+  if (!pausedShown) vibrate([40, 60, 40]);
+  pausedShown = true;
+  el?.remove();
+  (document.activeElement as HTMLElement | null)?.blur();
+  el = document.createElement('div');
+  el.id = 'pause-ph';
+  el.dataset.key = key;
+  el.dataset.testid = 'phone-paused';
+  const host = esc(view!.players.find(p => p.id === view!.hostId)?.name ?? 'The host');
+  el.innerHTML = `<div class="pause-ph-card">
+    <div class="pause-ph-title">PAUSED</div>
+    <p>The clock is stopped.</p>
+    ${isHost ? '<button class="big-btn go" data-testid="host-resume">▶ RESUME</button>' : `<p class="sub">${host} will start it again.</p>`}
+  </div>`;
+  el.querySelector('button')?.addEventListener('click', () => act({ type: 'pause', on: false }));
+  document.body.append(el);
 }
 
 function yourTurn() {
@@ -228,6 +283,7 @@ function yourTurn() {
 // Countdown moves between server updates.
 window.setInterval(() => {
   tickPhoneTimer(app, view);
+  readyCount();
   // One nudge at 5 seconds left if you still haven't done your part.
   if (myTurn && nudged !== shown && app.querySelector('.sp-secs')?.textContent === '5') {
     nudged = shown;
@@ -292,6 +348,19 @@ function overview(isHost: boolean) {
       ? `<button class="big-btn go" data-act="start">START</button>
          <button class="small-btn" data-act="back">◀ Back to games</button>`
       : `<p class="sub center">Get ready! <b class="host-name"></b> will start the game.</p>`}
+  </section>`;
+}
+
+const awayPlayers = () => (view?.players ?? []).filter(p => !p.connected && p.id !== view?.hostId);
+
+/** Someone went home: the host can clear their seat (two taps), so the awards are about who's here. */
+function awayPanel() {
+  const away = awayPlayers();
+  if (!away.length) return '';
+  return `<section class="panel away-panel" data-testid="away-panel">
+    <h3>Gone home?</h3>
+    <p class="sub small">Their phone is off. Remove anyone who left, so the games and the WHAMMYs are about who's here.</p>
+    ${away.map(p => `<button class="small-btn remove-btn" data-remove="${esc(p.id)}" data-name="${esc(p.name)}" data-testid="remove-player">✕ Remove ${esc(p.name)}</button>`).join('')}
   </section>`;
 }
 
@@ -445,6 +514,13 @@ function playing(isHost: boolean) {
 }
 
 function wire() {
+  app.querySelectorAll<HTMLButtonElement>('[data-remove]').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.dataset.armed) return act({ type: 'remove', target: btn.dataset.remove! });
+    btn.dataset.armed = '1';
+    btn.classList.add('armed');
+    btn.textContent = `Tap again to remove ${btn.dataset.name}`;
+    window.setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.classList.remove('armed'); btn.textContent = `✕ Remove ${btn.dataset.name}`; } }, 4000);
+  }));
   const end = app.querySelector<HTMLButtonElement>('[data-end-night]');
   end?.addEventListener('click', () => {
     if (end.dataset.armed) return act({ type: 'endNight' });
@@ -463,6 +539,7 @@ function wire() {
         act(index === view?.cursor ? { type: 'select' } : { type, index });
       } else if (type === 'mute') act({ type, muted: !view?.muted });
       else if (type === 'pirate') act({ type, on: !view?.pirateOn });
+      else if (type === 'pause') act({ type, on: !view?.paused });
       else act({ type } as PlayerAction);
     });
   });

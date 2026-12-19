@@ -12,6 +12,7 @@ import { oddEnter, oddHtml, oddKey, oddUpdate } from './odd-tv.ts';
 import { fakeEnter, fakeHtml, fakeKey, fakeUpdate } from './fake-tv.ts';
 import { smartyEnter, smartyHtml, smartyKey, smartyUpdate } from './smarty-tv.ts';
 import { whammysEnter, whammysHtml, whammysKey } from './whammys-tv.ts';
+import { pauseUpdate } from './pause-tv.ts';
 import { pirateUpdate } from './pirate-tv.ts';
 import { activeGame, answering, seatExtras, tickTimer } from './tv-parts.ts';
 
@@ -27,8 +28,10 @@ function fit() {
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   // Overlays that live outside the stage get the same scale.
-  const pirate = document.getElementById('pirate-layer');
-  if (pirate) pirate.style.transform = stage.style.transform;
+  for (const id of ['pirate-layer', 'pause-layer']) {
+    const el = document.getElementById(id);
+    if (el) el.style.transform = stage.style.transform;
+  }
 }
 addEventListener('resize', fit);
 fit();
@@ -254,13 +257,14 @@ function render(v: RoomView, force = false) {
   }
   update(v);
   pirateUpdate(v, zam, sfx, ms => tvfx.burst(ms));
+  pauseUpdate(v, sfx);
 }
 
 const host = (v: RoomView) => v.players.find(p => p.id === v.hostId);
 const seated = (v: RoomView) => v.players.filter(p => !p.audience);
 
 // The countdown keeps moving between server updates.
-window.setInterval(() => { const g = view && activeGame(view); if (g && (answering(g) || g.phase === 'guess')) tickTimer(stage, sfx); }, 200);
+window.setInterval(() => { const g = view && !view.paused && activeGame(view); if (g && (answering(g) || g.phase === 'guess')) tickTimer(stage, sfx); }, 200);
 
 function zamHtml(cls = '', pose: Pose = 'wave') {
   return `<div class="zam ${cls}">
@@ -318,7 +322,7 @@ function overviewHtml(i: TvRoomInfo, g: GameInfo): string {
         ${zamHtml('ov-zam', 'costume')}
         <div class="ov-right">
           <ol class="rules">${g.rules.map(r => `<li class="ink-box">${esc(r)}</li>`).join('')}</ol>
-          <div class="example ink-box">${exampleHtml(g)}</div>
+          <div class="example ink-box"><div class="ex-main">${exampleHtml(g)}</div>${phoneDemoHtml(g)}</div>
           <div class="chips">
             <span class="chip">👥 ${g.minPlayers}–${g.maxPlayers} players</span>
             <span class="chip">⏱ ${g.minutes} min</span>
@@ -375,6 +379,38 @@ function exampleHtml(g: GameInfo): string {
           <span class="ex-chip" style="--d:1.6s">Snuff <small>fooled 1</small></span>
         </div>`;
   }
+}
+
+/** What you do on your phone, as a tiny looping phone: three steps, two seconds each. */
+function phoneDemoHtml(g: GameInfo): string {
+  const frames: Record<string, string[]> = {
+    'smarty-pants': [
+      '<p class="pd-q">Name a Pixar movie</p><div class="pd-input">Lu<i class="pd-caret"></i></div>',
+      '<p class="pd-q">Name a Pixar movie</p><div class="pd-input">Luca</div><div class="pd-btn pd-tap">SEND</div>',
+      '<div class="pd-done">✓</div><p class="pd-q">Got it! Watch the TV</p>',
+    ],
+    'mind-meld': [
+      '<p class="pd-q">Pineapple on pizza</p><div class="pd-slider"><i style="left:20%"></i></div><div class="pd-ends"><span>Mild</span><span>Crime</span></div>',
+      '<p class="pd-q">Pineapple on pizza</p><div class="pd-slider"><i class="pd-slide"></i></div><div class="pd-btn pd-tap">LOCK IN</div>',
+      '<div class="pd-done">✓</div><p class="pd-q">Locked in! Watch the TV</p>',
+    ],
+    'odd-one-out': [
+      '<p class="pd-small">Secret word</p><div class="pd-card">PEDIALYTE</div><p class="pd-small">(one of you sees FAKER)</p>',
+      '<p class="pd-small">One word about it</p><div class="pd-input">Grape</div><div class="pd-btn pd-tap">SEND</div>',
+      '<p class="pd-small">Who is faking?</p><div class="pd-pick">TONY</div><div class="pd-pick pd-tap">BRI</div>',
+    ],
+    'fake-facts': [
+      '<p class="pd-small">The first vending machine sold ___</p><div class="pd-input">Gum<i class="pd-caret"></i></div>',
+      '<p class="pd-small">Fool your friends</p><div class="pd-btn pd-tap">PRINT IT</div>',
+      '<p class="pd-small">Which one is TRUE?</p><div class="pd-pick">Gum</div><div class="pd-pick pd-tap">Holy water</div>',
+    ],
+  };
+  const list = frames[g.id];
+  if (!list) return '';
+  return `<div class="pd" data-testid="phone-demo">
+    <span class="pd-label">On your phone</span>
+    <div class="pd-phone">${list.map((f, i) => `<div class="pd-frame" style="--i:${i}"><b class="pd-step">${i + 1}</b>${f}</div>`).join('')}</div>
+  </div>`;
 }
 
 // ---------- "Previously on WHAMJAM..." ----------
@@ -483,7 +519,8 @@ function update(v: RoomView) {
   let html = '';
   for (let n = 0; n < MAX_PLAYERS; n++) {
     const p = players[n];
-    if (!p) { html += `<div class="seat empty"><div class="seat-face"></div><span>open</span></div>`; continue; }
+    // Open seats invite people in the lobby; during a game they're just clutter.
+    if (!p) { if (v.phase === 'lobby' || v.phase === 'overview') html += `<div class="seat empty"><div class="seat-face"></div><span>open</span></div>`; continue; }
     const isNew = !seenPlayers.has(p.id);
     const extra = seatExtras(v, p.id);
     const now = performance.now();

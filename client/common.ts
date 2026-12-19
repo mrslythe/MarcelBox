@@ -183,6 +183,8 @@ export class Sfx {
   set volume(v: number) { this._volume = Math.max(0, Math.min(1, v)); this.applyVolume(); }
   get musicOn() { return this._musicOn; }
   set musicOn(on: boolean) { this._musicOn = on; this.music?.enable(on); }
+  /** Paused: the music drops to a murmur. */
+  hush(on: boolean) { this.music?.hush(on); }
 
   unlock() {
     if (!this.ctx) {
@@ -332,6 +334,12 @@ class Music {
     if (!this.on) return;
     void el.play().catch(() => {});
     this.level(gain, this.target(), 0.6);
+  }
+
+  /** Turn the music right down while the game is paused (and back up after). */
+  hush(on: boolean) {
+    if (!this.current || !this.on) return;
+    this.level(this.current.gain, on ? MUSIC_LEVEL * 0.25 : this.target(), 0.5);
   }
 
   /** Dip the music for a few seconds, then bring it back. */

@@ -45,6 +45,8 @@ export interface RoomView {
   pirateOn: boolean;
   /** Evil Zam's hijacked round, while it is on. */
   pirate: PirateView | null;
+  /** The host paused the game or the awards: countdowns stand still. */
+  paused: boolean;
   /** End-of-night feedback, while the movie poster is up. */
   feedback: FeedbackView | null;
   smarty: SmartyView | null;
@@ -65,6 +67,8 @@ export type PlayerAction =
   | { type: 'endNight' }
   | { type: 'pirate'; on: boolean }
   | { type: 'awardNext' }
+  | { type: 'pause'; on: boolean }
+  | { type: 'remove'; target: string }
   | { type: 'feedback'; ratings: Record<string, number>; best: string; change: string }
   | { type: 'game'; move: SmartyMove | MeldMove | OddMove | FakeMove };
 

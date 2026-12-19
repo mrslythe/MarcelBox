@@ -37,6 +37,7 @@ The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
 | `npm run build && npm run playtest:callbacks` | Callbacks: "Previously on WHAMJAM..." recap after a game (plays once, host can cut it short), then Mr. Zam quotes earlier answers at round intros |
 | `npm run build && npm run playtest:whammys` | The WHAMMYs: host ends the night (two taps), awards announced with nominees then revealed, "THAT'S YOU!" on the winner's phone, host skips ahead, Player of the Night, the movie poster on the TV and phones, Save poster, back to the lobby |
 | `npm run build && npm run playtest:feedback` | Test-night tools: everyone rates the night under the poster (empty form refused, change your answers, TV counts), then the night log file is checked (devices, every screen with its time, a phone error, feedback, no typed answers) |
+| `npm run build && npm run playtest:hosttools` | Smoothness tools, with the internet blocked: the 7 fonts load from the laptop, "On your phone" demo on every overview, open seats hidden during a game, GET READY 3-2-1 on phones, host pause and resume (clock frozen, typing kept), host removes a player who went home |
 | `npm run build && npm run playtest:pirate` | The pirate broadcast (forced on): host's ON/OFF switch, Evil Zam takes over round 2 and names the leader, phone banners, PIRATE ROUND badge, the winner steals from the leader, both phones told, Mr. Zam chases him off, round 3 back to normal |
 
 ### Adding Smarty Pants prompts

@@ -380,6 +380,17 @@ Fixed:
 - Typing your name again on a different phone or browser said "That name is taken". It now gives
   you back your seat and score, as long as the old seat shows as away.
 
+**Smoother and crisper (your ask: "All of them").**
+- **Pause.** The host's phone has a ⏸ button during a game and the awards. The TV shows PAUSED,
+  music goes quiet, every clock stops, and nobody loses what they were typing. RESUME gives back
+  every second.
+- **Fonts on the laptop.** The 7 fonts are in the game folder, so nothing needs the internet on the
+  night and the TV never flashes plain letters first.
+- **Open seats only in the lobby.** The "open seat" boxes hide once a game starts.
+- **Remove a player.** If someone goes home, the host's phone shows "Gone home?" in the lobby with
+  a button per away player (two taps). Their seat, answers and feedback go away.
+- **"On your phone" demo.** Every game's overview shows a small phone acting out the 3 steps.
+- **GET READY 3-2-1.** Phones show a countdown bar (with a buzz) at the end of each round intro.
 
 ## Decisions so far
 

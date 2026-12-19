@@ -57,6 +57,8 @@ export interface RoomState {
   pirateOn: boolean;
   /** This game's hijacked round (planned when the game starts), its leader and the steal. */
   pirate: { order: number[]; round: number; leader: string | null; result: PirateResult | null } | null;
+  /** When the host paused the game or the awards (server time), or null. The clock stands still. */
+  paused: number | null;
   /** End-of-night feedback by player id (server only; it goes to the night log). */
   feedback: Record<string, Feedback>;
   smarty: SmartyState | null;
@@ -79,6 +81,8 @@ export type RoomAction =
   | { type: 'game'; playerId: string; move: SmartyMove | MeldMove | OddMove | FakeMove; now: number; seed?: number }
   | { type: 'endNight'; playerId: string; now: number }
   | { type: 'pirate'; playerId: string; on: boolean }
+  | { type: 'pause'; playerId: string; on: boolean; now: number }
+  | { type: 'remove'; playerId: string; target: string }
   | { type: 'awardNext'; playerId: string; now: number }
   | { type: 'feedback'; playerId: string; ratings: unknown; best: unknown; change: unknown }
   | { type: 'tick'; now: number };
@@ -89,7 +93,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], whammys: null, pirateOn: true, pirate: null, feedback: {}, smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], whammys: null, pirateOn: true, pirate: null, paused: null, feedback: {}, smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -112,7 +116,14 @@ function playersOnly(state: RoomState) {
   return state.players.filter(p => !p.audience);
 }
 
+/** While paused nothing moves: no clock, no answers, no skipping. Joining, reconnecting and quitting still work. */
+const FROZEN: RoomAction['type'][] = ['game', 'awardNext', 'start', 'select', 'move', 'pick', 'endNight'];
+
 export function reduce(state: RoomState, action: RoomAction): Result {
+  if (state.paused !== null) {
+    if (action.type === 'tick') return { state };
+    if (FROZEN.includes(action.type)) return fail(state, 'Paused. Back in a moment!');
+  }
   const r = step(state, action);
   if (r.error || r.state === state) return r;
   const now = 'now' in action && typeof action.now === 'number' ? action.now : 0;
@@ -469,9 +480,38 @@ function hostAction(
       if (state.phase !== 'lobby') return fail(state, 'Not picking a game right now.');
       return { state: { ...state, phase: 'overview', selectedGame: GAMES[state.cursor].id } };
 
+    case 'remove': {
+      // Someone went home: the host clears their seat between games (only once their phone is gone).
+      const who = state.players.find(p => p.id === action.target);
+      if (!who) return fail(state, 'They already left.');
+      if (state.phase !== 'lobby' && state.phase !== 'overview') return fail(state, 'Do it between games.');
+      if (who.connected) return fail(state, `${who.name} is still here.`);
+      const { [who.id]: _a, ...about } = state.about;
+      const { [who.id]: _f, ...feedback } = state.feedback;
+      return { state: { ...state, players: state.players.filter(p => p.id !== who.id), about, feedback } };
+    }
+
+    case 'pause': {
+      if (state.phase !== 'playing' && state.phase !== 'awards') return fail(state, 'Nothing to pause.');
+      if (action.on) {
+        if (state.paused !== null) return { state };
+        return { state: { ...state, paused: action.now } };
+      }
+      if (state.paused === null) return { state };
+      // Give back the time the pause took: every clock moves on by that much.
+      const d = Math.max(0, action.now - state.paused);
+      const shift = <T extends { deadline: number | null }>(g: T | null): T | null => (g && g.deadline !== null ? { ...g, deadline: g.deadline + d } : g);
+      return {
+        state: {
+          ...state, paused: null,
+          smarty: shift(state.smarty), meld: shift(state.meld), odd: shift(state.odd), fake: shift(state.fake), whammys: shift(state.whammys),
+        },
+      };
+    }
+
     case 'back':
       if (state.phase === 'lobby') return fail(state, 'Already in the lobby.');
-      return { state: { ...state, phase: 'lobby', selectedGame: null, smarty: null, meld: null, odd: null, fake: null, whammys: null } };
+      return { state: { ...state, paused: null, phase: 'lobby', selectedGame: null, smarty: null, meld: null, odd: null, fake: null, whammys: null } };
 
     case 'endNight': {
       if (state.phase !== 'lobby') return fail(state, 'Finish the game first.');
@@ -575,22 +615,24 @@ function whammysView(w: RoomState['whammys'], now: number): WhammysView | null {
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, whammys, pirate: _pirate, feedback: _feedback, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, whammys, pirate: _pirate, feedback: _feedback, paused: _paused, ...rest } = state;
   const marks = nightMarks(night);
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
+  const clock = state.paused ?? now; // paused: every countdown shows the time left when it stopped
   return {
     ...rest,
     players: state.players.map(p => ({ ...p, marks: marks[p.id] ?? {} })),
     about: viewer ? nextQuestion(about[viewer]) : null,
     callback: callbackNow(state, callback),
     recap: state.phase === 'lobby' ? recapOf(night, state.players) : null,
-    whammys: whammysView(whammys, now),
+    paused: state.paused !== null,
+    whammys: whammysView(whammys, clock),
     pirate: pirateView(state),
     feedback: feedbackView(state, viewer),
-    smarty: smarty ? smartyView(smarty, now) : null,
-    meld: meld ? meldView(meld, now) : null,
-    odd: odd ? oddView(odd, now, viewer, audience) : null,
-    fake: fake ? fakeView(fake, now, viewer) : null,
+    smarty: smarty ? smartyView(smarty, clock) : null,
+    meld: meld ? meldView(meld, clock) : null,
+    odd: odd ? oddView(odd, clock, viewer, audience) : null,
+    fake: fake ? fakeView(fake, clock, viewer) : null,
   };
 }
 

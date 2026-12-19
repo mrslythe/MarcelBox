@@ -49,8 +49,12 @@ export function logEvents(before: RoomState, after: RoomState, action: RoomActio
     else if (was.connected && !p.connected) out.push({ ev: 'drop', who: p.name });
     else if (!was.connected && p.connected) out.push({ ev: 'back', who: p.name });
   }
+  for (const p of before.players) if (!after.players.some(x => x.id === p.id)) out.push({ ev: 'removed', who: p.name, by: name('playerId' in action ? action.playerId : null) });
   if (after.hostId !== before.hostId && before.hostId) out.push({ ev: 'host', who: name(after.hostId) });
   if (action.type === 'about') out.push({ ev: 'about', who: name(action.playerId), skipped: action.text === null || undefined });
+  if (action.type === 'pause' && (after.paused === null) !== (before.paused === null)) {
+    out.push(after.paused !== null ? { ev: 'pause', by: name(action.playerId) } : { ev: 'resume', by: name(action.playerId), secs: Math.round((action.now - (before.paused ?? action.now)) / 1000) });
+  }
   if (action.type === 'pirate' && after.pirateOn !== before.pirateOn) out.push({ ev: 'evil-zam', on: after.pirateOn });
 
   // Lobby screens

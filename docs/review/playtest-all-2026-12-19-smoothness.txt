@@ -1,0 +1,88 @@
+
+> whamjam@0.1.0 playtest:all
+> node tests/e2e/all.mjs
+
+Building…
+
+> whamjam@0.1.0 build
+> vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 67 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/soundcheck/index.html            0.64 kB │ gzip:  0.34 kB
+dist/index.html                       0.71 kB │ gzip:  0.37 kB
+dist/play/index.html                  0.88 kB │ gzip:  0.44 kB
+dist/assets/soundcheck-yK5T8dyv.css   0.72 kB │ gzip:  0.38 kB
+dist/assets/play-CeFd1UOz.css        14.46 kB │ gzip:  3.78 kB
+dist/assets/common-vS8ZPEGa.css      26.77 kB │ gzip:  5.56 kB
+dist/assets/tv-DVTBjNjJ.css          49.47 kB │ gzip: 11.70 kB
+dist/assets/soundcheck-BTw7eGCl.js    2.42 kB │ gzip:  1.25 kB
+dist/assets/common-BhzTDqu9.js       13.92 kB │ gzip:  5.31 kB
+dist/assets/play-CiWGB7Hf.js         40.97 kB │ gzip: 11.74 kB
+dist/assets/poster-B5zU2v1R.js       51.36 kB │ gzip: 17.25 kB
+dist/assets/tv-DWZk0aL4.js           59.26 kB │ gzip: 18.92 kB
+
+✓ built in 206ms
+
+▶ lobby
+✓ lobby (22s) PASSED: 30 checks, 0 errors → playtest-output/lobby-1797704613193
+
+▶ smarty
+✓ smarty (66s) PASSED: 32 checks, 0 errors → playtest-output/smarty-1797704634888
+
+▶ meld
+✓ meld (96s) PASSED: 27 checks, 0 errors → playtest-output/meld-1797704700712
+
+▶ odd
+✓ odd (90s) PASSED: 56 checks, 0 errors → playtest-output/odd-1797704796618
+
+▶ fake
+✓ fake (56s) PASSED: 31 checks, 0 errors → playtest-output/fake-1797704887023
+
+▶ phone
+✓ phone (15s) PASSED: 23 checks, 0 errors → playtest-output/phone-1797704943032
+
+▶ sound
+✓ sound (15s) PASSED: 26 checks, 0 errors → playtest-output/sound-1797704958243
+
+▶ about
+✓ about (20s) PASSED: 18 checks, 0 errors → playtest-output/about-1797704973501
+
+▶ avatars
+✓ avatars (76s) PASSED: 16 checks, 0 errors → playtest-output/avatars-1797704993762
+
+▶ callbacks
+✓ callbacks (91s) PASSED: 11 checks, 0 errors → playtest-output/callbacks-1797705070154
+
+▶ whammys
+✓ whammys (86s) PASSED: 24 checks, 0 errors → playtest-output/whammys-1797705161052
+
+▶ pirate
+✓ pirate (58s) PASSED: 16 checks, 0 errors → playtest-output/pirate-1797705246775
+
+▶ feedback
+✓ feedback (81s) PASSED: 24 checks, 0 errors → playtest-output/feedback-1797705305284
+
+▶ hosttools
+✓ hosttools (107s) PASSED: 22 checks, 0 errors → playtest-output/hosttools-1797705385979
+
+===== SUMMARY =====
+PASS  lobby        22s  PASSED: 30 checks, 0 errors → playtest-output/lobby-1797704613193
+PASS  smarty       66s  PASSED: 32 checks, 0 errors → playtest-output/smarty-1797704634888
+PASS  meld         96s  PASSED: 27 checks, 0 errors → playtest-output/meld-1797704700712
+PASS  odd          90s  PASSED: 56 checks, 0 errors → playtest-output/odd-1797704796618
+PASS  fake         56s  PASSED: 31 checks, 0 errors → playtest-output/fake-1797704887023
+PASS  phone        15s  PASSED: 23 checks, 0 errors → playtest-output/phone-1797704943032
+PASS  sound        15s  PASSED: 26 checks, 0 errors → playtest-output/sound-1797704958243
+PASS  about        20s  PASSED: 18 checks, 0 errors → playtest-output/about-1797704973501
+PASS  avatars      76s  PASSED: 16 checks, 0 errors → playtest-output/avatars-1797704993762
+PASS  callbacks    91s  PASSED: 11 checks, 0 errors → playtest-output/callbacks-1797705070154
+PASS  whammys      86s  PASSED: 24 checks, 0 errors → playtest-output/whammys-1797705161052
+PASS  pirate       58s  PASSED: 16 checks, 0 errors → playtest-output/pirate-1797705246775
+PASS  feedback     81s  PASSED: 24 checks, 0 errors → playtest-output/feedback-1797705305284
+PASS  hosttools   107s  PASSED: 22 checks, 0 errors → playtest-output/hosttools-1797705385979
+
+All 14 playtests passed

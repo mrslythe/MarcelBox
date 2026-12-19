@@ -43,6 +43,9 @@ file and a few notes (section 5), and I sort out what to fix.
       and *"answer the 3 questions about you on your phone: they come back later."*
       Then let the game explain itself. If you find yourself explaining a rule out loud, write
       down which one: that's a screen I need to fix.
+- [ ] Host tools to know: **⏸** next to HOST pauses everything (clocks stop, typing stays) and
+      **▶ RESUME** carries on. If someone leaves early, the lobby shows **Gone home?** on the host's
+      phone: two taps removes them. Try the pause once mid-game so we know it works.
 
 **Suggested order for 4 or 5 people (about 70 minutes):**
 

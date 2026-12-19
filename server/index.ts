@@ -139,6 +139,7 @@ function dispatch(room: Room, action: RoomAction): string | undefined {
 /** The server owns the clock: wake up at the next game deadline and advance. */
 function scheduleGameClock(room: Room) {
   clearTimeout(room.gameTimer);
+  if (room.state.paused !== null) return; // the clock stands still
   const { smarty, meld, odd, fake, whammys } = room.state;
   if (room.state.phase === 'awards') {
     if (whammys?.deadline == null) return;
@@ -263,6 +264,16 @@ io.on('connection', (socket: Socket) => {
         break;
       case 'feedback':
         error = dispatch(room, { type: 'feedback', playerId, ratings: action.ratings, best: action.best, change: action.change });
+        break;
+      case 'remove': {
+        const target = String(action.target ?? '');
+        error = dispatch(room, { type: 'remove', playerId, target });
+        // Their old phone can't come back into a seat that's gone.
+        if (!error) for (const [token, id] of room.tokens) if (id === target) room.tokens.delete(token);
+        break;
+      }
+      case 'pause':
+        error = dispatch(room, { type: 'pause', playerId, on: action.on === true, now: Date.now() });
         break;
       case 'endNight': case 'awardNext':
         error = dispatch(room, { type: action.type, playerId, now: Date.now() });

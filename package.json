@@ -24,6 +24,7 @@
     "playtest:whammys": "node tests/e2e/whammys.playtest.mjs",
     "playtest:pirate": "node tests/e2e/pirate.playtest.mjs",
     "playtest:feedback": "node tests/e2e/feedback.playtest.mjs",
+    "playtest:hosttools": "node tests/e2e/hosttools.playtest.mjs",
     "playtest:all": "node tests/e2e/all.mjs"
   },
   "engines": {

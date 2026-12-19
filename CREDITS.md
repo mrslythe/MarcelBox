@@ -42,3 +42,19 @@ on [OpenGameArt](https://opengameart.org/users/kenney). Converted to MP3 with lo
 ## Art
 
 Mr. Zam, Evil Zam, the player faces, costumes, title art and poster backdrops: made for WHAMJAM with OpenArt (see `docs/PLAN.md`).
+
+## Fonts (client/public/fonts)
+
+From [Google Fonts](https://fonts.google.com), licensed under the
+[SIL Open Font License 1.1](https://openfontlicense.org). Copied into the folder (latin and
+latin-ext letters only) so the game needs no internet; otherwise unchanged.
+
+| Font | By |
+|---|---|
+| Abril Fatface | TypeTogether |
+| Audiowide | Astigmatic |
+| Bungee | David Jonathan Ross |
+| Monoton | Vernon Adams |
+| Nunito | Vernon Adams, Jacques Le Bailly |
+| Permanent Marker | Font Diner |
+| Special Elite | Astigmatic |
