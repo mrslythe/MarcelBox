@@ -152,6 +152,7 @@ function render() {
   const w = view.whammys;
   const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}:${view.about?.id ?? ''}:${!!view.recap}` +
     (w ? `:${w.index}:${w.revealed}:${w.done}:${!!w.poster}` : '') +
+    (view.pirate ? `:pirate-${view.pirate.stage}` : '') +
     (view.smarty ? ':' + smartyPhoneKey(view, self) : '') + (view.meld ? ':' + meldPhoneKey(view, self) : '') + (view.odd ? ':' + oddPhoneKey(view, self) : '') + (view.fake ? ':' + fakePhoneKey(view, self) : '');
 
   if (key !== shown) {
@@ -176,6 +177,7 @@ function render() {
     wireAbout();
     if (app.querySelector('[data-testid="whammy-me"]')) vibrate([80, 60, 80, 60, 220]);
     if (view.whammys?.poster) wirePoster(view);
+    if (view.pirate) pirateBanner(view, self.id);
     if (view.smarty) smartyPhoneWire(app, act);
     if (view.meld) meldPhoneWire(app, view, self, act);
     if (view.odd) oddPhoneWire(app, view, self, act);
@@ -193,6 +195,8 @@ function render() {
   if (view.fake) fakePhoneUpdate(app, view, self);
   // Live bits that don't need a full redraw
   app.querySelectorAll<HTMLElement>('.game-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.index) === view!.cursor));
+  const pirateBtn = app.querySelector<HTMLElement>('.pirate-toggle');
+  if (pirateBtn) pirateBtn.textContent = `😈 Evil Zam hijacks: ${view.pirateOn ? 'ON' : 'OFF'}`;
   const choose = app.querySelector<HTMLElement>('.choose-name');
   if (choose) choose.textContent = GAMES[view.cursor].name;
   const mute = app.querySelector<HTMLElement>('.mute-btn');
@@ -240,7 +244,32 @@ function hostLobby() {
         <b>${esc(g.name)}</b><small>${esc(g.tagline)}</small></button>`).join('')}
     </div>
     <button class="big-btn" data-act="select">CHOOSE <span class="choose-name"></span></button>
+    <button class="small-btn pirate-toggle" data-act="pirate" data-testid="pirate-toggle"></button>
   </section>`;
+}
+
+/** Evil Zam's hijacked round, on top of the game's own screen. */
+function pirateBanner(v: RoomView, me: string) {
+  const p = v.pirate!;
+  const name = (id: string) => esc(v.players.find(x => x.id === id)?.name ?? 'Someone');
+  const mine = p.result?.thieves.find(t => t.id === me);
+  let html: string;
+  if (p.stage === 'result' && p.result) {
+    const r = p.result;
+    html = mine ? `You stole <b>${mine.amount}</b> points from ${name(r.victim)}! 😈`
+      : r.outcome === 'stolen' && r.victim === me ? `${r.thieves.map(t => name(t.id)).join(' & ')} stole <b>${r.thieves.reduce((n, t) => n + t.amount, 0)}</b> of your points! 😱`
+      : r.outcome === 'stolen' ? `${r.thieves.map(t => `${name(t.id)} stole ${t.amount}`).join(', ')} from ${name(r.victim)}!`
+      : r.outcome === 'leader-won' ? `${name(r.victim)} won it anyway. Nothing stolen.` : 'Nobody won it. Nothing stolen.';
+    if (mine || (r.outcome === 'stolen' && r.victim === me)) vibrate([200, 80, 200]);
+  } else {
+    html = p.leader === me ? '<b>Evil Zam is after YOUR points!</b> Win this round to keep them.'
+      : `<b>PIRATE ROUND!</b> Win it to steal points from ${name(p.leader)}.`;
+  }
+  const el = document.createElement('div');
+  el.className = `pirate-ph pirate-ph-${p.stage}${p.leader === me ? ' me' : ''}`;
+  el.dataset.testid = 'pirate-phone';
+  el.innerHTML = `<img src="/art/evil/${p.stage === 'result' ? 'laugh' : 'taunt'}.webp" alt="" /><span>${html}</span>`;
+  app.querySelector('header.me')?.after(el);
 }
 
 function waitLobby() {
@@ -373,6 +402,7 @@ function wire() {
         const index = Number(btn.dataset.index);
         act(index === view?.cursor ? { type: 'select' } : { type, index });
       } else if (type === 'mute') act({ type, muted: !view?.muted });
+      else if (type === 'pirate') act({ type, on: !view?.pirateOn });
       else act({ type } as PlayerAction);
     });
   });

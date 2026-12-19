@@ -11,7 +11,7 @@ const OUT = process.argv[2] ?? `playtest-output/demo-${Date.now()}`;
 mkdirSync(OUT, { recursive: true });
 
 const server = spawn('node_modules/.bin/tsx', ['server/index.ts'], {
-  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), PUBLIC_URL: BASE },
+  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), PUBLIC_URL: BASE, PIRATE_CHANCE: '0' },
   stdio: ['ignore', 'pipe', 'inherit'],
 });
 await new Promise(ok => server.stdout.on('data', d => String(d).includes('WHAMJAM is on') && ok()));

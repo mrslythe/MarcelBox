@@ -41,4 +41,4 @@ on [OpenGameArt](https://opengameart.org/users/kenney). Converted to MP3 with lo
 
 ## Art
 
-Mr. Zam, the player faces, costumes and title art: made for WHAMJAM with OpenArt (see `docs/PLAN.md`).
+Mr. Zam, Evil Zam, the player faces, costumes, title art and poster backdrops: made for WHAMJAM with OpenArt (see `docs/PLAN.md`).

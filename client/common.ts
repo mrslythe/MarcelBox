@@ -249,6 +249,29 @@ export class Sfx {
     if (dur) this.music?.duck(dur + 0.3);
   }
 
+  /** TV static: a burst of filtered noise (the pirate broadcast). */
+  staticNoise(seconds = 1) {
+    if (!this.ctx || !this.fx || this.ctx.state !== 'running') return;
+    const n = Math.floor(this.ctx.sampleRate * seconds);
+    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i / 900));
+    const src = this.ctx.createBufferSource();
+    const band = this.ctx.createBiquadFilter();
+    const amp = this.ctx.createGain();
+    src.buffer = buf;
+    band.type = 'bandpass';
+    band.frequency.value = 2400;
+    band.Q.value = 0.7;
+    const t = this.ctx.currentTime;
+    amp.gain.setValueAtTime(0.5, t);
+    amp.gain.linearRampToValueAtTime(0.35, t + seconds * 0.7);
+    amp.gain.linearRampToValueAtTime(0, t + seconds);
+    src.connect(band).connect(amp).connect(this.fx);
+    src.start(t);
+    this.music?.duck(seconds + 0.2);
+  }
+
   pop() { this.play('tap', { gain: 0.7 }); }
   tick() { this.play('cursor', { gain: 0.7 }); }
   select() { this.play('select'); }

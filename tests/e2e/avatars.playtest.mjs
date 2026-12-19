@@ -33,7 +33,7 @@ const ok = (cond, msg) => {
 };
 
 const server = spawn('node_modules/.bin/tsx', ['server/index.ts'], {
-  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), PUBLIC_URL: BASE, SMARTY_PACK: packPath, SMARTY_SPEED: '0.4' },
+  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), PUBLIC_URL: BASE, PIRATE_CHANCE: '0', SMARTY_PACK: packPath, SMARTY_SPEED: '0.4' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 server.stderr.on('data', d => errors.push('server: ' + d));

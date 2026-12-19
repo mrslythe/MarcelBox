@@ -12,6 +12,7 @@ import { oddEnter, oddHtml, oddKey, oddUpdate } from './odd-tv.ts';
 import { fakeEnter, fakeHtml, fakeKey, fakeUpdate } from './fake-tv.ts';
 import { smartyEnter, smartyHtml, smartyKey, smartyUpdate } from './smarty-tv.ts';
 import { whammysEnter, whammysHtml, whammysKey } from './whammys-tv.ts';
+import { pirateUpdate } from './pirate-tv.ts';
 import { activeGame, answering, seatExtras, tickTimer } from './tv-parts.ts';
 
 const stage = document.getElementById('stage')!;
@@ -248,6 +249,7 @@ function render(v: RoomView, force = false) {
     }
   }
   update(v);
+  pirateUpdate(v, zam, sfx, ms => tvfx.burst(ms));
 }
 
 const host = (v: RoomView) => v.players.find(p => p.id === v.hostId);

@@ -16,6 +16,8 @@ import { nightMarks } from './marks.ts';
 import { pickCallback, recapOf } from './callbacks.ts';
 import { computeWhammys } from './whammys.ts';
 import { computePoster } from './poster.ts';
+import { PIRATE, leaderOf, planPirate, steal } from './pirate.ts';
+import type { PirateResult, PirateView } from '../shared/pirate.ts';
 import type { Poster } from '../shared/poster.ts';
 import type { Whammy, WhammysView } from '../shared/whammys.ts';
 import { placeCustom } from './games/order.ts';
@@ -50,6 +52,10 @@ export interface RoomState {
   /** The WHAMMYs: awards and where the show is (step 2k = award k announced, 2k+1 = revealed). */
   /** Steps: 2k = award k announced, 2k+1 = revealed, then one more for the movie poster. */
   whammys: { list: Whammy[]; poster: Poster; step: number; deadline: number | null } | null;
+  /** The host can switch the pirate broadcast off. */
+  pirateOn: boolean;
+  /** This game's hijacked round (planned when the game starts), its leader and the steal. */
+  pirate: { order: number[]; round: number; leader: string | null; result: PirateResult | null } | null;
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -69,6 +75,7 @@ export type RoomAction =
   | { type: 'about'; playerId: string; id: string; text: string | null }
   | { type: 'game'; playerId: string; move: SmartyMove | MeldMove | OddMove | FakeMove; now: number; seed?: number }
   | { type: 'endNight'; playerId: string; now: number }
+  | { type: 'pirate'; playerId: string; on: boolean }
   | { type: 'awardNext'; playerId: string; now: number }
   | { type: 'tick'; now: number };
 
@@ -78,7 +85,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], whammys: null, smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], whammys: null, pirateOn: true, pirate: null, smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -107,7 +114,7 @@ export function reduce(state: RoomState, action: RoomAction): Result {
   const now = 'now' in action && typeof action.now === 'number' ? action.now : 0;
   const night = observe(state.night, state, r.state, now);
   const next = night === r.state.night ? r.state : { ...r.state, night };
-  return { ...r, state: withCallback(state, next, now) };
+  return { ...r, state: withPirate(state, withCallback(state, next, now), now) };
 }
 
 /** Callback tuning: extra intro time when Mr. Zam has a line to read, and how often he tries. */
@@ -122,6 +129,55 @@ function codeHash(code: string) {
   return h;
 }
 
+type ScoredGame = ActiveGame & { scores: Record<string, number>; roundGain: Record<string, number>; deadline: number | null };
+const GAME_KEYS = ['smarty', 'meld', 'odd', 'fake'] as const;
+
+/** The pirate broadcast: plan it when a game starts, find the leader at its intro, steal at its scores. */
+function withPirate(before: RoomState, after: RoomState, now: number): RoomState {
+  const key = GAME_KEYS.find(k => after[k]);
+  const b = key ? (after[key] as unknown as ScoredGame) : null;
+  if (!b) return after.pirate ? { ...after, pirate: null } : after;
+  const a = activeGame(before);
+  const seats = playersOnly(after).map(p => p.id);
+  let p = after.pirate;
+
+  // A new game: maybe plan a hijack.
+  if (b.phase === 'intro' && b.round === 0 && (!a || a.order !== b.order || a.phase === 'final')) {
+    if (p?.order === b.order) return after;
+    const personal = Object.keys(b.custom ?? {}).map(Number);
+    const seed = (codeHash(after.code) * 2654435761 ^ (after.night.started * 977 + b.totalRounds)) >>> 0;
+    const round = after.pirateOn ? planPirate(seed, b.totalRounds, personal, PIRATE.chance) : null;
+    return { ...after, pirate: round === null ? null : { order: b.order, round, leader: null, result: null } };
+  }
+  if (!p || p.order !== b.order || b.round !== p.round) return after;
+  const enter = (phase: string) => b.phase === phase && !(a && a.order === b.order && a.round === b.round && a.phase === phase);
+
+  // He takes over: whoever leads right now is the target. Nobody leading = no hijack after all.
+  if (enter('intro') && !p.leader) {
+    const leader = leaderOf(b.scores, seats);
+    if (!leader) return { ...after, pirate: null };
+    p = { ...p, leader };
+    const game = b.deadline ? { ...b, deadline: b.deadline + PIRATE.introMs } : b;
+    return { ...after, callback: null, pirate: p, [key!]: game };
+  }
+  // The round is scored: the winner(s) steal from the leader.
+  if (enter('scores') && p.leader && !p.result) {
+    const { scores, result } = steal(b.scores, b.roundGain, p.leader, seats);
+    const game = { ...b, scores, deadline: b.deadline ? b.deadline + PIRATE.resultMs : b.deadline };
+    return { ...after, pirate: { ...p, result }, [key!]: game };
+  }
+  return after;
+}
+
+/** The hijack, as the screens see it: only while its round is on. */
+function pirateView(state: RoomState): PirateView | null {
+  const p = state.pirate;
+  const g = activeGame(state);
+  if (!p || !p.leader || !g || g.order !== p.order || g.round !== p.round || g.phase === 'final') return null;
+  const stage = g.phase === 'intro' ? 'intro' : p.result ? 'result' : 'round';
+  return { round: p.round, leader: p.leader, stage, result: p.result };
+}
+
 /** When a round intro comes up, maybe pick a line quoting something a player typed earlier tonight. */
 function withCallback(before: RoomState, after: RoomState, now: number): RoomState {
   const a = activeGame(before);
@@ -129,7 +185,8 @@ function withCallback(before: RoomState, after: RoomState, now: number): RoomSta
   if (!b || b.phase !== 'intro') return after;
   if (a && a.phase === 'intro' && a.round === b.round && a.order === b.order) return after;
   const double = b.round === b.totalRounds - 1 && b.totalRounds > 1;
-  if (double || b.custom?.[b.round] !== undefined) return { ...after, callback: null };
+  const hijacked = after.pirate?.order === b.order && after.pirate.round === b.round;
+  if (double || hijacked || b.custom?.[b.round] !== undefined) return { ...after, callback: null };
   const seed = (codeHash(after.code) ^ (after.night.rounds.length * 7919 + after.night.started * 131 + b.round)) >>> 0;
   const c = pickCallback(after.night, playersOnly(after), after.quoted, now, seed, CALLBACKS.chance);
   if (!c) return { ...after, callback: null };
@@ -407,6 +464,10 @@ function hostAction(
     case 'mute':
       return { state: { ...state, muted: action.muted === true } };
 
+    case 'pirate':
+      if (state.phase === 'playing') return fail(state, 'Change it between games.');
+      return { state: { ...state, pirateOn: action.on } };
+
     case 'start': {
       if (state.phase !== 'overview') return fail(state, 'Pick a game first.');
       const game = GAMES.find(g => g.id === state.selectedGame)!;
@@ -467,7 +528,7 @@ function whammysView(w: RoomState['whammys'], now: number): WhammysView | null {
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, whammys, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, whammys, pirate: _pirate, ...rest } = state;
   const marks = nightMarks(night);
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
@@ -477,6 +538,7 @@ export function toView(state: RoomState, now = Date.now(), viewer?: string): Roo
     callback: callbackNow(state, callback),
     recap: state.phase === 'lobby' ? recapOf(night, state.players) : null,
     whammys: whammysView(whammys, now),
+    pirate: pirateView(state),
     smarty: smarty ? smartyView(smarty, now) : null,
     meld: meld ? meldView(meld, now) : null,
     odd: odd ? oddView(odd, now, viewer, audience) : null,

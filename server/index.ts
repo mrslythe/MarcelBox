@@ -8,6 +8,7 @@ import { networkInterfaces } from 'node:os';
 import QRCode from 'qrcode';
 import { Server, type Socket } from 'socket.io';
 import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } from '../shared/protocol.ts';
+import { PIRATE } from './pirate.ts';
 import { CALLBACKS, WHAMMY_DURATIONS, createRoom, reduce, toView, type RoomAction, type RoomState } from './room.ts';
 import { DURATIONS, setSmartyPack } from './games/smarty.ts';
 import { MELD_DURATIONS, setMeldPack } from './games/meld.ts';
@@ -47,6 +48,7 @@ if (SPEED !== 1) {
 }
 // Playtests only: how often Mr. Zam tries a callback at a round intro (0..1).
 if (process.env.CALLBACK_CHANCE) CALLBACKS.chance = Number(process.env.CALLBACK_CHANCE);
+if (process.env.PIRATE_CHANCE) PIRATE.chance = Number(process.env.PIRATE_CHANCE); // playtests: 1 = every game
 const meldPack = loadMeldPack(process.env.MELD_PACK ?? 'content/mind-meld.json');
 setMeldPack(meldPack);
 console.log(`  Smarty Pants: ${smartyPack.length} categories loaded`);
@@ -220,6 +222,9 @@ io.on('connection', (socket: Socket) => {
         break;
       case 'mute':
         error = dispatch(room, { type: 'mute', playerId, muted: action.muted === true });
+        break;
+      case 'pirate':
+        error = dispatch(room, { type: 'pirate', playerId, on: action.on === true });
         break;
       case 'about':
         error = dispatch(room, {

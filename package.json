@@ -20,7 +20,8 @@
     "playtest:about": "node tests/e2e/about.playtest.mjs",
     "playtest:avatars": "node tests/e2e/avatars.playtest.mjs",
     "playtest:callbacks": "node tests/e2e/callbacks.playtest.mjs",
-    "playtest:whammys": "node tests/e2e/whammys.playtest.mjs"
+    "playtest:whammys": "node tests/e2e/whammys.playtest.mjs",
+    "playtest:pirate": "node tests/e2e/pirate.playtest.mjs"
   },
   "engines": {
     "node": ">=22"

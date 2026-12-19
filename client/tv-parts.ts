@@ -25,7 +25,11 @@ export function tag(p: Player | undefined) {
 
 /** Highest total first; ties share a place. */
 export function rankRows(v: RoomView, scores: Record<string, number>, gain: Record<string, number>) {
-  const rows = seatedPlayers(v).map(p => ({ p, total: scores[p.id] ?? 0, gain: gain[p.id] ?? 0 }));
+  // A pirate steal moved points this round: count it in each player's change.
+  const r = v.pirate?.result;
+  const moved = (id: string) => r?.outcome !== 'stolen' ? 0
+    : id === r.victim ? -r.thieves.reduce((n, t) => n + t.amount, 0) : r.thieves.find(t => t.id === id)?.amount ?? 0;
+  const rows = seatedPlayers(v).map(p => ({ p, total: scores[p.id] ?? 0, gain: (gain[p.id] ?? 0) + moved(p.id) }));
   rows.sort((a, b) => b.total - a.total);
   return rows.map(r => ({ ...r, place: rows.findIndex(x => x.total === r.total) + 1 }));
 }
@@ -39,7 +43,7 @@ export function scoresHtml(rows: RankRow[], testid: string) {
       ${rows.map((r, i) => `<li style="--i:${i};--w:${Math.max(3, (r.total / top) * 82)}%;--pc:${r.p.color}">
         <span class="sp-place">${r.place}</span>${face(r.p)}${tag(r.p)}
         <span class="sp-bar"><i></i><b>${r.total}</b></span>
-        ${r.gain ? `<span class="sp-gain">+${r.gain}</span>` : ''}
+        ${r.gain ? `<span class="sp-gain${r.gain < 0 ? ' neg' : ''}">${r.gain > 0 ? '+' : '−'}${Math.abs(r.gain)}</span>` : ''}
       </li>`).join('')}
     </ol>
   </div>`;

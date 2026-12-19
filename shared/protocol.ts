@@ -3,6 +3,7 @@ import type { AboutPrompt } from './about.ts';
 import type { Marks } from './marks.ts';
 import type { Recap } from './callbacks.ts';
 import type { WhammysView } from './whammys.ts';
+import type { PirateView } from './pirate.ts';
 import type { FakeMove, FakeView } from './fake.ts';
 import type { MeldMove, MeldView } from './meld.ts';
 import type { OddMove, OddView } from './odd.ts';
@@ -39,6 +40,10 @@ export interface RoomView {
   recap: Recap | null;
   /** The WHAMMYs, while the awards are on. */
   whammys: WhammysView | null;
+  /** The host lets Evil Zam hijack rounds (on by default). */
+  pirateOn: boolean;
+  /** Evil Zam's hijacked round, while it is on. */
+  pirate: PirateView | null;
   smarty: SmartyView | null;
   meld: MeldView | null;
   odd: OddView | null;
@@ -55,6 +60,7 @@ export type PlayerAction =
   | { type: 'mute'; muted: boolean }
   | { type: 'about'; id: string; text: string | null }
   | { type: 'endNight' }
+  | { type: 'pirate'; on: boolean }
   | { type: 'awardNext' }
   | { type: 'game'; move: SmartyMove | MeldMove | OddMove | FakeMove };
 

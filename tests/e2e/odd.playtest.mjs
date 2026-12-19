@@ -27,7 +27,7 @@ const check = (cond, msg) => {
 };
 
 const server = spawn('node_modules/.bin/tsx', ['server/index.ts'], {
-  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), PUBLIC_URL: BASE, ODD_PACK: packPath },
+  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), PUBLIC_URL: BASE, PIRATE_CHANCE: '0', ODD_PACK: packPath },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 server.stderr.on('data', d => errors.push('server: ' + d));

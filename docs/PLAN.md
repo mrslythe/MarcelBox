@@ -300,6 +300,21 @@ Each step is its own commit, and I ask before starting each one.
    shuffled answers, a "steal the leader's points" round, or a 5-second lightning round. Then Zam
    gets the channel back. The host can turn it off.
    Art: the evil twin (taunting, laughing, chased off) and a pirate title card.
+   **Built:** your picks: **Evil Zam** (design B, then made a red devil: neon green eyes, horns,
+   small red cape, a trident, the moustache kept) and one hijack, **steal from the leader**. Art:
+   89 credits as approved (2 design tries, the red devil redesign that is also his taunting pose,
+   laughing and chased-off poses, and a "PIRATE BROADCAST" title card; balance about 956).
+   `server/pirate.ts` plans it when a game starts: about 1 game in 3, one middle round (never the
+   first, the double round or a personal round). At that round's intro the TV glitches into static
+   and the title card, Evil Zam jumps in pointing at the room and names the leader. During the
+   round a PIRATE ROUND badge stays up and he peeks from the corner; phones show a banner (the
+   leader's says "Evil Zam is after YOUR points!"). When the round is scored, its winner takes as
+   many points as they won this round, straight from the leader (never more than the leader has;
+   ties both steal; nothing if the leader wins it or nobody scores). The TV shows "JESS stole 20
+   points from MARCEL!" with him laughing, the scoreboard counts the steal (+/−), the thief's and
+   victim's phones buzz, then Mr. Zam chases him off ("Get OFF my channel!"). No leader yet = no
+   hijack. The host's phone has **😈 Evil Zam hijacks: ON/OFF** in the lobby (on by default).
+   Tests: `pirate.test.ts`, `npm run playtest:pirate` (16 checks). Screens: `docs/screens/pirate-*.png`.
 8. **Full playtest and docs.** Every new feature gets bot checks, then the guide and
    `docs/TEST-NIGHT.md` are updated for the new features.
 
