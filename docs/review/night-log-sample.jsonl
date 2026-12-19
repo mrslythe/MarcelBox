@@ -1,0 +1,33 @@
+{"t":"17:26:10","s":0,"ev":"open","code":"TJZS","version":"0.1.0","node":"v22.23.5","system":"linux","speed":0.4,"tv":"Linux Chrome"}
+{"t":"17:26:10","s":1,"ev":"join","who":"MARCEL"}
+{"t":"17:26:10","s":1,"ev":"device","who":"MARCEL","device":"Linux Chrome"}
+{"t":"17:26:11","s":2,"ev":"join","who":"JESS"}
+{"t":"17:26:11","s":2,"ev":"device","who":"JESS","device":"Linux Chrome"}
+{"t":"17:26:12","s":2,"ev":"join","who":"TONY"}
+{"t":"17:26:12","s":2,"ev":"device","who":"TONY","device":"Linux Chrome"}
+{"t":"17:26:12","s":3,"ev":"screen","phase":"overview","game":"Smarty Pants"}
+{"t":"17:26:13","s":3,"ev":"game-start","game":"Smarty Pants","players":3,"rounds":3}
+{"t":"17:26:13","s":3,"ev":"phase","game":"Smarty Pants","round":1,"phase":"intro","by":"MARCEL"}
+{"t":"17:26:13","s":3,"ev":"phase","game":"Smarty Pants","round":1,"phase":"answer","by":"MARCEL","prevSecs":0.3}
+{"t":"17:26:27","s":18,"ev":"phase","game":"Smarty Pants","round":1,"phase":"reveal","prevSecs":14.2}
+{"t":"17:26:30","s":20,"ev":"phase","game":"Smarty Pants","round":1,"phase":"board","prevSecs":2.9}
+{"t":"17:26:34","s":24,"ev":"phase","game":"Smarty Pants","round":1,"phase":"scores","prevSecs":3.6}
+{"t":"17:26:34","s":24,"ev":"phase","game":"Smarty Pants","round":2,"phase":"intro","by":"MARCEL","prevSecs":0.4}
+{"t":"17:26:34","s":24,"ev":"phase","game":"Smarty Pants","round":2,"phase":"answer","by":"MARCEL","prevSecs":0.1}
+{"t":"17:26:48","s":39,"ev":"phase","game":"Smarty Pants","round":2,"phase":"reveal","prevSecs":14.2}
+{"t":"17:26:51","s":42,"ev":"phase","game":"Smarty Pants","round":2,"phase":"board","prevSecs":2.9}
+{"t":"17:26:55","s":45,"ev":"phase","game":"Smarty Pants","round":2,"phase":"scores","prevSecs":3.6}
+{"t":"17:26:55","s":46,"ev":"phase","game":"Smarty Pants","round":3,"phase":"intro","by":"MARCEL","prevSecs":0.6}
+{"t":"17:26:55","s":46,"ev":"phase","game":"Smarty Pants","round":3,"phase":"answer","by":"MARCEL","prevSecs":0.1}
+{"t":"17:27:10","s":60,"ev":"phase","game":"Smarty Pants","round":3,"phase":"reveal","prevSecs":14.2}
+{"t":"17:27:13","s":63,"ev":"phase","game":"Smarty Pants","round":3,"phase":"board","prevSecs":2.9}
+{"t":"17:27:16","s":67,"ev":"phase","game":"Smarty Pants","round":3,"phase":"scores","prevSecs":3.6}
+{"t":"17:27:17","s":67,"ev":"game-end","game":"Smarty Pants","scores":{"TONY":0,"MARCEL":40,"JESS":400},"winners":["JESS"],"prevSecs":0.6}
+{"t":"17:27:17","s":67,"ev":"screen-error","page":"phone","who":"TONY","device":"Linux Chrome","message":"Uncaught Error: playtest boom","where":":1:32"}
+{"t":"17:27:18","s":68,"ev":"whammys","awards":["Deepest Cuts: JESS","The Blank Stare: TONY","Player of the Night: JESS"]}
+{"t":"17:27:22","s":72,"ev":"poster","title":"The Deep Cut","style":"comedy"}
+{"t":"17:27:25","s":75,"ev":"feedback","who":"JESS","ratings":{"Smarty Pants":5},"best":"Nobody else knew Neptune"}
+{"t":"17:27:27","s":77,"ev":"feedback","who":"JESS","ratings":{"Smarty Pants":4},"best":"Nobody else knew Neptune"}
+{"t":"17:27:28","s":78,"ev":"feedback","who":"MARCEL","ratings":{"Smarty Pants":3},"change":"Longer answer timer"}
+{"t":"17:27:28","s":79,"ev":"feedback","who":"TONY","ratings":{"Smarty Pants":2}}
+{"t":"17:27:30","s":80,"ev":"screen","phase":"lobby"}

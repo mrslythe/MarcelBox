@@ -1,15 +1,16 @@
 ===== SUMMARY =====
 PASS  lobby        24s  PASSED: 28 checks, 0 errors
-PASS  smarty       68s  PASSED: 32 checks, 0 errors
-PASS  meld         99s  PASSED: 27 checks, 0 errors
-PASS  odd          92s  PASSED: 56 checks, 0 errors
-PASS  fake         58s  PASSED: 31 checks, 0 errors
+PASS  smarty       67s  PASSED: 32 checks, 0 errors
+PASS  meld         97s  PASSED: 27 checks, 0 errors
+PASS  odd          93s  PASSED: 56 checks, 0 errors
+PASS  fake         57s  PASSED: 31 checks, 0 errors
 PASS  phone        15s  PASSED: 23 checks, 0 errors
 PASS  sound        15s  PASSED: 26 checks, 0 errors
-PASS  about        21s  PASSED: 18 checks, 0 errors
-PASS  avatars      77s  PASSED: 16 checks, 0 errors
+PASS  about        34s  PASSED: 18 checks, 0 errors
+PASS  avatars      78s  PASSED: 16 checks, 0 errors
 PASS  callbacks    91s  PASSED: 11 checks, 0 errors
 PASS  whammys      87s  PASSED: 24 checks, 0 errors
-PASS  pirate       60s  PASSED: 16 checks, 0 errors
+PASS  pirate       59s  PASSED: 16 checks, 0 errors
+PASS  feedback     83s  PASSED: 24 checks, 0 errors
 
-All 12 playtests passed
+All 13 playtests passed

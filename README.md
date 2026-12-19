@@ -23,6 +23,7 @@ The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
 | `npm run dev` | Server with live-reloading pages on port 3000 |
 | `npm test` | Unit tests for the game logic, plus a whole-night check with every feature on (`full-night.test.ts`) |
 | `npm run typecheck` | TypeScript check |
+| `npm run ready` | Checks the laptop before a game night: Node, installed files, prompt packs, builds the pages, the Wi-Fi address phones will use, the port, the log folder. Says what to fix |
 | `npm run playtest:all` | Builds, then runs every bot playtest below one after another and prints a pass/fail summary (add names to run only some: `npm run playtest:all -- meld odd`) |
 | `npm run build && npm run playtest` | Bot playtest: 1 TV + up to 9 phones, screenshots in `playtest-output/` (needs Playwright: `npm i -D playwright && npx playwright install chromium`) |
 | `npm run build && npm run playtest:smarty` | Bot plays a full Smarty Pants game (8 players + 1 audience) with a test pack and faster timers |
@@ -35,6 +36,7 @@ The full checklist (laptop to TV, Wi-Fi, what to do if a phone drops) is in
 | `npm run build && npm run playtest:avatars` | Avatar marks: a Smarty game where faces pick up nerd glasses, a dunce cap, a crown and a cold sweat (TV pop-up, phone note, marks stay in the lobby) |
 | `npm run build && npm run playtest:callbacks` | Callbacks: "Previously on WHAMJAM..." recap after a game (plays once, host can cut it short), then Mr. Zam quotes earlier answers at round intros |
 | `npm run build && npm run playtest:whammys` | The WHAMMYs: host ends the night (two taps), awards announced with nominees then revealed, "THAT'S YOU!" on the winner's phone, host skips ahead, Player of the Night, the movie poster on the TV and phones, Save poster, back to the lobby |
+| `npm run build && npm run playtest:feedback` | Test-night tools: everyone rates the night under the poster (empty form refused, change your answers, TV counts), then the night log file is checked (devices, every screen with its time, a phone error, feedback, no typed answers) |
 | `npm run build && npm run playtest:pirate` | The pirate broadcast (forced on): host's ON/OFF switch, Evil Zam takes over round 2 and names the leader, phone banners, PIRATE ROUND badge, the winner steals from the leader, both phones told, Mr. Zam chases him off, round 3 back to normal |
 
 ### Adding Smarty Pants prompts

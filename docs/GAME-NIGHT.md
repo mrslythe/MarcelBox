@@ -16,7 +16,9 @@ No app to install, no internet needed beyond your home Wi-Fi.
 ## The day of: 2-minute self-test (do it before anyone arrives)
 
 1. Plug the laptop into power and into the TV (see "Laptop to TV" below).
-2. In the WHAMJAM folder, run `npm start`. Wait for **WHAMJAM is on!** It prints two addresses:
+2. In the WHAMJAM folder, run `npm run ready`. It checks the laptop (Node, the prompt files, the
+   Wi-Fi address phones will use, the port) and says what to fix on any line without a ✓. Then run
+   `npm start`. Wait for **WHAMJAM is on!** It prints two addresses:
    - `TV screen: http://localhost:3000` (for the laptop)
    - `Phones: http://192.168.x.x:3000/play` (for phones)
 3. Open **Chrome** on the laptop at `http://localhost:3000`. Click once (this turns the sound on),
@@ -103,5 +105,10 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
   can skip ahead, or go back to the lobby if you want to keep playing after all.
 - Last comes **the movie poster of the night**. Everyone can tap **Save poster** on their phone
   (or press and hold the picture). On the laptop, click **Save poster** on the TV screen.
+- Under the poster, each phone asks for **quick feedback**: stars for each game played tonight, the
+  best moment, one thing to change. The TV counts who has sent theirs. It isn't shown on the TV.
+- The laptop keeps a **night log** in the `logs` folder: one file per room, with every game, round
+  and screen time, joins and drops, errors and the feedback (never what people typed in the games).
+  Delete the folder whenever you like. `NIGHT_LOG=off` turns it off.
 
 Press **Ctrl+C** in the terminal. That's it. Rooms nobody is using also clear themselves after an hour.

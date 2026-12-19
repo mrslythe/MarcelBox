@@ -367,3 +367,14 @@ export class Clock {
     return deadline === null ? null : Math.max(0, Math.ceil((deadline - this.now()) / 1000));
   }
 }
+
+/** Send this screen's JavaScript errors to the server's night log (a handful at most). */
+export function reportErrors(socket: { connected: boolean; emit: (ev: string, data: unknown) => unknown }, page: 'tv' | 'phone') {
+  let sent = 0;
+  const send = (message: string, where: string) => {
+    if (sent++ >= 10 || !socket.connected) return;
+    socket.emit('client:error', { page, message: message.slice(0, 500), where: where.slice(0, 200) });
+  };
+  window.addEventListener('error', e => send(String(e.message), `${String(e.filename ?? '').split('/').pop()}:${e.lineno}:${e.colno}`));
+  window.addEventListener('unhandledrejection', e => send(String((e.reason as Error)?.message ?? e.reason), 'promise'));
+}

@@ -2,7 +2,7 @@
 import { io } from 'socket.io-client';
 import { GAMES, gameById, type GameInfo } from '../shared/games.ts';
 import { MAX_PLAYERS, type RoomView, type TvRoomInfo } from '../shared/protocol.ts';
-import { Sfx, avatarSvg, esc, installBoil, newMarks, setBodyGame } from './common.ts';
+import { Sfx, avatarSvg, esc, installBoil, newMarks, reportErrors, setBodyGame } from './common.ts';
 import { MARK_INFO, type MarkId, type Marks } from '../shared/marks.ts';
 import type { Moment } from '../shared/callbacks.ts';
 import { ZAM_LOBBY_LINES, ZAM_POSES, Zam, preloadZam, setCostume, type Pose } from './mascot.ts';
@@ -124,6 +124,7 @@ function applySound(v = view) {
 // ---------- connection ----------
 function connect() {
   const socket = io();
+  reportErrors(socket, 'tv');
   socket.on('connect', () => {
     const previous = sessionStorage.getItem('whamjam:tv-code');
     socket.emit('tv:open', previous, (r: TvRoomInfo) => {
@@ -462,6 +463,14 @@ function update(v: RoomView) {
     }
   }
 
+
+  // End-of-night feedback count, under the poster
+  const fb = stage.querySelector<HTMLElement>('[data-testid="tv-feedback"]');
+  if (fb && v.feedback) {
+    const f = v.feedback;
+    fb.innerHTML = f.sent >= f.of && f.of > 0 ? '⭐ Everyone sent their feedback. Thank you!'
+      : `⭐ Rate tonight on your phone: <b>${f.sent}</b> of <b>${f.of}</b> done`;
+  }
 
   // Seats along the bottom
   const seats = stage.querySelector<HTMLElement>('.seats');

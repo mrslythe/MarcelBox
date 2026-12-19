@@ -1,6 +1,7 @@
 // Messages between the server, the TV and the phones.
 import type { AboutPrompt } from './about.ts';
 import type { Marks } from './marks.ts';
+import type { FeedbackView } from './feedback.ts';
 import type { Recap } from './callbacks.ts';
 import type { WhammysView } from './whammys.ts';
 import type { PirateView } from './pirate.ts';
@@ -44,6 +45,8 @@ export interface RoomView {
   pirateOn: boolean;
   /** Evil Zam's hijacked round, while it is on. */
   pirate: PirateView | null;
+  /** End-of-night feedback, while the movie poster is up. */
+  feedback: FeedbackView | null;
   smarty: SmartyView | null;
   meld: MeldView | null;
   odd: OddView | null;
@@ -62,6 +65,7 @@ export type PlayerAction =
   | { type: 'endNight' }
   | { type: 'pirate'; on: boolean }
   | { type: 'awardNext' }
+  | { type: 'feedback'; ratings: Record<string, number>; best: string; change: string }
   | { type: 'game'; move: SmartyMove | MeldMove | OddMove | FakeMove };
 
 export interface JoinRequest {

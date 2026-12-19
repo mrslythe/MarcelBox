@@ -8,6 +8,7 @@
     "dev": "tsx watch --ignore client server/index.ts",
     "build": "vite build",
     "start": "vite build && tsx server/index.ts --prod",
+    "ready": "tsx server/ready.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "playtest": "node tests/e2e/lobby.playtest.mjs",
@@ -22,6 +23,7 @@
     "playtest:callbacks": "node tests/e2e/callbacks.playtest.mjs",
     "playtest:whammys": "node tests/e2e/whammys.playtest.mjs",
     "playtest:pirate": "node tests/e2e/pirate.playtest.mjs",
+    "playtest:feedback": "node tests/e2e/feedback.playtest.mjs",
     "playtest:all": "node tests/e2e/all.mjs"
   },
   "engines": {

@@ -4,7 +4,7 @@
 
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { networkInterfaces } from 'node:os';
+import { platform } from 'node:os';
 import QRCode from 'qrcode';
 import { Server, type Socket } from 'socket.io';
 import type { ActionReply, JoinReply, JoinRequest, PlayerAction, TvRoomInfo } from '../shared/protocol.ts';
@@ -16,6 +16,8 @@ import { ODD_DURATIONS, ODD_TIMED, setOddPack } from './games/odd.ts';
 import { FAKE_DURATIONS, FAKE_TIMED, setFakePack } from './games/fake.ts';
 import { loadAboutPack, loadFakePack, loadMeldPack, loadOddPack, loadSmartyPack } from './content.ts';
 import { setAboutPack } from './personal.ts';
+import { lanAddress } from './network.ts';
+import { NightLog, deviceOf, logEvents } from './nightlog.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PROD = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
@@ -31,6 +33,7 @@ interface Room {
   hostTimer?: NodeJS.Timeout;
   gameTimer?: NodeJS.Timeout;
   lastActive: number;
+  log: NightLog;
 }
 
 const rooms = new Map<string, Room>();
@@ -71,14 +74,9 @@ function newCode(): string {
   }
 }
 
-function lanAddress(): string {
-  for (const list of Object.values(networkInterfaces())) {
-    for (const net of list ?? []) {
-      if (net.family === 'IPv4' && !net.internal) return net.address;
-    }
-  }
-  return 'localhost';
-}
+// The night log (logs/ next to the game). NIGHT_LOG=off turns it off.
+const LOG_DIR = process.env.NIGHT_LOG === 'off' ? null : (process.env.LOG_DIR ?? 'logs');
+const VERSION = process.env.npm_package_version ?? '?';
 
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? `http://${lanAddress()}:${PORT}`).replace(/\/$/, '');
 
@@ -118,7 +116,17 @@ function broadcast(room: Room) {
 }
 
 function dispatch(room: Room, action: RoomAction): string | undefined {
-  const { state, error } = reduce(room.state, action);
+  let result;
+  try {
+    result = reduce(room.state, action);
+  } catch (e) {
+    // A bug must not end the night: refuse this one action, keep the room, write it down.
+    console.error(e);
+    room.log.write({ ev: 'server-error', action: action.type, error: String((e as Error)?.stack ?? e).slice(0, 2000) });
+    return 'Oops, that didn\'t work. Try again.';
+  }
+  const { state, error } = result;
+  for (const ev of logEvents(room.state, state, action, error)) room.log.write(ev);
   room.lastActive = Date.now();
   if (state !== room.state) {
     room.state = state;
@@ -163,8 +171,10 @@ io.on('connection', (socket: Socket) => {
     room = rooms.get(code);
     if (!room) {
       const fresh = newCode();
-      room = { state: createRoom(fresh), tokens: new Map(), sockets: new Map(), lastActive: Date.now() };
+      const log = new NightLog(LOG_DIR, fresh, { version: VERSION, node: process.version, system: platform(), speed: SPEED === 1 ? undefined : SPEED, tv: deviceOf(String(socket.handshake.headers['user-agent'] ?? '')) });
+      room = { state: createRoom(fresh), tokens: new Map(), sockets: new Map(), lastActive: Date.now(), log };
       rooms.set(fresh, room);
+      if (log.file) console.log(`  Room ${fresh}: night log in ${log.file}`);
     }
     socket.join(room.state.code);
     const joinUrl = `${PUBLIC_URL}/play?code=${room.state.code}`;
@@ -187,6 +197,7 @@ io.on('connection', (socket: Socket) => {
       room.sockets.set(socket.id, known);
       socket.join(code);
       dispatch(room, { type: 'setConnected', playerId: known, connected: true });
+      room.log.write({ ev: 'device', who: room.state.players.find(p => p.id === known)?.name, device: deviceOf(String(socket.handshake.headers['user-agent'] ?? '')) });
       reply({ ok: true, playerId: known, token: req.token!, code });
       socket.emit('state', toView(room.state, Date.now(), known));
       return;
@@ -201,6 +212,7 @@ io.on('connection', (socket: Socket) => {
     room.tokens.set(token, id);
     room.sockets.set(socket.id, id);
     socket.join(code);
+    room.log.write({ ev: 'device', who: room.state.players.find(p => p.id === id)?.name, device: deviceOf(String(socket.handshake.headers['user-agent'] ?? '')) });
     reply({ ok: true, playerId: id, token, code });
     socket.emit('state', toView(room.state, Date.now(), id));
   });
@@ -232,6 +244,9 @@ io.on('connection', (socket: Socket) => {
           text: action.text === null ? null : String(action.text ?? ''),
         });
         break;
+      case 'feedback':
+        error = dispatch(room, { type: 'feedback', playerId, ratings: action.ratings, best: action.best, change: action.change });
+        break;
       case 'endNight': case 'awardNext':
         error = dispatch(room, { type: action.type, playerId, now: Date.now() });
         break;
@@ -247,6 +262,17 @@ io.on('connection', (socket: Socket) => {
         error = 'Unknown action.';
     }
     send(error ? { ok: false, error } : { ok: true });
+  });
+
+  // Errors on a screen (TV or phone) go into the night log too. A few per screen is plenty.
+  let reported = 0;
+  socket.on('client:error', (e: unknown) => {
+    if (!room || ++reported > 20 || !e || typeof e !== 'object') return;
+    const { page, message, where } = e as Record<string, unknown>;
+    room.log.write({
+      ev: 'screen-error', page: String(page ?? '?').slice(0, 10), who: playerId ? room.state.players.find(p => p.id === playerId)?.name : 'TV',
+      device: deviceOf(String(socket.handshake.headers['user-agent'] ?? '')), message: String(message ?? '').slice(0, 500), where: String(where ?? '').slice(0, 200),
+    });
   });
 
   socket.on('disconnect', () => {
@@ -271,6 +297,21 @@ setInterval(() => {
     }
   }
 }, 60_000).unref();
+
+// If the server itself crashes, say so in every open night log before it goes.
+process.on('uncaughtException', e => {
+  console.error(e);
+  for (const r of rooms.values()) r.log.write({ ev: 'crash', error: String(e?.stack ?? e).slice(0, 2000) });
+  process.exit(1);
+});
+
+http.on('error', (e: NodeJS.ErrnoException) => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`\n  Port ${PORT} is already in use. Is WHAMJAM already running in another window? Close it and try again.\n`);
+    process.exit(1);
+  }
+  throw e;
+});
 
 http.listen(PORT, () => {
   console.log(`\n  WHAMJAM is on!`);

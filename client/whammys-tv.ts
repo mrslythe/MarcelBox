@@ -107,6 +107,7 @@ function posterHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => string, c
           <b>Coming soon to a group chat near you</b>
           <span>Save it on your phone: tap <b>Save poster</b>.</span>
           <button class="wh-save" data-testid="tv-save-poster">⬇ Save poster</button>
+          <span class="wh-feedback" data-testid="tv-feedback"></span>
           <p class="host-hint" data-testid="host-hint"></p>
         </aside>
       </main>

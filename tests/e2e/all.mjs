@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
-const ORDER = ['lobby', 'smarty', 'meld', 'odd', 'fake', 'phone', 'sound', 'about', 'avatars', 'callbacks', 'whammys', 'pirate'];
+const ORDER = ['lobby', 'smarty', 'meld', 'odd', 'fake', 'phone', 'sound', 'about', 'avatars', 'callbacks', 'whammys', 'pirate', 'feedback'];
 const found = readdirSync(here).filter(f => f.endsWith('.playtest.mjs')).map(f => f.replace('.playtest.mjs', ''));
 const all = [...ORDER.filter(n => found.includes(n)), ...found.filter(n => !ORDER.includes(n))];
 const wanted = process.argv.slice(2);

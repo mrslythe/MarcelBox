@@ -20,6 +20,7 @@ import { PIRATE, leaderOf, planPirate, steal } from './pirate.ts';
 import type { PirateResult, PirateView } from '../shared/pirate.ts';
 import type { Poster } from '../shared/poster.ts';
 import type { Whammy, WhammysView } from '../shared/whammys.ts';
+import { FEEDBACK_TEXT_MAX, type Feedback, type FeedbackView } from '../shared/feedback.ts';
 import { placeCustom } from './games/order.ts';
 import {
   aboutProblem, assignQuestions, cleanAbout, fakePersonal, meldPersonal, nextQuestion, oddPersonal,
@@ -56,6 +57,8 @@ export interface RoomState {
   pirateOn: boolean;
   /** This game's hijacked round (planned when the game starts), its leader and the steal. */
   pirate: { order: number[]; round: number; leader: string | null; result: PirateResult | null } | null;
+  /** End-of-night feedback by player id (server only; it goes to the night log). */
+  feedback: Record<string, Feedback>;
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -77,6 +80,7 @@ export type RoomAction =
   | { type: 'endNight'; playerId: string; now: number }
   | { type: 'pirate'; playerId: string; on: boolean }
   | { type: 'awardNext'; playerId: string; now: number }
+  | { type: 'feedback'; playerId: string; ratings: unknown; best: unknown; change: unknown }
   | { type: 'tick'; now: number };
 
 export interface Result {
@@ -85,7 +89,7 @@ export interface Result {
 }
 
 export function createRoom(code: string): RoomState {
-  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], whammys: null, pirateOn: true, pirate: null, smarty: null, meld: null, odd: null, fake: null };
+  return { code, phase: 'lobby', cursor: 0, selectedGame: null, hostId: null, players: [], muted: false, played: {}, night: emptyNight(), about: {}, personalUsed: [], callback: null, quoted: [], whammys: null, pirateOn: true, pirate: null, feedback: {}, smarty: null, meld: null, odd: null, fake: null };
 }
 
 export function cleanName(raw: unknown): string {
@@ -262,9 +266,29 @@ function step(state: RoomState, action: RoomAction): Result {
     case 'about':
       return aboutAction(state, action);
 
+    case 'feedback':
+      return feedbackAction(state, action);
+
     default:
       return hostAction(state, action);
   }
+}
+
+/** End-of-night feedback from a phone, while the poster is up. Sending again replaces it. */
+function feedbackAction(state: RoomState, action: Extract<RoomAction, { type: 'feedback' }>): Result {
+  if (!state.players.some(p => p.id === action.playerId)) return fail(state, 'Join first.');
+  if (state.phase !== 'awards' || !onPoster(state.whammys)) return fail(state, 'Feedback opens with the movie poster.');
+  const games = gamesTonight(state);
+  const ratings: Record<string, number> = {};
+  if (action.ratings && typeof action.ratings === 'object') {
+    for (const [game, n] of Object.entries(action.ratings as Record<string, unknown>)) {
+      if (games.includes(game) && Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 5) ratings[game] = n as number;
+    }
+  }
+  const best = cleanFeedback(action.best);
+  const change = cleanFeedback(action.change);
+  if (!Object.keys(ratings).length && !best && !change) return fail(state, 'Tap some stars first.');
+  return { state: { ...state, feedback: { ...state.feedback, [action.playerId]: { ratings, best, change } } } };
 }
 
 function ctxOf(state: RoomState, now: number): SmartyCtx {
@@ -511,6 +535,29 @@ function awardTick(state: RoomState, now: number, skip: boolean): Result {
   return { state: { ...state, whammys: { ...w, step, deadline } } };
 }
 
+const onPoster = (w: RoomState['whammys']) => !!w && w.step >= w.list.length * 2;
+
+/** Games played tonight (finished ones), in the order first played. */
+function gamesTonight(state: RoomState): string[] {
+  return [...new Set(state.night.games.map(g => g.game))];
+}
+
+function cleanFeedback(raw: unknown): string {
+  return typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, FEEDBACK_TEXT_MAX) : '';
+}
+
+function feedbackView(state: RoomState, viewer?: string): FeedbackView | null {
+  if (state.phase !== 'awards' || !onPoster(state.whammys)) return null;
+  const sentIds = Object.keys(state.feedback);
+  const here = state.players.filter(p => p.connected || sentIds.includes(p.id));
+  return {
+    games: gamesTonight(state),
+    sent: here.filter(p => sentIds.includes(p.id)).length,
+    of: here.length,
+    mine: viewer ? state.feedback[viewer] ?? null : null,
+  };
+}
+
 function whammysView(w: RoomState['whammys'], now: number): WhammysView | null {
   if (!w) return null;
   const onPoster = w.step >= w.list.length * 2;
@@ -528,7 +575,7 @@ function whammysView(w: RoomState['whammys'], now: number): WhammysView | null {
 
 /** The view for one screen. `viewer` = the phone's player id (gets its own secrets); omit for the TV. */
 export function toView(state: RoomState, now = Date.now(), viewer?: string): RoomView {
-  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, whammys, pirate: _pirate, ...rest } = state;
+  const { smarty, meld, odd, fake, played: _played, night, about, personalUsed: _used, callback, quoted: _quoted, whammys, pirate: _pirate, feedback: _feedback, ...rest } = state;
   const marks = nightMarks(night);
   const audience = state.players.find(p => p.id === viewer)?.audience ?? false;
   return {
@@ -539,6 +586,7 @@ export function toView(state: RoomState, now = Date.now(), viewer?: string): Roo
     recap: state.phase === 'lobby' ? recapOf(night, state.players) : null,
     whammys: whammysView(whammys, now),
     pirate: pirateView(state),
+    feedback: feedbackView(state, viewer),
     smarty: smarty ? smartyView(smarty, now) : null,
     meld: meld ? meldView(meld, now) : null,
     odd: odd ? oddView(odd, now, viewer, audience) : null,

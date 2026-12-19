@@ -332,6 +332,43 @@ Each step is its own commit, and I ask before starting each one.
 1K ≈ 65, pirate title card at 2K ≈ 24, 2 poster backdrops at 2K ≈ 48. Total ≈ **137 credits**, cap
 **170**. Balance today: 1,093.
 
+### Test night prep (your picks: Windows laptop, HDMI, 4-5 players)
+
+**Built:**
+- **Night log.** The laptop writes one file per room in `logs/`
+  (`whamjam-2026-12-19-2015-BCDF.jsonl`). It records:
+  - every game, round and screen change, with how long the screen before it stayed up;
+  - who joined and on which phone (for example "iPhone Safari");
+  - drops and reconnects, host changes, and actions the game refused (late answers, wrong taps);
+  - Evil Zam's hijacks and steals, the WHAMMYs and the poster;
+  - JavaScript errors from the TV and the phones;
+  - the feedback.
+
+  It never logs what people typed in the games or the about-you answers. If a bug makes the
+  server fail on one action, it refuses that one action and logs it, so the room keeps going. A
+  real crash is still logged before the server stops. `NIGHT_LOG=off` turns the log off.
+- **`npm run ready`** checks the laptop before friends arrive and says in plain words what to fix:
+  - Node version, installed files and the prompt packs;
+  - it builds the pages and checks the log folder and the port;
+  - which Wi-Fi address phones will use.
+
+  It also lists the Windows firewall, sleep and HDMI sound steps. The address picker now skips
+  VPNs and virtual adapters (WSL, Hyper-V, VirtualBox), which Windows often lists before the Wi-Fi.
+  Before this, the QR code could have pointed at the wrong address.
+- **Phone feedback.** Under the movie poster, each phone shows:
+  - stars for each game played tonight;
+  - "best moment of the night" and "one thing you'd change" (both optional);
+  - "Rate tonight below" at the top, which jumps to the form;
+  - "Change my answers" after sending.
+
+  The TV counts who has sent theirs; what people write is never shown there.
+- **`docs/TEST-NIGHT.md`** is rewritten for your setup: Windows steps (open `cmd` from the folder's
+  address bar), HDMI, the 4-5 player order, and what to send back (the zipped `logs` folder plus a
+  short notes list).
+
+Tests: `nightlog.test.ts`, `npm run playtest:feedback` (24 checks). Screens:
+`docs/screens/feedback-*.png`.
+
 
 ## Decisions so far
 
