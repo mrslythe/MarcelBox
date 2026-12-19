@@ -15,6 +15,8 @@ import { emptyNight, observe, type Night } from './night.ts';
 import { nightMarks } from './marks.ts';
 import { pickCallback, recapOf } from './callbacks.ts';
 import { computeWhammys } from './whammys.ts';
+import { computePoster } from './poster.ts';
+import type { Poster } from '../shared/poster.ts';
 import type { Whammy, WhammysView } from '../shared/whammys.ts';
 import { placeCustom } from './games/order.ts';
 import {
@@ -46,7 +48,8 @@ export interface RoomState {
   callback: { text: string; gameNo: number; round: number } | null;
   quoted: string[];
   /** The WHAMMYs: awards and where the show is (step 2k = award k announced, 2k+1 = revealed). */
-  whammys: { list: Whammy[]; step: number; deadline: number | null } | null;
+  /** Steps: 2k = award k announced, 2k+1 = revealed, then one more for the movie poster. */
+  whammys: { list: Whammy[]; poster: Poster; step: number; deadline: number | null } | null;
   smarty: SmartyState | null;
   meld: MeldState | null;
   odd: OddState | null;
@@ -393,7 +396,8 @@ function hostAction(
       if (state.phase !== 'lobby') return fail(state, 'Finish the game first.');
       const list = computeWhammys(state.night, state.players);
       if (!list.length) return fail(state, 'Play at least one game first!');
-      return { state: { ...state, phase: 'awards', whammys: { list, step: 0, deadline: action.now + WHAMMY_DURATIONS.announce } } };
+      const poster = computePoster({ night: state.night, players: state.players, awards: list, about: state.about, seed: action.now });
+      return { state: { ...state, phase: 'awards', whammys: { list, poster, step: 0, deadline: action.now + WHAMMY_DURATIONS.announce } } };
     }
 
     case 'awardNext':
@@ -429,30 +433,34 @@ function hostAction(
   }
 }
 
-/** How long each part of an award takes on screen (ms). */
-export const WHAMMY_DURATIONS = { announce: 4000, reveal: 6000 };
+/** How long each part of an award takes on screen (ms); `champion` = Player of the Night before the poster. */
+export const WHAMMY_DURATIONS = { announce: 4000, reveal: 6000, champion: 15000 };
 
 /** Move the awards show on: by the clock, or right away when the host taps NEXT. */
 function awardTick(state: RoomState, now: number, skip: boolean): Result {
   const w = state.whammys;
   if (!w) return { state };
-  const last = w.list.length * 2 - 1;
+  const champ = w.list.length * 2 - 1;
+  const last = champ + 1; // the poster
   if (w.step >= last) return skip ? fail(state, 'That was the last one!') : { state };
   if (!skip && (w.deadline === null || now < w.deadline)) return { state };
   const step = w.step + 1;
-  const deadline = step >= last ? null : now + (step % 2 ? WHAMMY_DURATIONS.reveal : WHAMMY_DURATIONS.announce);
+  const deadline = step >= last ? null
+    : now + (step === champ ? WHAMMY_DURATIONS.champion : step % 2 ? WHAMMY_DURATIONS.reveal : WHAMMY_DURATIONS.announce);
   return { state: { ...state, whammys: { ...w, step, deadline } } };
 }
 
 function whammysView(w: RoomState['whammys'], now: number): WhammysView | null {
   if (!w) return null;
-  const index = Math.floor(w.step / 2);
-  const revealed = w.step % 2 === 1;
+  const onPoster = w.step >= w.list.length * 2;
+  const index = Math.min(Math.floor(w.step / 2), w.list.length - 1);
+  const revealed = onPoster || w.step % 2 === 1;
   return {
     awards: w.list.slice(0, index + 1).map((a, i) => ({
       ...a, winners: i < index || revealed ? a.winners : null, line: i < index || revealed ? a.line : null,
     })),
     index, revealed, total: w.list.length, done: w.step >= w.list.length * 2 - 1,
+    poster: onPoster ? w.poster : null,
     deadline: w.deadline, serverNow: now,
   };
 }

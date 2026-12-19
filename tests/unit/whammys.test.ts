@@ -103,7 +103,21 @@ describe('the awards show', () => {
     v = toView(s, t).whammys!;
     expect(v.done).toBe(true);
     expect(v.awards.at(-1)).toMatchObject({ title: 'Player of the Night', winners: ['b'] });
+    // ...then the movie poster (by the clock here; the host can also tap NEXT).
+    expect(v.poster).not.toBeNull();
+    expect(v.poster!.stars).toEqual(['b']);
     expect(reduce(s, { type: 'awardNext', playerId: 'a', now: t }).error).toBe('That was the last one!');
+  });
+
+  it('Player of the Night waits a while, the host can jump to the poster', () => {
+    let s = act(afterOneGame(), { type: 'endNight', playerId: 'a', now: t });
+    const champ = s.whammys!.list.length * 2 - 1;
+    while (s.whammys!.step < champ) s = act(s, { type: 'awardNext', playerId: 'a', now: t });
+    expect(toView(s, t).whammys).toMatchObject({ done: true, poster: null });
+    expect(s.whammys!.deadline).toBe(t + 15000);
+    s = act(s, { type: 'awardNext', playerId: 'a', now: t });
+    expect(toView(s, t).whammys!.poster).toMatchObject({ stars: ['b'] });
+    expect(toView(s, t).whammys).toMatchObject({ done: true, revealed: true, index: s.whammys!.list.length - 1 });
   });
 
   it('back to the lobby keeps the night going', () => {

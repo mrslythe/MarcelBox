@@ -5,6 +5,7 @@ import { ABOUT_MAX } from '../shared/about.ts';
 import { NAME_MAX, type ActionReply, type JoinReply, type PlayerAction, type RoomView } from '../shared/protocol.ts';
 import { avatarSvg, esc, installBoil, newMarks, setBodyGame } from './common.ts';
 import { MARK_INFO, type Marks } from '../shared/marks.ts';
+import { drawPoster, savePoster } from './poster.ts';
 import { meldPhoneHtml, meldPhoneKey, meldPhoneUpdate, meldPhoneWire } from './meld-phone.ts';
 import { oddPhoneHtml, oddPhoneKey, oddPhoneUpdate, oddPhoneWire } from './odd-phone.ts';
 import { fakePhoneHtml, fakePhoneKey, fakePhoneUpdate, fakePhoneWire } from './fake-phone.ts';
@@ -150,7 +151,7 @@ function render() {
   myMarks = { ...self.marks };
   const w = view.whammys;
   const key = `${view.phase}:${view.selectedGame}:${isHost}:${self.audience}:${view.about?.id ?? ''}:${!!view.recap}` +
-    (w ? `:${w.index}:${w.revealed}:${w.done}` : '') +
+    (w ? `:${w.index}:${w.revealed}:${w.done}:${!!w.poster}` : '') +
     (view.smarty ? ':' + smartyPhoneKey(view, self) : '') + (view.meld ? ':' + meldPhoneKey(view, self) : '') + (view.odd ? ':' + oddPhoneKey(view, self) : '') + (view.fake ? ':' + fakePhoneKey(view, self) : '');
 
   if (key !== shown) {
@@ -174,6 +175,7 @@ function render() {
     wire();
     wireAbout();
     if (app.querySelector('[data-testid="whammy-me"]')) vibrate([80, 60, 80, 60, 220]);
+    if (view.whammys?.poster) wirePoster(view);
     if (view.smarty) smartyPhoneWire(app, act);
     if (view.meld) meldPhoneWire(app, view, self, act);
     if (view.odd) oddPhoneWire(app, view, self, act);
@@ -272,24 +274,46 @@ function awardsPhone(me: string, isHost: boolean) {
   const mine = w.awards.filter(x => x.winners?.includes(me));
   const isMe = w.revealed && a.winners?.includes(me);
   const names = (ids: string[] | null) => (ids ?? []).map(id => view!.players.find(p => p.id === id)?.name ?? '?').join(' & ');
-  const body = w.done
+  const myList = mine.length
+    ? `<p class="sub">Your WHAMMY${mine.length > 1 ? 's' : ''}:</p><ul class="my-whammys" data-testid="my-whammys">${mine.map(x => `<li>🏆 <b>${esc(x.title)}</b></li>`).join('')}</ul>`
+    : '<p class="sub">No WHAMMY tonight. There is always next time.</p>';
+  const body = w.poster
+    ? `<h2>Tonight: the movie</h2>
+       <div class="wh-ph-poster-wrap"><img class="wh-ph-poster" data-testid="poster-img" alt="The movie poster of the night" /><span class="wh-ph-printing">Printing your poster…</span></div>
+       <button class="big-btn" data-testid="save-poster" data-save-poster>⬇ Save poster</button>
+       <p class="sub small">Or press and hold the picture to save it.</p>
+       ${myList}`
+    : w.done
     ? `<h2>What a night!</h2>
-       ${mine.length
-         ? `<p class="sub">Your WHAMMY${mine.length > 1 ? 's' : ''}:</p><ul class="my-whammys" data-testid="my-whammys">${mine.map(x => `<li>🏆 <b>${esc(x.title)}</b></li>`).join('')}</ul>`
-         : '<p class="sub">No WHAMMY tonight. There is always next time.</p>'}`
+       ${myList}`
     : w.revealed
       ? `<p class="sub">The WHAMMY for</p><h2 class="wh-ph-title">${esc(a.title)}</h2>
          ${isMe ? '<div class="wh-ph-me" data-testid="whammy-me">THAT\'S YOU! 🏆</div>' : `<p class="sub">goes to <b>${esc(names(a.winners))}</b></p>`}`
       : `<p class="sub">The WHAMMY for</p><h2 class="wh-ph-title">${esc(a.title)}</h2>
          <p class="sub">${a.nominees.includes(me) ? 'You are nominated! 😬' : 'Watch the TV…'}</p>`;
   const buttons = isHost
-    ? (w.done ? '' : '<button class="big-btn" data-act="awardNext">NEXT ▶</button>') +
+    ? (w.poster ? '' : `<button class="big-btn" data-act="awardNext">${w.done ? 'MOVIE POSTER ▶' : 'NEXT ▶'}</button>`) +
       '<button class="small-btn" data-act="back">◀ Back to the lobby (keep playing)</button>'
     : '';
   return `<section class="panel center wh-phone" data-testid="phone-awards">
     <div class="sp-chip">THE WHAMMYS${a.id === 'champion' ? '' : ` · ${w.index + 1}/${w.total - 1}`}</div>
     ${body}${buttons}
   </section>`;
+}
+
+/** Draw the poster once per screen, show it as a picture (press and hold saves it on iPhone). */
+function wirePoster(v: RoomView) {
+  const img = app.querySelector<HTMLImageElement>('[data-testid="poster-img"]');
+  const btn = app.querySelector<HTMLButtonElement>('[data-save-poster]');
+  if (!img || !btn) return;
+  const canvas = document.createElement('canvas');
+  btn.disabled = true;
+  drawPoster(canvas, v.whammys!.poster!, v.players).then(() => {
+    img.src = canvas.toDataURL('image/png');
+    img.closest('.wh-ph-poster-wrap')?.classList.add('ready');
+    btn.disabled = false;
+  }).catch(() => { btn.textContent = 'The poster is on the TV'; });
+  btn.addEventListener('click', () => { tapTick(); void savePoster(canvas); });
 }
 
 /** One "about you" question at a time while the room waits. The answers feed personal rounds. */

@@ -50,7 +50,7 @@ const watch = (page, label) => {
   page.on('console', m => m.type() === 'error' && !m.text().includes('fonts.g') && errors.push(`${label} console: ${m.text()}`));
 };
 async function newPhone(name) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, acceptDownloads: true });
   const page = await ctx.newPage();
   watch(page, name);
   return { ctx, page, name };
@@ -136,10 +136,11 @@ try {
   await shot(jess.page, '03-phone-thats-you');
 
   // Host skips ahead through the rest
+  // (At test speed a reveal is short: the clock may get to award 2 just before the tap lands.)
   await marcel.page.tap('button[data-act="awardNext"]');
-  await tvShow(tv, 'announce');
-  ok((await tv.textContent('[data-testid="whammy-title"]')).trim() === 'The Blank Stare', 'The host taps NEXT: award 2 (The Blank Stare)');
-  await marcel.page.tap('button[data-act="awardNext"]');
+  await tv.waitForFunction(() => document.querySelector('.whammys')?.textContent.includes('The Blank Stare'));
+  ok(true, 'The host taps NEXT: award 2 (The Blank Stare)');
+  if (await tv.$('[data-testid="whammys-announce"]')) await marcel.page.tap('button[data-act="awardNext"]');
   await tvShow(tv, 'reveal');
   ok((await tv.textContent('[data-testid="whammy-winner"]')).includes('TONY'), 'TONY wins The Blank Stare');
 
@@ -155,6 +156,33 @@ try {
   ok((await jess.page.textContent('[data-testid="my-whammys"]')).includes('Player of the Night'), 'JESS\'s phone lists her WHAMMYs');
   ok((await marcel.page.textContent('[data-testid="phone-awards"]')).includes('No WHAMMY tonight'), 'MARCEL got none and is told so');
   await shot(jess.page, '04-phone-my-whammys');
+
+  // The movie poster of the night (the host jumps to it; it also comes by itself)
+  if (await marcel.page.$('button[data-act="awardNext"]')) {
+    ok((await marcel.page.textContent('button[data-act="awardNext"]')).includes('MOVIE POSTER'), 'The host\'s NEXT button now says MOVIE POSTER');
+    await marcel.page.tap('button[data-act="awardNext"]');
+  }
+  await tv.waitForSelector('[data-testid="whammys-poster"]');
+  await tv.waitForSelector('[data-testid="poster"][data-drawn="1"]', { timeout: 15000 });
+  ok(true, 'The TV draws the movie poster');
+  const blank = await tv.$eval('[data-testid="poster"]', c => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let lit = 0;
+    for (let i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] > 60) lit++;
+    return lit < 200;
+  });
+  ok(!blank, 'The poster has the backdrop art and words on it (not blank)');
+  const png = await tv.$eval('[data-testid="poster"]', c => c.toDataURL('image/png'));
+  writeFileSync(resolve(OUT, '05-poster.png'), Buffer.from(png.split(',')[1], 'base64'));
+  await tv.waitForTimeout(1500);
+  await shot(tv, '05-tv-poster');
+  await jess.page.waitForFunction(() => document.querySelector('[data-testid="poster-img"]')?.naturalWidth === 1080, null, { timeout: 15000 });
+  ok(true, 'JESS\'s phone shows the poster as a picture (1080 wide, press and hold saves it)');
+  const [dl] = await Promise.all([jess.page.waitForEvent('download'), jess.page.tap('[data-testid="save-poster"]')]);
+  ok(/^whamjam-\d{4}-\d\d-\d\d\.png$/.test(dl.suggestedFilename()), `Save poster downloads ${dl.suggestedFilename()}`);
+  ok((await jess.page.textContent('[data-testid="my-whammys"]')).includes('Player of the Night'), 'Her WHAMMYs are still listed under the poster');
+  await jess.page.waitForTimeout(700);
+  await shot(jess.page, '05-phone-poster');
 
   // Keep playing
   await marcel.page.tap('button[data-act="back"]');

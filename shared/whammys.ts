@@ -1,4 +1,5 @@
 // The WHAMMYs: end-of-night awards from the night memory (rules in server/whammys.ts).
+import type { Poster } from './poster.ts';
 
 export interface Whammy {
   id: string;
@@ -14,8 +15,10 @@ export interface WhammysView {
   awards: (Omit<Whammy, 'winners' | 'line'> & { winners: string[] | null; line: string | null })[];
   index: number; // the award on screen (0-based)
   revealed: boolean;
-  done: boolean; // the last award (Player of the Night) has been revealed
+  done: boolean; // the last award (Player of the Night) has been revealed (stays true on the poster)
   total: number;
+  /** After Player of the Night: the movie poster of the night (null until then). */
+  poster: Poster | null;
   deadline: number | null;
   serverNow: number;
 }

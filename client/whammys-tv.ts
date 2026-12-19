@@ -5,11 +5,12 @@ import { GAMES } from '../shared/games.ts';
 import { Sfx, esc } from './common.ts';
 import { face, pick, playerOf, tag } from './tv-parts.ts';
 import type { Pose, Zam } from './mascot.ts';
+import { drawPoster, savePoster } from './poster.ts';
 
 /** The TV redraws the whole screen when this changes. */
 export const whammysKey = (v: RoomView) => {
   const w = v.whammys!;
-  return `${w.index}:${w.revealed}:${w.done}`;
+  return `${w.index}:${w.revealed}:${w.done}:${!!w.poster}`;
 };
 
 const QUIPS: Record<string, string[]> = {
@@ -32,6 +33,7 @@ export function whammysHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => s
   const w = v.whammys!;
   const a = w.awards[w.index];
   const champ = a.id === 'champion';
+  if (w.poster) return posterHtml(v, zamHtml, codeCorner);
   const stage = w.done ? doneHtml(v) : w.revealed ? revealHtml(v) : announceHtml(v);
   const pose: Pose = w.revealed ? 'excited' : 'point';
   return `<section class="smarty whammys wh-${w.done ? 'done' : w.revealed ? 'reveal' : 'announce'}${champ ? ' wh-champ' : ''}" data-testid="whammys-${w.done ? 'done' : w.revealed ? 'reveal' : 'announce'}">
@@ -87,8 +89,50 @@ function doneHtml(v: RoomView) {
     ${list ? `<ol class="wh-list" data-testid="whammy-list">${list}</ol>` : ''}`;
 }
 
+/** The movie poster of the night, in a cinema frame. */
+function posterHtml(v: RoomView, zamHtml: (cls: string, pose: Pose) => string, codeCorner: string) {
+  return `<section class="smarty whammys wh-poster" data-testid="whammys-poster">
+    <header class="sp-head">
+      <div class="wh-logo"><img src="/art/logo.webp" alt="WHAMJAM" /><span>NOW SHOWING</span></div>
+      ${codeCorner}
+    </header>
+    <div class="sp-body">
+      ${zamHtml('sp-zam', 'excited')}
+      <main class="sp-main wh-poster-main">
+        <div class="wh-marquee">
+          <div class="wh-bulbs"></div>
+          <canvas class="wh-poster-canvas" data-testid="poster" width="1080" height="1440" aria-label="The movie poster of the night"></canvas>
+        </div>
+        <aside class="wh-poster-side ink-box">
+          <b>Coming soon to a group chat near you</b>
+          <span>Save it on your phone: tap <b>Save poster</b>.</span>
+          <button class="wh-save" data-testid="tv-save-poster">⬇ Save poster</button>
+          <p class="host-hint" data-testid="host-hint"></p>
+        </aside>
+      </main>
+    </div>
+  </section>`;
+}
+
 export function whammysEnter(v: RoomView, zam: Zam, sfx: Sfx) {
   const w = v.whammys!;
+  if (w.poster) {
+    const canvas = document.querySelector<HTMLCanvasElement>('.wh-poster-canvas');
+    zam.attach('excited', false);
+    if (canvas) {
+      drawPoster(canvas, w.poster, v.players).then(() => {
+        canvas.classList.add('drawn');
+        canvas.dataset.drawn = '1';
+      }).catch(e => console.warn(e));
+      document.querySelector('.wh-save')?.addEventListener('click', () => savePoster(canvas));
+    }
+    sfx.fanfare();
+    window.setTimeout(() => zam.say(pick([
+      'Tonight... the movie! Save the poster on your phones, neighbors.',
+      'Coming soon to a group chat near you!',
+    ]), 'laugh', 2400), 1200);
+    return;
+  }
   const a = w.awards[w.index];
   zam.attach(w.revealed ? 'excited' : 'point', false);
   if (!w.revealed) {

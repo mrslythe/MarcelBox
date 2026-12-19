@@ -95,5 +95,7 @@ If all five work, you're ready. Leave it running. When friends arrive they just 
 - When you're done, the host taps **End the night: the WHAMMYs** on their phone (twice). Mr.
   Zam hands out the night's awards on the TV, then crowns the **Player of the Night**. The host
   can skip ahead, or go back to the lobby if you want to keep playing after all.
+- Last comes **the movie poster of the night**. Everyone can tap **Save poster** on their phone
+  (or press and hold the picture). On the laptop, click **Save poster** on the TV screen.
 
 Press **Ctrl+C** in the terminal. That's it. Rooms nobody is using also clear themselves after an hour.

@@ -281,6 +281,20 @@ Each step is its own commit, and I ask before starting each one.
    - a PG/R-style rating box (*"Rated W for Whamjam"*).
    It can be saved as an image on the laptop, and every phone gets a **Save poster** button.
    Art: 2 poster backdrops to choose from.
+   **Built:** your picks: thriller + comedy backdrops, "about you" answers only if they already came
+   up in a round, up to 72 credits (48 spent: 2 Seedream 5.5 images at 2K, no retries needed;
+   balance about 1,045). `server/poster.ts` makes up the poster when the night ends; `client/poster.ts`
+   draws it on a canvas (the same drawing on the TV and phones). It comes after Player of the Night:
+   by itself after 15 seconds, or when the host taps **MOVIE POSTER ▶**. A night of lies and
+   accusations gets the neon thriller backdrop; quiz and Mind Meld nights get the comedy one. The
+   title comes from the first WHAMMY (Best Liar: *"Don't Trust Dev"*), with a tagline, two 4-5 star
+   quote blurbs (the lie that fooled the most people, an "about you" answer already shown, or a
+   review by Mr. Zam), Player of the Night in the spotlight with all their marks, the cast row, up
+   to 4 WHAMMY laurels, the credits ("Sam as The Gullible One"; no award = "Henchman #2"), a
+   "Rated W" box, the logo and the date. The TV shows it in a light-bulb frame with a Save button
+   for the laptop; phones show it as a picture with **Save poster** (share sheet where the phone
+   offers one, otherwise a download; press and hold also saves it). Tests: `poster.test.ts`,
+   `npm run playtest:whammys` (24 checks). Screens: `docs/screens/poster-*.png`.
 7. **Pirate broadcast (art credits).** About 1 game in 3, static takes over the TV in the middle
    of a game and **Mr. Zam's evil twin** (same face, goatee, leather jacket) hijacks one round:
    shuffled answers, a "steal the leader's points" round, or a 5-second lightning round. Then Zam

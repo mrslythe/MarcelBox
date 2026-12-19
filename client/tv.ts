@@ -447,7 +447,8 @@ function update(v: RoomView) {
         ? `Need <b>${g.minPlayers - ready}</b> more player${g.minPlayers - ready > 1 ? 's' : ''} to start`
         : `${name}: press <b>START</b> on your phone`;
     } else if (v.phase === 'awards' && v.whammys) {
-      hint.innerHTML = v.whammys.done ? `${name} can go back to the lobby to keep playing` : `${name} can skip ahead ▶`;
+      hint.innerHTML = v.whammys.poster ? `${name} can go back to the lobby to keep playing`
+        : v.whammys.done ? `${name}: <b>NEXT</b> for the movie poster of the night` : `${name} can skip ahead ▶`;
     } else if (v.smarty || v.meld || v.odd || v.fake) {
       const sp = (v.smarty ?? v.meld ?? v.odd ?? v.fake)!.phase;
       const skippable = v.smarty ? ['intro', 'board', 'scores']
